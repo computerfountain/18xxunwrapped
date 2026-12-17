@@ -67,6 +67,10 @@ body.xl .links{display:none}
 .hero p{font-size:19px;max-width:46ch;margin:14px 0 34px;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
 .bub{display:inline-grid;place-items:center;border-radius:50%;font-family:"Archivo Black",sans-serif;color:#14121a;border:3px solid rgba(255,255,255,.9);object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25);line-height:1}
+a.avl{border:0;display:inline-flex;border-radius:50%;flex:none;transition:transform .15s}
+a.avl:hover{transform:scale(1.08)}
+a.avl:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){a.avl{transition:none}}
 .th,.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 img.av{object-fit:cover;padding:0}
 .tile{border-radius:22px;padding:22px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
@@ -352,7 +356,8 @@ const P=D.players, G=D.games, A=D.achievements;
 const colors=["var(--sun)","var(--mint)","var(--sky)","var(--coral)","#c9b6ff","#ffb4a2"];
 const PH=D.photos||{};
 const avColor=n=>{const i=P.findIndex(x=>x.name===n);return i<0?"#cfd3dc":colors[i%colors.length]};
-window.__XU_AV=(n,s=40)=>PH[n]?`<img class="bub" src="${PH[n]}" alt="" style="width:${s}px;height:${s}px">`:`<span class="bub" aria-hidden="true" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.46)}px;background:${avColor(n)}">${esc(String(n)[0]||"?")}</span>`;
+const avRaw=(n,s)=>PH[n]?`<img class="bub" src="${PH[n]}" alt="" style="width:${s}px;height:${s}px">`:`<span class="bub" aria-hidden="true" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.46)}px;background:${avColor(n)}">${esc(String(n)[0]||"?")}</span>`;
+window.__XU_AV=(n,s=40,link=true)=>link&&P.some(x=>x.name===n)?`<a class="pl-link avl" href="#player-${slug(n)}" aria-label="${esc(n)}'s profile">${avRaw(n,s)}</a>`:avRaw(n,s);
 const tierOf=Object.fromEntries(A.map(a=>[a.name,a.tier]));
 
 /* highlights */
@@ -374,7 +379,7 @@ $("pcs").innerHTML=P.map((p,i)=>{
  const mine=A.filter(a=>a.earners.includes(p.name));
  const last=G.filter(g=>g.results.some(r=>r.player===p.name)).sort((a,b)=>b.date.localeCompare(a.date))[0];
  return `<article class="pc"><header style="background:${colors[i%colors.length]}">
- ${PH[p.name]?`<img class="av" src="${PH[p.name]}" alt="">`:`<div class="av">${esc(p.name[0])}</div>`}<div><h3><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a></h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p>${p.division?`<p class="div">${esc(p.division)}</p>`:""}</div></header>
+ <a class="pl-link avl" href="#player-${slug(p.name)}" aria-label="${esc(p.name)}'s profile">${PH[p.name]?`<img class="av" src="${PH[p.name]}" alt="">`:`<div class="av">${esc(p.name[0])}</div>`}</a><div><h3><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a></h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p>${p.division?`<p class="div">${esc(p.division)}</p>`:""}</div></header>
  <div class="stats">
  <div><small>Games</small><b>${p.games}</b></div><div><small>Wins</small><b>${p.wins}</b></div><div><small>Avg place</small><b>${(+p.avgplace).toFixed(1)}</b></div>
  <div><small>Avg growth</small><b>${(+p.avggrowth).toFixed(1)}x</b></div><div><small>Peak Elo</small><b>${n0(p.peak)}</b></div><div><small>Net worth</small><b>${usd(p.lifetime)}</b></div>
@@ -679,7 +684,7 @@ const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-
 const menu=$("mmenu"),btn=$("mbtn");
 $("msec").innerHTML=[["players","Players"],["leaderboard","Leaderboard"],["achievements","Achievements"],["games","Game log"],["submit","Submit results"]]
  .map(([h,l])=>`<a href="#${h}" data-sec>${l}</a>`).join("");
-$("mpl").innerHTML=P.map(p=>`<a href="#player-${slug(p.name)}" class="pl-link">${window.__XU_AV?window.__XU_AV(p.name,36):""}${esc(p.name)}<small>#${p.rank} · ${Math.round(p.elo).toLocaleString("en-US")}</small></a>`).join("");
+$("mpl").innerHTML=P.map(p=>`<a href="#player-${slug(p.name)}" class="pl-link">${window.__XU_AV?window.__XU_AV(p.name,36,false):""}${esc(p.name)}<small>#${p.rank} · ${Math.round(p.elo).toLocaleString("en-US")}</small></a>`).join("");
 const sync=()=>{const xl=document.body.classList.contains("xl");$("m-sty").setAttribute("aria-pressed",String(!xl));$("m-xl").setAttribute("aria-pressed",String(xl));};
 let last=null;
 function open(){last=document.activeElement;sync();menu.classList.add("open");btn.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";menu.querySelector(".x").focus();}
