@@ -7,6 +7,8 @@ game.json:
   {"date": "2026-12-20", "title": "1846: Race for Midwest", "season": 0,
    "complete": true, "notes": "",
    "results": [{"player": "Jake", "worth": 9100, "company": "PRR", "forced": 0, "notes": ""}, ...]}
+  A new player's division (Start Here column B) comes from "division" on their result, or else the
+  division most of that game's other players are in.
   "id" is optional (default: next G-### after the highest existing ID).
 
 Edits only the workbook's input cells (Games row, Results rows, roster) directly in the XML so charts,
@@ -120,8 +122,20 @@ def main(inp, spec_path, out):
         if x.get("company"): set_cell(rr, f"G{r}", x["company"])
         if x.get("forced"): set_cell(rr, f"H{r}", x["forced"])
         if x.get("notes"): set_cell(rr, f"I{r}", x["notes"])
+    # Division (Start Here column B): use the result's "division", else the most common division
+    # among the game's existing players.
+    divs = {SH.cell(r, 1).value: SH.cell(r, 2).value for r in range(11, 31) if SH.cell(r, 1).value}
+    known = [divs.get(x["player"]) for x in res if divs.get(x["player"])]
+    default_div = max(set(known), key=known.count) if known else (spec.get("division") or "")
+    sh_root = trees["Start Here"]
+    roster_style = next((c.get("s") for c in sh_root.iter(Q("c")) if c.get("r") == "A11"), None)
     for name, r in zip(new_players, free):
-        set_cell(trees["Start Here"], f"A{r}", name)
+        set_cell(sh_root, f"A{r}", name)
+        d = next((x.get("division") for x in res if x["player"] == name and x.get("division")), None) or default_div
+        if d:
+            set_cell(sh_root, f"B{r}", d)
+            if roster_style:
+                next(c for c in sh_root.iter(Q("c")) if c.get("r") == f"B{r}").set("s", roster_style)
     for n, t in trees.items():
         data[parts[n]] = etree.tostring(t, xml_declaration=True, encoding="UTF-8", standalone=True)
     tmp = tempfile.mkdtemp()

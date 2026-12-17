@@ -37,5 +37,6 @@ Board photos live in `assets.enc`, encrypted with the same passcode.
 - `gate.html`: the passcode screen, with a pure-JS decryption fallback for plain-http pages.
 - `assets.enc`: encrypted board photos, keyed by game ID.
 
-`build.py` hides the sample players listed in `EXCLUDE` from the Stylized view; the Excel view shows
-the workbook as it is.
+Each roster player has a Division (Start Here, column B). `build.py` leaves the divisions in `HIDE_DIVISIONS`
+(Imaginary Team) out of the Stylized view; the Excel view shows the workbook as it is. New players get a division
+automatically in `add_game.py` (from the result's `division`, else their table-mates' division).

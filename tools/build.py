@@ -19,8 +19,9 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ITER = 600000
-# Sample/test players that exist in the workbook but are not shown in the Stylized view.
-EXCLUDE = {"Alex", "Beatrice", "Charlie", "Diana", "Evan", "Fiona", "Lawrence"}
+# Divisions (Start Here roster, column B) left out of the Stylized view. The Excel view shows everything.
+HIDE_DIVISIONS = {"Imaginary Team"}
+EXCLUDE = set()  # filled from the workbook's Division column at build time
 ASSETS = os.path.join(HERE, "assets.enc")
 
 
@@ -73,6 +74,10 @@ def site_data(path):
     import openpyxl
     wb = openpyxl.load_workbook(path, data_only=True)
     G, R, L, A = wb["Games"], wb["Results"], wb["Leaderboard"], wb["Achievements"]
+    SH0 = wb["Start Here"]
+    division = {SH0.cell(r, 1).value: (SH0.cell(r, 2).value or "") for r in range(11, 31) if SH0.cell(r, 1).value}
+    EXCLUDE.clear()
+    EXCLUDE.update(n for n, d in division.items() if d in HIDE_DIVISIONS)
     # Results columns are found by header so column inserts don't break the build.
     hdr = {str(R.cell(4, c).value).strip(): c for c in range(1, R.max_column + 1) if R.cell(4, c).value}
     col = lambda name: hdr[name]
@@ -105,7 +110,7 @@ def site_data(path):
         if n in EXCLUDE:
             continue
         v = lambda c: L.cell(r, c).value
-        players.append(dict(name=n, elo=v(3), peak=v(4), low=v(5), games=v(6), wins=v(7), winrate=v(8), mostwon=v(9),
+        players.append(dict(name=n, division=division.get(n, ""), elo=v(3), peak=v(4), low=v(5), games=v(6), wins=v(7), winrate=v(8), mostwon=v(9),
                             lifetime=v(10), avgworth=v(11), avgplace=v(12), avgpct=v(13), avggrowth=v(14)))
     players = [p for p in players if p["games"]]
     players.sort(key=lambda p: -p["elo"])
@@ -137,7 +142,8 @@ def site_data(path):
     roster = [SH.cell(r, 1).value for r in range(11, 31) if SH.cell(r, 1).value and SH.cell(r, 1).value not in EXCLUDE]
     next_id = max([int(m.group(1)) for i in games for m in [re.match(r"G-(\d+)$", str(i))] if m] or [0]) + 1
     today = datetime.date.today()
-    return dict(titles=titles, roster=roster, nextId=f"G-{next_id:03d}", players=players, games=G2, achievements=ach, nAch=len(ach),
+    shown_divs = sorted({p["division"] for p in players if p["division"]})
+    return dict(titles=titles, roster=roster, divisions=shown_divs, nextId=f"G-{next_id:03d}", players=players, games=G2, achievements=ach, nAch=len(ach),
                 totalPts=sum(a["points"] or 0 for a in ach), updated=f"{today:%Y-%m-%d}")
 
 
