@@ -83,6 +83,11 @@ img.av{object-fit:cover;padding:0}
 .hero .filt label{display:grid;gap:4px;font-weight:800;font-size:13px;color:#1a0f0c;flex:1 1 170px;max-width:260px}
 .hero .filt select{font:700 15px Archivo,sans-serif;color:#1a0f0c;background:rgba(255,255,255,.75);border:2px solid #1a0f0c;border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
 .hero .filt select:focus-visible,.hero .filt button:focus-visible{outline:3px solid #1a0f0c;outline-offset:2px}
+.ftog{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font:800 15px Archivo,sans-serif;color:#1a0f0c;background:rgba(255,255,255,.55);border:2px solid #1a0f0c;border-radius:99px;padding:0 18px;min-height:46px;cursor:pointer}
+.ftog .fs{font-weight:700;opacity:.8}.ftog .fs:empty{display:none}
+.ftog .ch{transition:transform .2s}.ftog[aria-expanded=true] .ch{transform:rotate(180deg)}
+.ftog:focus-visible{outline:3px solid #1a0f0c;outline-offset:2px}
+.hero .filt[hidden]{display:none}
 .hero .filt button{font:800 15px Archivo,sans-serif;background:#1a0f0c;color:var(--sun);border:0;border-radius:12px;padding:0 18px;min-height:46px;cursor:pointer}
 .t1{background:#1a0f0c;color:var(--sun)}.t2{background:var(--sun);color:#1a0f0c}.t3{background:var(--mint);color:#0b241a}.t4{background:#fff;color:#1a0f0c}
 </style>
@@ -90,7 +95,8 @@ img.av{object-fit:cover;padding:0}
 <h1>18xx<br>Unwrapped</h1>
 <p>Every share sold, every train rusted, every dollar counted. The league so far, in numbers.</p>
 <div class="tiles" id="hl"></div>
-<div class="filt" role="group" aria-label="Filter the highlights"><label>Division<select id="f-div"></select></label><label>Season<select id="f-season"></select></label><label>Game<select id="f-game"></select></label><button type="button" id="f-reset" hidden>Reset</button></div>
+<button type="button" class="ftog" id="ftog" aria-expanded="false" aria-controls="hfilt"><span class="fl">Filters</span><span class="fs" id="fsum"></span><span class="ch" aria-hidden="true">▾</span></button>
+<div class="filt" id="hfilt" role="group" aria-label="Filter the highlights" hidden><label>Division<select id="f-div"></select></label><label>Season<select id="f-season"></select></label><label>Game<select id="f-game"></select></label><button type="button" id="f-reset" hidden>Reset</button></div>
 </div></header>
 
 <style>
@@ -251,6 +257,48 @@ body.subm nav .links a[href="#submit"]{background:var(--line)}
 </div>
 <style>
 .pl-link{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+.gm-link{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+.gm-link:hover,.gm-link:focus-visible{border-bottom-color:currentColor;outline:none}
+.gm-img{display:block;border:0}.gm-img img{display:block}
+#gpg{display:none}body.gpg #gpg{display:block}body.gpg #sty,body.gpg #prof{display:none}
+body.gpg nav .links a[href="#games"]{background:var(--line)}
+.gh{background:var(--sun);color:#14121a;padding:28px 0 40px}
+.gh a.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:inherit;text-decoration:none;padding:10px 0;min-height:44px}
+.gh .tag{display:inline-block;font-weight:800;font-size:14px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.14);margin:0 6px 6px 0}
+.gh h1{font-size:clamp(52px,10vw,112px);letter-spacing:-.02em;margin:6px 0 4px}
+.gh .full{font-weight:800;font-size:20px;margin:0}
+.gh .lead{font-size:19px;font-weight:600;max-width:52ch;margin:16px 0 0}
+.gh .lead .pl-link{border-bottom-color:rgba(20,18,26,.35)}
+.gboard{display:block;width:100%;max-height:560px;object-fit:cover;border-radius:20px;border:1px solid var(--line)}
+.gtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.gtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.gtiles{grid-template-columns:minmax(0,1fr)}}
+.gt{border-radius:22px;padding:22px;color:#14121a;display:flex;flex-direction:column;gap:10px;min-height:190px;justify-content:space-between}
+.gt small{font-weight:800;font-size:14px}
+.gt big{font:400 clamp(32px,5vw,44px)/1.05 "Archivo Black",sans-serif;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px}
+.gt p{margin:0;font-weight:600}
+.gt .pl-link{border-bottom-color:rgba(20,18,26,.35)}
+.gstand td,.gstand th{white-space:nowrap}
+.gstand td .who{display:inline-flex;align-items:center;gap:10px;font-weight:800}
+.gstand .wb{display:block;height:8px;border-radius:99px;background:var(--line);margin-top:6px;min-width:90px}
+.gstand .wb i{display:block;height:100%;border-radius:99px;background:var(--sky)}
+.gstand tr.win .wb i{background:var(--sun)}
+.emove{display:grid;gap:10px}
+.em{display:grid;grid-template-columns:minmax(90px,150px) 1fr 1fr 64px;align-items:center;gap:10px}
+.em b{display:inline-flex;align-items:center;gap:8px}
+.em .l,.em .r{height:18px;position:relative}
+.em .l i,.em .r i{position:absolute;top:0;height:100%;border-radius:6px}
+.em .l i{right:0;background:var(--coral)}.em .r i{left:0;background:var(--mint)}
+.em .l{border-right:2px solid var(--line)}
+.em span.v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.gplays{display:grid;gap:10px}
+.gplay{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.gplay.cur{border-color:var(--sun)}
+.gnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gnav a{flex:1 1 240px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;color:var(--ink);text-decoration:none;font-weight:800}
+.gnav a small{display:block;color:var(--mute);font-weight:600;margin-bottom:4px}
+.gnav a.nx{text-align:right}
+.gnav a:hover,.gnav a:focus-visible{border-color:var(--sun);outline:none}
 .pl-link:hover,.pl-link:focus-visible{border-bottom-color:currentColor;outline:none}
 #prof{display:none;padding:0}
 body.prof #prof{display:block}body.prof #sty{display:none}body.prof .links{display:none}
@@ -342,6 +390,7 @@ body.prof-in #prof .slide{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 @media(prefers-reduced-motion:reduce){.tc-in{transition:none}}
 </style>
 <main id="prof" aria-live="polite"></main>
+<main id="gpg" aria-live="polite"></main>
 <style>
 #xlv{padding:0;display:none;background:#15171e;color:#d9dce4;min-height:calc(100vh - 60px)}
 body.xl #xlv{display:block}body.xl #sty{display:none}body.xl{background:#15171e}
@@ -361,7 +410,7 @@ body.xl #xlv{display:block}body.xl #sty{display:none}body.xl{background:#15171e}
 {
 const D={"players":[],"games":[],"achievements":[]};
 Object.assign(D,__DATA__);window.__XU_D=D;
-const IMG=__IMGS__;
+const IMG=__IMGS__;window.__XU_IMG=IMG;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -415,7 +464,11 @@ function fillGames(){
  $("f-season").innerHTML=`<option value="all">All seasons</option>`+ss.map(k=>`<option value="${esc(k)}">${esc(sLbl(k))}</option>`).join("");
  fillGames();
  const on=()=>{FS.div=$("f-div").value;FS.season=$("f-season").value;FS.game=$("f-game").value;fillGames();FS.game=$("f-game").value;
-  $("f-reset").hidden=FS.div==="all"&&FS.season==="all"&&FS.game==="all";drawTiles();};
+  $("f-reset").hidden=FS.div==="all"&&FS.season==="all"&&FS.game==="all";drawTiles();fsum();};
+ const fsum=()=>{const n=[FS.div,FS.season,FS.game].filter(v=>v!=="all").length;$("fsum").textContent=n?`· ${n} on`:"";};
+ const setF=o=>{$("hfilt").hidden=!o;$("ftog").setAttribute("aria-expanded",String(o));try{localStorage.setItem("xu-filters",o?"1":"0")}catch(_){}};
+ try{if(localStorage.getItem("xu-filters")==="1")setF(true);}catch(_){}
+ $("ftog").addEventListener("click",()=>{const o=$("hfilt").hidden;setF(o);if(o)$("f-div").focus();});
  ["f-div","f-season","f-game"].forEach(id=>$(id).addEventListener("change",on));
  $("f-reset").addEventListener("click",()=>{$("f-div").value="all";$("f-season").value="all";$("f-game").value="all";on();});
  drawTiles();
@@ -468,8 +521,8 @@ drawA();
 /* games */
 $("gl").innerHTML=[...G].sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
  const mx=Math.max(...g.results.map(r=>r.worth));
- return `<article class="gm">${IMG[g.id]?`<img src="${IMG[g.id]}" alt="End-of-game board for ${esc(g.title)}" loading="lazy">`:""}
- <div class="gb"><h3>${esc(g.title)}</h3><p class="sub">${fd(g.date)} · Season ${esc(g.season)} · ${g.results.length} players · $${g.capital} starting capital</p>
+ return `<article class="gm">${IMG[g.id]?`<a class="gm-link gm-img" href="#game-${slug(g.id)}" tabindex="-1" aria-hidden="true"><img src="${IMG[g.id]}" alt="End-of-game board for ${esc(g.title)}" loading="lazy"></a>`:""}
+ <div class="gb"><h3><a class="gm-link" href="#game-${slug(g.id)}">${esc(g.title)}</a></h3><p class="sub">${fd(g.date)} · Season ${esc(g.season)} · ${g.results.length} players · $${g.capital} starting capital</p>
  <div class="res">${g.results.map(r=>`<div class="rr${r.place==1?" w":""}"><span class="p">${r.place}</span><span class="n">${P.some(x=>x.name===r.player)?`<a class="pl-link" href="#player-${slug(r.player)}">${esc(r.player)}</a>`:esc(r.player)}</span>
  <div class="bar"><i style="width:${(r.worth/mx*100).toFixed(1)}%"></i></div><span class="v">${usd(r.worth)}</span>
  <span class="${r.change>=0?"up":"dn"}">${r.change>=0?"+":""}${r.change.toFixed(1)}</span></div>`).join("")}</div>
@@ -639,7 +692,7 @@ function render(p){
  <button type="button" class="cexp" id="cexp" aria-expanded="false" aria-controls="sheet">Expand stat sheet ↓</button></div></div></div>`;
  const h2h=s.opp.map(o=>{const tot=o.w+o.l+o.t||1;return `<div class="hh"><b><a class="pl-link" href="#player-${slug(o.name)}">${esc(o.name)}</a></b><span class="rec">${o.w}–${o.l}${o.t?"–"+o.t:""}</span>
   <div class="bar" title="Wins vs losses"><i style="width:${(o.w/tot*100).toFixed(0)}%"></i></div><small>${o.n} shared game${o.n===1?"":"s"} · average gap ${o.diff>=0?"+":"−"}${usd(Math.abs(o.diff/o.n))}</small></div>`}).join("")||"<p>No opponents yet.</p>";
- const log=[...s.rows].reverse().map(x=>`<tr><td><span class="medal ${x.r.place<=3?"m"+x.r.place:""}">${x.r.place}</span></td><td>${esc(x.g.title)}<br><small style="color:var(--mute)">${fd(x.g.date)} · ${x.seats} players</small></td>
+ const log=[...s.rows].reverse().map(x=>`<tr><td><span class="medal ${x.r.place<=3?"m"+x.r.place:""}">${x.r.place}</span></td><td><a class="gm-link" href="#game-${slug(x.g.id)}">${esc(x.g.title)}</a><br><small style="color:var(--mute)">${fd(x.g.date)} · ${x.seats} players</small></td>
   <td class="n">${usd(x.r.worth)}</td><td class="n">${x.r.growth.toFixed(1)}x</td><td class="n" style="color:${x.r.change>=0?"var(--mint)":"var(--coral)"}">${x.r.change>=0?"+":""}${x.r.change.toFixed(1)}</td></tr>`).join("");
  const shelf=s.earned.concat(s.locked).map(a=>{const on=a.earners.includes(p.name),rar=Math.round(a.earners.length/N*100);
   return `<div class="tro${on?"":" off"}"><div class="ic" aria-hidden="true">${esc(a.icon)}</div><div><b>${esc(a.name)}</b><small>${on?`${esc(a.tier)} · ${a.points} pts · ${rar}% have it`:esc(a.desc)}</small></div></div>`}).join("");
@@ -663,7 +716,7 @@ function render(p){
  const career=`<tfoot><tr><td>Career</td><td>${p.games}</td><td>${p.wins}</td><td>${(+p.avgplace).toFixed(1)}</td><td>${(+p.avggrowth).toFixed(1)}x</td><td>${usd(p.avgworth)}</td></tr></tfoot>`;
  const small={games:`<table><thead><tr><th>Game</th><th>Pl</th><th>Net $</th><th>Grw</th><th>Elo</th></tr></thead><tbody>${recent.slice(0,6).map(x=>`<tr><td>${sd(x.g.date)} ${esc(short(x.g.title))}</td><td>${ord(x.r.place)}</td><td>${usd(x.r.worth)}</td><td>${x.r.growth.toFixed(1)}x</td><td>${x.r.change>=0?"+":""}${x.r.change.toFixed(0)}</td></tr>`).join("")}</tbody></table>${recent.length>6?`<p>Showing the latest 6 of ${recent.length}. Expand for all.</p>`:""}`,
   seasons:`<table><thead><tr><th>Season</th><th>G</th><th>W</th><th>Pl</th><th>Grw</th><th>Avg $</th></tr></thead><tbody>${seasonRows}</tbody>${career}</table>`};
- const big={games:`<table class="glog stack"><thead><tr><th>Date</th><th>Game</th><th class="n">Players</th><th class="n">Place</th><th class="n">Net worth</th><th class="n">% of winner</th><th class="n">Growth</th><th class="n">Elo</th><th class="n">Change</th></tr></thead><tbody>${recent.map(x=>`<tr><td>${fd(x.g.date)}</td><td>${esc(x.g.title)}</td><td class="n">${x.seats}</td><td class="n">${ord(x.r.place)}</td><td class="n">${usd(x.r.worth)}</td><td class="n">${Math.round((x.r.pct||0)*100)}%</td><td class="n">${x.r.growth.toFixed(1)}x</td><td class="n">${n0(x.r.before)} → ${n0(x.r.after)}</td><td class="n" style="color:${x.r.change>=0?"var(--mint)":"var(--coral)"}">${x.r.change>=0?"+":""}${x.r.change.toFixed(1)}</td></tr>`).join("")}</tbody></table>`,
+ const big={games:`<table class="glog stack"><thead><tr><th>Date</th><th>Game</th><th class="n">Players</th><th class="n">Place</th><th class="n">Net worth</th><th class="n">% of winner</th><th class="n">Growth</th><th class="n">Elo</th><th class="n">Change</th></tr></thead><tbody>${recent.map(x=>`<tr><td>${fd(x.g.date)}</td><td><a class="gm-link" href="#game-${slug(x.g.id)}">${esc(x.g.title)}</a></td><td class="n">${x.seats}</td><td class="n">${ord(x.r.place)}</td><td class="n">${usd(x.r.worth)}</td><td class="n">${Math.round((x.r.pct||0)*100)}%</td><td class="n">${x.r.growth.toFixed(1)}x</td><td class="n">${n0(x.r.before)} → ${n0(x.r.after)}</td><td class="n" style="color:${x.r.change>=0?"var(--mint)":"var(--coral)"}">${x.r.change>=0?"+":""}${x.r.change.toFixed(1)}</td></tr>`).join("")}</tbody></table>`,
   seasons:`<table class="glog stack"><thead><tr><th>Season</th><th class="n">Games</th><th class="n">Wins</th><th class="n">Avg place</th><th class="n">Avg growth</th><th class="n">Avg net worth</th></tr></thead><tbody>${Object.entries(s.seasons).map(([k,o])=>`<tr><td>${k==="—"?"No season":"Season "+esc(k)}</td><td class="n">${o.g}</td><td class="n">${o.w}</td><td class="n">${(o.place/o.g).toFixed(1)}</td><td class="n">${(o.growth/o.g).toFixed(1)}x</td><td class="n">${usd(o.worth/o.g)}</td></tr>`).join("")}<tr><td><b>Career</b></td><td class="n"><b>${p.games}</b></td><td class="n"><b>${p.wins}</b></td><td class="n"><b>${(+p.avgplace).toFixed(1)}</b></td><td class="n"><b>${(+p.avggrowth).toFixed(1)}x</b></td><td class="n"><b>${usd(p.avgworth)}</b></td></tr></tbody></table>`};
  let mode="games";
  const setMode=m=>{mode=m;$("ctab").innerHTML=small[m];$("stab").innerHTML=big[m];document.querySelectorAll("#prof .cseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));};
@@ -711,7 +764,80 @@ async function leave(p){
  wipe.getAnimations().forEach(a=>a.cancel());wipe.style.display="none";
  if(!toTop){card.classList.remove("pulse");void card.offsetWidth;card.classList.add("pulse");setTimeout(()=>card.classList.remove("pulse"),600);}
 }
+const IMGS=window.__XU_IMG||{};let retY=0;
+const gOf=()=>{const m=location.hash.match(/^#game-([a-z0-9-]+)$/);return m&&G.find(g=>slug(g.id)===m[1]);};
+const gsort=[...G].sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)));
+function grender(g){
+ const R=g.results,w=R[0],sec=R[1],last=R[R.length-1],seats=R.length;
+ const who=n=>P.some(x=>x.name===n)?`<a class="pl-link" href="#player-${slug(n)}">${esc(n)}</a>`:esc(n);
+ const av=(n,s)=>window.__XU_AV?window.__XU_AV(n,s):"";
+ const pot=R.reduce((a,r)=>a+(+r.worth||0),0);
+ let close=null;for(let i=1;i<R.length;i++){const d=R[i-1].worth-R[i].worth;if(!close||d<close.d)close={d,a:R[i-1],b:R[i]};}
+ const swing=R.reduce((a,r)=>!a||Math.abs(r.change)>Math.abs(a.change)?r:a,null);
+ const avgG=R.reduce((a,r)=>a+(+r.growth||0),0)/seats;
+ const fav=[...R].sort((a,b)=>b.before-a.before)[0];
+ const upset=fav&&fav.player!==w.player;
+ const tile=(bg,label,big,text)=>`<div class="gt" style="background:${bg}"><small>${label}</small><big>${big}</big><p>${text}</p></div>`;
+ const tiles=[
+  tile("var(--sun)","Winner",`${av(w.player,44)}${who(w.player)}`,`${usd(w.worth)} final net worth${g.capital?`, ${(+w.growth).toFixed(1)}x their $${n0(g.capital)} start`:""}.`),
+  sec?tile("var(--mint)","Winning margin","+"+usd(w.worth-sec.worth),`Ahead of ${who(sec.player)}, who finished at ${Math.round((sec.pct||0)*100)}% of the winner.`):"",
+  tile("var(--sky)","Cash on the table",usd(pot),`Combined final net worth of all ${seats} players. The spread from first to last was ${usd(w.worth-last.worth)}.`),
+  close&&seats>2?tile("#ffd8a8","Tightest finish",usd(close.d),`Between ${who(close.a.player)} in ${ord(close.a.place)} and ${who(close.b.player)} in ${ord(close.b.place)}.`):"",
+  swing?tile("#c9b6ff","Biggest rating swing",`${swing.change>=0?"+":"−"}${Math.abs(swing.change).toFixed(1)}`,`${who(swing.player)} went from ${n0(swing.before)} to ${n0(swing.after)} Elo.`):"",
+  tile("#ffb4a2",upset?"Upset":"Favourite held",`${av(fav.player,44)}${who(fav.player)}`,upset?`Came in with the top rating (${n0(fav.before)}) and finished ${ord(fav.place)}.`:`Came in with the top rating (${n0(w.before)}) and won.`)
+ ].join("");
+ const mx=Math.max(...R.map(r=>r.worth))||1;
+ const rows=R.map((r,i)=>`<tr class="${r.place===1?"win":""}"><td><span class="medal ${r.place<=3?"m"+r.place:""}">${r.place}</span></td>
+  <td><span class="who">${av(r.player,32)}${who(r.player)}</span></td>
+  <td class="n">${usd(r.worth)}<span class="wb"><i style="width:${(r.worth/mx*100).toFixed(1)}%"></i></span></td>
+  <td class="n">${i?"−"+usd(R[i-1].worth-r.worth):"—"}</td>
+  <td class="n">${Math.round((r.pct||0)*100)}%</td><td class="n">${(+r.growth).toFixed(1)}x</td>
+  <td class="n">${n0(r.before)} → ${n0(r.after)}</td>
+  <td class="n" style="color:${r.change>=0?"var(--mint)":"var(--coral)"}">${r.change>=0?"+":""}${(+r.change).toFixed(1)}</td></tr>`).join("");
+ const cm=Math.max(...R.map(r=>Math.abs(r.change)))||1;
+ const moves=[...R].sort((a,b)=>b.change-a.change).map(r=>`<div class="em"><b>${av(r.player,26)}${who(r.player)}</b>
+  <div class="l">${r.change<0?`<i style="width:${(Math.abs(r.change)/cm*100).toFixed(1)}%"></i>`:""}</div>
+  <div class="r">${r.change>0?`<i style="width:${(r.change/cm*100).toFixed(1)}%"></i>`:""}</div>
+  <span class="v" style="color:${r.change>=0?"var(--mint)":"var(--coral)"}">${r.change>=0?"+":""}${(+r.change).toFixed(1)}</span></div>`).join("");
+ const same=gsort.filter(x=>x.title===g.title),k=same.indexOf(g)+1;
+ const rk=[...same].sort((a,b)=>b.results[0].worth-a.results[0].worth).indexOf(g)+1;
+ const plays=same.length>1?`<p class="lede">Play ${k} of ${same.length} of ${esc(g.title)} in the league. This winning net worth ranks ${ord(rk)} of ${same.length}.</p><div class="gplays">${[...same].reverse().map(x=>`<div class="gplay${x===g?" cur":""}"><span>${x===g?"<b>This game</b>":`<a class="gm-link" href="#game-${slug(x.id)}"><b>${fd(x.date)}</b></a>`} · ${x.results.length} players</span><span>${x===g?fd(x.date)+" · ":""}${who(x.results[0].player)} won with ${usd(x.results[0].worth)}</span></div>`).join("")}</div>`
+  :`<p class="lede">The first time the league has played ${esc(g.title)}. The next play will be compared against this one.</p>`;
+ const gi=gsort.indexOf(g),pv=gsort[gi-1],nx=gsort[gi+1];
+ const navl=(x,cls,lbl)=>x?`<a class="gm-link ${cls}" href="#game-${slug(x.id)}"><small>${lbl}</small>${esc(short(x.title))} · ${fd(x.date)}</a>`:"";
+ const img=IMGS[g.id];
+ $("gpg").innerHTML=`<header class="gh"><div class="wrap">
+ <a class="back" href="#games" id="gback">← Game log</a>
+ <div><span class="tag">${esc(g.id)}</span><span class="tag">${fd(g.date)}</span>${g.season!==null&&g.season!==undefined&&g.season!==""?`<span class="tag">Season ${esc(g.season)}</span>`:""}<span class="tag">${seats} players</span>${g.capital?`<span class="tag">$${n0(g.capital)} starting capital</span>`:""}</div>
+ <h1>${esc(short(g.title))}</h1>${String(g.title).includes(":")?`<p class="full">${esc(g.title)}</p>`:""}
+ <p class="lead">${who(w.player)} won with ${usd(w.worth)}${sec?`, ${usd(w.worth-sec.worth)} ahead of ${who(sec.player)}`:""}.</p></div></header>
+ ${img?`<section class="ps"><div class="wrap"><img class="gboard" src="${img}" alt="End-of-game board for ${esc(g.title)}"></div></section>`:""}
+ <section class="ps"><div class="wrap"><h2>The game in numbers</h2><div class="gtiles">${tiles}</div></div></section>
+ <section class="ps"><div class="wrap"><h2>Final standings</h2><p class="lede">Gap is the distance to the player one place above.</p><div class="scroll"><table class="glog stack gstand"><thead><tr><th>Place</th><th>Player</th><th class="n">Net worth</th><th class="n">Gap</th><th class="n">% of winner</th><th class="n">Growth</th><th class="n">Elo</th><th class="n">Change</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>
+ <section class="ps"><div class="wrap"><h2>Rating moves</h2><p class="lede">How this result moved everyone's Elo.</p><div class="chart emove">${moves}</div></div></section>
+ <section class="ps"><div class="wrap"><h2>${esc(short(g.title))} in the league</h2>${plays}</div></section>
+ ${pv||nx?`<section class="ps"><div class="wrap"><div class="gnav">${navl(pv,"pv","← Previous game")}${navl(nx,"nx","Next game →")}</div></div></section>`:""}`;
+ $("gback").addEventListener("click",e=>{e.preventDefault();if(history.state&&history.state.xuFromGame)history.back();else{history.pushState(null,"",location.pathname+location.search);route();const el=document.getElementById("games");if(el)el.scrollIntoView();}});
+}
+function groute(){
+ const g=gOf();
+ if(g){
+  if(!B.classList.contains("gpg")&&!B.classList.contains("prof")&&!B.classList.contains("subm"))retY=scrollY;
+  if(B.classList.contains("xl"))$("v-sty").click();
+  B.classList.remove("prof","subm");B.classList.add("gpg");grender(g);window.scrollTo(0,0);document.title=short(g.title)+" · "+fd(g.date)+" · 18xx Unwrapped";return true;
+ }
+ if(B.classList.contains("gpg")){B.classList.remove("gpg");document.title="18xx Unwrapped";if(!/^#player-/.test(location.hash)&&location.hash!=="#submit")window.scrollTo(0,retY);}
+ return false;
+}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a.gm-link");if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
+ if(a.getAttribute("href")===location.hash)return;
+ const st=(history.state&&history.state.xuFromGame&&B.classList.contains("gpg"))?history.state:{xuFromGame:true};
+ if(B.classList.contains("gpg"))history.replaceState(st,"",a.getAttribute("href"));else history.pushState(st,"",a.getAttribute("href"));route();});
+document.getElementById("brand").addEventListener("click",()=>{if(B.classList.contains("gpg")){B.classList.remove("gpg");document.title="18xx Unwrapped";}});
+document.getElementById("v-xl").addEventListener("click",()=>{if(B.classList.contains("gpg")){B.classList.remove("gpg");history.replaceState(null,"",location.pathname+location.search);}});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(/^[a-z]+$/.test(h)&&h!=="submit"){const el=document.getElementById(h);if(el)setTimeout(()=>{if(!B.classList.contains("prof")&&!B.classList.contains("gpg"))el.scrollIntoView();},30);}});
 function route(){
+ if(groute()){if(cur){cur=null;}return;}
  const m=location.hash.match(/^#player-([a-z0-9-]+)$/),p=m&&P.find(x=>slug(x.name)===m[1]);
  busy=busy.then(async()=>{
   try{
@@ -745,7 +871,7 @@ menu.addEventListener("click",e=>{
  if(e.target.closest("[data-close]")){close();return;}
  const a=e.target.closest("a");if(!a)return;
  if(a.hasAttribute("data-sec")&&a.getAttribute("href")!=="#submit"){
-  if(document.body.classList.contains("subm")){e.preventDefault();close();history.pushState(null,"",location.pathname+location.search);dispatchEvent(new HashChangeEvent("hashchange"));const id=a.getAttribute("href");setTimeout(()=>{const el=document.querySelector(id);if(el)el.scrollIntoView();},50);return;}
+  if(document.body.classList.contains("subm")||document.body.classList.contains("gpg")){e.preventDefault();close();history.pushState(null,"",location.pathname+location.search);dispatchEvent(new HashChangeEvent("hashchange"));const id=a.getAttribute("href");setTimeout(()=>{const el=document.querySelector(id);if(el)el.scrollIntoView();},50);return;}
   if(document.body.classList.contains("xl"))$("v-sty").click();
   if(document.body.classList.contains("prof")){e.preventDefault();close();const id=a.getAttribute("href");location.hash="";history.replaceState(null,"",location.pathname+location.search);dispatchEvent(new HashChangeEvent("hashchange"));setTimeout(()=>{const el=document.querySelector(id);if(el)el.scrollIntoView();},950);return;}
  }
