@@ -565,7 +565,7 @@ function render(p){
  PTS=[{y:1500,l:"Start"}].concat(s.rows.map(x=>({y:x.r.after,t:short(x.g.title),l:short(x.g.title)+" · "+fd(x.g.date),pl:x.r.place})));
  const seasonRows=Object.entries(s.seasons).map(([k,o])=>`<tr><td>${k==="—"?"—":"S"+esc(k)}</td><td>${o.g}</td><td>${o.w}</td><td>${(o.place/o.g).toFixed(1)}</td><td>${(o.growth/o.g).toFixed(1)}x</td><td>${usd(o.worth/o.g)}</td></tr>`).join("");
  const card=`<button type="button" class="tc" id="tc" aria-pressed="false" aria-label="Trading card for ${esc(p.name)}. Press to flip.">
- <div class="tc-in"><div class="tc-f"><div class="top" style="background:${col}"><span>18XX UNWRAPPED</span><span>#${p.rank}</span></div>
+ <div class="tc-in"><div class="tc-f" style="background:${col}"><div class="top" style="background:${col}"><span>18XX UNWRAPPED</span><span>#${p.rank}</span></div>
  ${(D.photos||{})[p.name]?`<div class="art" style="background:${col} center/cover url(${D.photos[p.name]})"></div>`:`<div class="art" style="background:${col}">${esc(p.name[0])}</div>`}<div class="nm"><b>${esc(p.name)}</b><span>${esc(p.division||"")}${p.division?" · ":""}Elo ${n0(p.elo)}</span></div></div>
  <div class="tc-b"><h3>${esc(p.name)}</h3><table><thead><tr><th>Season</th><th>G</th><th>W</th><th>Pl</th><th>Grw</th><th>Avg $</th></tr></thead><tbody>${seasonRows}</tbody>
  <tfoot><tr><td>Career</td><td>${p.games}</td><td>${p.wins}</td><td>${(+p.avgplace).toFixed(1)}</td><td>${(+p.avggrowth).toFixed(1)}x</td><td>${usd(p.avgworth)}</td></tr></tfoot></table>
