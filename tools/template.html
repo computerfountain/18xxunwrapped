@@ -26,6 +26,8 @@ section{padding:56px 0}
 nav{position:sticky;top:0;z-index:5;background:rgba(19,18,25,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:6px;align-items:center;padding-block:10px;overflow-x:auto}
 nav b{font-family:"Archivo Black";margin-right:14px;white-space:nowrap}
+nav a.brand{font-family:"Archivo Black";font-weight:400;font-size:16px;margin-right:8px;padding:10px 8px;color:var(--ink)}
+nav a.brand:hover,nav a.brand:focus-visible{background:var(--line)}
 nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:99px;white-space:nowrap;font-weight:600;font-size:15px}
 nav a:hover,nav a:focus-visible{background:var(--line);outline:none}
 .links{display:flex;gap:6px}
@@ -57,7 +59,7 @@ nav a:hover,nav a:focus-visible{background:var(--line);outline:none}
 .seg button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 body.xl .links{display:none}
 </style>
-<nav><div class="wrap"><b>18xx Unwrapped</b><span class="links"><a href="#players">Players</a><a href="#leaderboard">Leaderboard</a><a href="#achievements">Achievements</a><a href="#games">Games</a><a href="#submit">Submit results</a></span><div class="seg" role="group" aria-label="View"><button type="button" id="v-sty" aria-pressed="true">Stylized</button><button type="button" id="v-xl" aria-pressed="false">Excel</button></div><button type="button" class="mbtn" id="mbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmenu"><i><b></b></i>Menu</button></div></nav>
+<nav><div class="wrap"><a href="#" class="brand" id="brand" aria-label="18xx Unwrapped, back to top">18xx Unwrapped</a><span class="links"><a href="#players">Players</a><a href="#leaderboard">Leaderboard</a><a href="#achievements">Achievements</a><a href="#games">Games</a><a href="#submit">Submit results</a></span><div class="seg" role="group" aria-label="View"><button type="button" id="v-sty" aria-pressed="true">Stylized</button><button type="button" id="v-xl" aria-pressed="false">Excel</button></div><button type="button" class="mbtn" id="mbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmenu"><i><b></b></i>Menu</button></div></nav>
 <div id="mmenu" role="dialog" aria-modal="true" aria-label="Menu"><div class="scrim" data-close></div><div class="sheet"><div class="mtop"><b>18xx Unwrapped</b><button type="button" class="x" data-close aria-label="Close menu">×</button></div><h3>Sections</h3><div class="ml" id="msec"></div><h3>Players</h3><div class="ml" id="mpl"></div><h3>View</h3><div class="mseg"><button type="button" id="m-sty">Stylized</button><button type="button" id="m-xl">Excel</button></div></div></div>
 
 <div id="sty">
@@ -688,16 +690,18 @@ async function enter(p){
 }
 async function leave(p){
  const card=[...document.querySelectorAll("#pcs .pc")].find(c=>c.querySelector("h3")&&c.querySelector("h3").textContent.trim()===p.name);
- if(RM()||!card){B.classList.remove("prof");document.title="18xx Unwrapped";if(card)card.scrollIntoView({block:"center"});return;}
+ if(RM()||!card){B.classList.remove("prof");document.title="18xx Unwrapped";if(window.__xuLeaveTop){window.__xuLeaveTop=false;window.scrollTo(0,0);}else if(card)card.scrollIntoView({block:"center"});return;}
  wipe.style.background=colorOf(p);wipe.style.display="block";
  const cx=innerWidth/2,cy=innerHeight/2;
  await anim(wipe,[{clipPath:circ(0,cx,cy),opacity:.0},{clipPath:circ(far(cx,cy),cx,cy),opacity:1}],{duration:300,easing:"ease-in",fill:"forwards"});
  B.classList.remove("prof");document.title="18xx Unwrapped";
- card.scrollIntoView({block:"center"});
- const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+Math.min(r.height,120)/2+10;
+ const toTop=window.__xuLeaveTop;window.__xuLeaveTop=false;
+ let x,y;
+ if(toTop){window.scrollTo(0,0);const br=document.getElementById("brand").getBoundingClientRect();x=br.left+br.width/2;y=br.top+br.height/2;}
+ else{card.scrollIntoView({block:"center"});const r=card.getBoundingClientRect();x=r.left+r.width/2;y=r.top+Math.min(r.height,120)/2+10;}
  await anim(wipe,[{clipPath:circ(far(x,y),x,y)},{clipPath:circ(0,x,y)}],{duration:560,easing:"cubic-bezier(.65,0,.25,1)",fill:"forwards"});
  wipe.getAnimations().forEach(a=>a.cancel());wipe.style.display="none";
- card.classList.remove("pulse");void card.offsetWidth;card.classList.add("pulse");setTimeout(()=>card.classList.remove("pulse"),600);
+ if(!toTop){card.classList.remove("pulse");void card.offsetWidth;card.classList.add("pulse");setTimeout(()=>card.classList.remove("pulse"),600);}
 }
 function route(){
  const m=location.hash.match(/^#player-([a-z0-9-]+)$/),p=m&&P.find(x=>slug(x.name)===m[1]);
@@ -744,6 +748,24 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("ope
 menu.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...menu.querySelectorAll("a,button")].filter(x=>x.offsetParent);if(!f.length)return;
  const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
 addEventListener("resize",()=>{if(innerWidth>700&&menu.classList.contains("open"))close();});
+}
+</script>
+<script>
+{
+try{history.scrollRestoration="manual"}catch(_){}
+const b=document.getElementById("brand"),RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const toTop=()=>{window.scrollTo({top:0,behavior:RM()?"auto":"smooth"});const g=document.getElementById("grid");if(g&&document.body.classList.contains("xl"))g.scrollTo({top:0,left:0,behavior:RM()?"auto":"smooth"});};
+b.addEventListener("click",e=>{
+ e.preventDefault();
+ if(document.body.classList.contains("prof")){
+  window.__xuLeaveTop=true;
+  if(history.state&&history.state.xuFromList)history.back();
+  else{history.pushState(null,"",location.pathname+location.search);dispatchEvent(new HashChangeEvent("hashchange"));}
+  return;
+ }
+ if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+ toTop();
+});
 }
 </script>
 <script type="application/json" id="xldata">__XLDATA__</script>
