@@ -29,13 +29,36 @@ nav b{font-family:"Archivo Black";margin-right:14px;white-space:nowrap}
 nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:99px;white-space:nowrap;font-weight:600;font-size:15px}
 nav a:hover,nav a:focus-visible{background:var(--line);outline:none}
 .links{display:flex;gap:6px}
+.mbtn{display:none;margin-left:auto;align-items:center;gap:8px;font:800 15px Archivo,sans-serif;color:var(--ink);background:var(--line);border:0;border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
+.mbtn:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.mbtn i{display:grid;gap:4px;width:18px}.mbtn i::before,.mbtn i::after,.mbtn i b{content:"";display:block;height:2px;border-radius:2px;background:currentColor;margin:0}
+#mmenu{position:fixed;inset:0;z-index:40;display:none}
+#mmenu.open{display:block}
+#mmenu .scrim{position:absolute;inset:0;background:rgba(10,9,14,.6)}
+#mmenu .sheet{position:absolute;left:0;right:0;top:0;max-height:100dvh;overflow:auto;background:#1a1822;border-bottom:1px solid var(--line);padding:14px 16px 24px;border-radius:0 0 24px 24px;animation:drop .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes drop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+#mmenu .mtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#mmenu .mtop b{font-family:"Archivo Black";font-size:18px}
+#mmenu .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:22px;cursor:pointer}
+#mmenu h3{font:800 12px Archivo,sans-serif;color:var(--mute);margin:18px 4px 8px;letter-spacing:.02em}
+#mmenu .ml{display:grid;gap:4px}
+#mmenu .ml a{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-weight:700;font-size:18px;padding:12px;border-radius:14px;min-height:52px}
+#mmenu .ml a:active,#mmenu .ml a:focus-visible{background:var(--line);outline:none}
+#mmenu .ml a small{margin-left:auto;color:var(--mute);font-weight:600;font-size:14px}
+#mmenu .mseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mmenu .mseg button{font:800 16px Archivo,sans-serif;min-height:52px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+#mmenu .mseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:700px){nav .links,nav .seg{display:none}.mbtn{display:inline-flex}nav .wrap{overflow:visible}}
+@media(prefers-reduced-motion:reduce){#mmenu .sheet{animation:none}}
+
 .seg{margin-left:auto;display:flex;background:var(--line);border-radius:99px;padding:3px;flex:none}
 .seg button{font:600 14px Archivo,sans-serif;color:var(--mute);background:none;border:0;border-radius:99px;padding:9px 14px;min-height:40px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 body.xl .links{display:none}
 </style>
-<nav><div class="wrap"><b>18xx Unwrapped</b><span class="links"><a href="#players">Players</a><a href="#leaderboard">Leaderboard</a><a href="#achievements">Achievements</a><a href="#games">Games</a><a href="#submit">Submit results</a></span><div class="seg" role="group" aria-label="View"><button type="button" id="v-sty" aria-pressed="true">Stylized</button><button type="button" id="v-xl" aria-pressed="false">Excel</button></div></div></nav>
+<nav><div class="wrap"><b>18xx Unwrapped</b><span class="links"><a href="#players">Players</a><a href="#leaderboard">Leaderboard</a><a href="#achievements">Achievements</a><a href="#games">Games</a><a href="#submit">Submit results</a></span><div class="seg" role="group" aria-label="View"><button type="button" id="v-sty" aria-pressed="true">Stylized</button><button type="button" id="v-xl" aria-pressed="false">Excel</button></div><button type="button" class="mbtn" id="mbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmenu"><i><b></b></i>Menu</button></div></nav>
+<div id="mmenu" role="dialog" aria-modal="true" aria-label="Menu"><div class="scrim" data-close></div><div class="sheet"><div class="mtop"><b>18xx Unwrapped</b><button type="button" class="x" data-close aria-label="Close menu">×</button></div><h3>Sections</h3><div class="ml" id="msec"></div><h3>Players</h3><div class="ml" id="mpl"></div><h3>View</h3><div class="mseg"><button type="button" id="m-sty">Stylized</button><button type="button" id="m-xl">Excel</button></div></div></div>
 
 <div id="sty">
 <style>
@@ -618,6 +641,37 @@ $("v-xl").addEventListener("click",()=>{if(document.body.classList.contains("pro
 route();
 }
 
+</script>
+<script>
+{
+const D=window.__XU_D,P=D.players,$=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const menu=$("mmenu"),btn=$("mbtn");
+$("msec").innerHTML=[["players","Players"],["leaderboard","Leaderboard"],["achievements","Achievements"],["games","Game log"],["submit","Submit results"]]
+ .map(([h,l])=>`<a href="#${h}" data-sec>${l}</a>`).join("");
+$("mpl").innerHTML=P.map(p=>`<a href="#player-${slug(p.name)}" class="pl-link">${window.__XU_AV?window.__XU_AV(p.name,36):""}${esc(p.name)}<small>#${p.rank} · ${Math.round(p.elo).toLocaleString("en-US")}</small></a>`).join("");
+const sync=()=>{const xl=document.body.classList.contains("xl");$("m-sty").setAttribute("aria-pressed",String(!xl));$("m-xl").setAttribute("aria-pressed",String(xl));};
+let last=null;
+function open(){last=document.activeElement;sync();menu.classList.add("open");btn.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";menu.querySelector(".x").focus();}
+function close(){menu.classList.remove("open");btn.setAttribute("aria-expanded","false");document.body.style.overflow="";if(last&&last.focus)last.focus();}
+btn.addEventListener("click",open);
+menu.addEventListener("click",e=>{
+ if(e.target.closest("[data-close]")){close();return;}
+ const a=e.target.closest("a");if(!a)return;
+ if(a.hasAttribute("data-sec")){
+  if(document.body.classList.contains("xl"))$("v-sty").click();
+  if(document.body.classList.contains("prof")){e.preventDefault();close();const id=a.getAttribute("href");location.hash="";history.replaceState(null,"",location.pathname+location.search);dispatchEvent(new HashChangeEvent("hashchange"));setTimeout(()=>{const el=document.querySelector(id);if(el)el.scrollIntoView();},950);return;}
+ }
+ close();
+});
+$("m-sty").addEventListener("click",()=>{if(document.body.classList.contains("xl"))$("v-sty").click();sync();close();});
+$("m-xl").addEventListener("click",()=>{if(!document.body.classList.contains("xl"))$("v-xl").click();sync();close();});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("open"))close();});
+menu.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...menu.querySelectorAll("a,button")].filter(x=>x.offsetParent);if(!f.length)return;
+ const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
+addEventListener("resize",()=>{if(innerWidth>700&&menu.classList.contains("open"))close();});
+}
 </script>
 <script type="application/json" id="xldata">__XLDATA__</script>
 <script>
