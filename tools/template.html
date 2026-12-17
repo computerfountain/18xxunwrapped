@@ -234,8 +234,10 @@ body.prof #prof{display:block}body.prof #sty{display:none}body.prof .links{displ
 .tc-b p{margin:0;font-size:12px;color:#5b5348}
 .flip{font-size:13px;font-weight:700;text-align:center;margin-top:10px;opacity:.75}
 .wr{background:#14121a;padding:44px 0}
-.slides{display:grid;grid-auto-flow:column;grid-auto-columns:min(86%,360px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 12px;margin:0 -20px}
-.slide{scroll-snap-align:start;border-radius:24px;padding:24px;min-height:360px;display:flex;flex-direction:column;justify-content:space-between;color:#14121a}
+.slides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.slides{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.slides{grid-template-columns:minmax(0,1fr)}}
+.slide{border-radius:24px;padding:24px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;color:#14121a}
 .slide small{font-weight:800;font-size:14px}
 .slide big{font:400 clamp(40px,7vw,56px)/1 "Archivo Black",sans-serif;display:block;margin:14px 0;overflow-wrap:anywhere}
 .slide p{margin:0;font-weight:600;font-size:16px}
@@ -523,16 +525,12 @@ function render(p){
  <h1>${esc(p.name)}</h1><p class="lead">${p.wins} ${p.wins===1?"win":"wins"} from ${p.games} ${p.games===1?"game":"games"}, ${(+p.avggrowth).toFixed(1)}x average growth and an Elo of ${n0(p.elo)}.</p></div>
  <div>${card}<div class="flip">Tap the card to flip it</div></div></div></div></header>
  <section class="wr"><div class="wrap"><h2>${esc(p.name)}, wrapped</h2><p class="lede">The highlights of your rail career so far.</p>
- <div class="slides" id="slides" tabindex="0" aria-label="Highlight slides">${slides(p,s,col)}</div>
- <div class="snav"><button type="button" id="s-prev" aria-label="Previous slide">‹</button><button type="button" id="s-next" aria-label="Next slide">›</button></div></div></section>
+ <div class="slides" id="slides">${slides(p,s,col)}</div></div></section>
  <section class="ps"><div class="wrap"><h2>Elo journey</h2><p class="lede">Rating after each game. Yellow dots are wins; the dashed line is the 1,500 start.</p><div class="chart"><svg id="elo-svg" role="img" aria-label="Elo rating after each game"></svg></div></div></section>
  <section class="ps"><div class="wrap"><h2>Head to head</h2><p class="lede">Record against everyone you've shared a table with, by final net worth.</p><div class="h2h">${h2h}</div></div></section>
  <section class="ps"><div class="wrap"><h2>Game log</h2><div class="scroll"><table class="glog stack"><thead><tr><th>Place</th><th>Game</th><th class="n">Net worth</th><th class="n">Growth</th><th class="n">Elo</th></tr></thead><tbody>${log}</tbody></table></div></div></section>
  <section class="ps"><div class="wrap"><h2>Trophy shelf</h2><p class="lede">${s.earned.length} of ${A.length} unlocked · ${p.achPts} points.</p><div class="shelf">${shelf}</div></div></section>`;
  $("tc").addEventListener("click",e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"))});
- const sl=$("slides"),step=d=>{const w=sl.firstElementChild?sl.firstElementChild.getBoundingClientRect().width+16:300;sl.scrollBy({left:d*w,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
- $("s-prev").addEventListener("click",()=>step(-1));$("s-next").addEventListener("click",()=>step(1));
- sl.addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
  ro.disconnect();ro.observe($("elo-svg"));drawElo();
 }
 
