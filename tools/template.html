@@ -240,7 +240,7 @@ $("hl").innerHTML=[
  ["t1","Cash on the rails",usd(allRes.reduce((s,r)=>s+(+r.worth||0),0)),"Net worth earned across "+G.length+(G.length===1?" game":" games")],
  ["t2","Games played",G.length,P.length+" players on the rail"],
  ["t3","Best growth",best.growth.toFixed(1)+"x",esc(best.player)+", "+esc(best.title.split(":")[0])],
- ["t4","Trophy hunter",esc(rich.name),rich.achPts+" achievement points"]
+ ["t4","Elo leader",esc(top.name),"Rating "+n0(top.elo)+" · peak "+n0(top.peak)]
 ].map(([c,s,b,t])=>`<div class="tile ${c}"><small>${s}</small><big>${b}</big><span>${t}</span></div>`).join("");
 
 /* player cards */
