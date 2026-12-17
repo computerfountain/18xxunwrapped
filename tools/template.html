@@ -196,7 +196,14 @@ footer.site{padding:30px 0 48px;color:var(--mute);font-size:14px;border-top:1px 
 <footer class="site"><div class="wrap">18xx Unwrapped. Stats from the league score tracker; updated <span id="upd"></span>.</div></footer>
 
 <style>
-#submit{background:var(--bg)}
+#submit-page{background:var(--bg)}
+#submit-page{display:none}
+body.subm #sty>*:not(#submit-page){display:none!important}
+body.subm #submit-page{display:block;min-height:calc(100vh - 67px);padding-top:28px}
+.sback{display:inline-flex;align-items:center;min-height:44px;color:var(--mute);font-weight:800;text-decoration:none;margin-bottom:6px}
+.sback:hover,.sback:focus-visible{color:var(--ink);outline:none}
+body.subm nav .links a[href="#submit"]{background:var(--line)}
+
 .fm{display:grid;gap:18px;max-width:980px}
 .fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
 .fm label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--mute)}
@@ -218,7 +225,8 @@ footer.site{padding:30px 0 48px;color:var(--mute);font-size:14px;border-top:1px 
 #cmsg{font-weight:700;min-height:22px}
 @media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.prow .nm{grid-column:1/-1}.prow .x{grid-column:2}}
 </style>
-<section id="submit"><div class="wrap">
+<section id="submit-page" aria-label="Submit results"><div class="wrap">
+<a class="sback" href="#" id="sback">← Back to the stats</a>
 <h2>Submit results</h2>
 <p class="lede">Fill in a finished game, then copy the summary and send it in. It gets added to the score tracker and this site is updated. Nothing is sent from this page.</p>
 <form class="fm" id="sf" autocomplete="off">
@@ -736,7 +744,8 @@ btn.addEventListener("click",open);
 menu.addEventListener("click",e=>{
  if(e.target.closest("[data-close]")){close();return;}
  const a=e.target.closest("a");if(!a)return;
- if(a.hasAttribute("data-sec")){
+ if(a.hasAttribute("data-sec")&&a.getAttribute("href")!=="#submit"){
+  if(document.body.classList.contains("subm")){e.preventDefault();close();history.pushState(null,"",location.pathname+location.search);dispatchEvent(new HashChangeEvent("hashchange"));const id=a.getAttribute("href");setTimeout(()=>{const el=document.querySelector(id);if(el)el.scrollIntoView();},50);return;}
   if(document.body.classList.contains("xl"))$("v-sty").click();
   if(document.body.classList.contains("prof")){e.preventDefault();close();const id=a.getAttribute("href");location.hash="";history.replaceState(null,"",location.pathname+location.search);dispatchEvent(new HashChangeEvent("hashchange"));setTimeout(()=>{const el=document.querySelector(id);if(el)el.scrollIntoView();},950);return;}
  }
@@ -766,6 +775,21 @@ b.addEventListener("click",e=>{
  if(location.hash)history.replaceState(null,"",location.pathname+location.search);
  toTop();
 });
+}
+</script>
+<script>
+{
+const B=document.body;
+function sroute(){
+ const on=location.hash==="#submit";
+ if(on&&B.classList.contains("xl"))document.getElementById("v-sty").click();
+ if(on!==B.classList.contains("subm")){B.classList.toggle("subm",on);window.scrollTo(0,0);document.title=on?"Submit results · 18xx Unwrapped":"18xx Unwrapped";}
+}
+addEventListener("hashchange",sroute);addEventListener("popstate",sroute);
+document.getElementById("sback").addEventListener("click",e=>{e.preventDefault();history.pushState(null,"",location.pathname+location.search);sroute();});
+document.getElementById("brand").addEventListener("click",()=>{if(B.classList.contains("subm")){B.classList.remove("subm");document.title="18xx Unwrapped";}});
+document.getElementById("v-xl").addEventListener("click",()=>{if(B.classList.contains("subm")){B.classList.remove("subm");history.replaceState(null,"",location.pathname+location.search);}});
+sroute();
 }
 </script>
 <script type="application/json" id="xldata">__XLDATA__</script>
