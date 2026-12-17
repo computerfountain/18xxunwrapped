@@ -36,7 +36,7 @@ nav a:hover,nav a:focus-visible{background:var(--line);outline:none}
 .seg button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 body.xl .links{display:none}
 </style>
-<nav><div class="wrap"><b>18xx Unwrapped</b><span class="links"><a href="#players">Players</a><a href="#leaderboard">Leaderboard</a><a href="#achievements">Achievements</a><a href="#games">Games</a></span><div class="seg" role="group" aria-label="View"><button type="button" id="v-sty" aria-pressed="true">Stylized</button><button type="button" id="v-xl" aria-pressed="false">Excel</button></div></div></nav>
+<nav><div class="wrap"><b>18xx Unwrapped</b><span class="links"><a href="#players">Players</a><a href="#leaderboard">Leaderboard</a><a href="#achievements">Achievements</a><a href="#games">Games</a><a href="#submit">Submit results</a></span><div class="seg" role="group" aria-label="View"><button type="button" id="v-sty" aria-pressed="true">Stylized</button><button type="button" id="v-xl" aria-pressed="false">Excel</button></div></div></nav>
 
 <div id="sty">
 <style>
@@ -157,6 +157,51 @@ footer.site{padding:30px 0 48px;color:var(--mute);font-size:14px;border-top:1px 
 </style>
 <footer class="site"><div class="wrap">18xx Unwrapped. Stats from the league score tracker; updated <span id="upd"></span>.</div></footer>
 
+<style>
+#submit{background:var(--bg)}
+.fm{display:grid;gap:18px;max-width:980px}
+.fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.fm label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--mute)}
+.fm input,.fm select,.fm textarea{font:16px Archivo,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px;width:100%}
+.fm input:focus-visible,.fm select:focus-visible,.fm textarea:focus-visible,.fm button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.pl{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr) 90px 46px;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.prow label{font-size:12px}
+.prow .x{min-height:46px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:800 16px Archivo,sans-serif;border:0;border-radius:12px;padding:12px 18px;min-height:46px;cursor:pointer}
+.b1{background:var(--sun);color:#1a0f0c}.b2{background:var(--line);color:var(--ink)}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;color:var(--ink)!important}
+.chk input{width:20px;height:20px;min-height:0}
+#warn{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+#warn li{background:#3a2318;border:1px solid #6b3a26;color:#ffd0c2;border-radius:10px;padding:8px 12px;font-size:14px}
+#warn li.ok{background:#16352a;border-color:#22614a;color:#b9f5dc}
+#out{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:200px;white-space:pre}
+#cmsg{font-weight:700;min-height:22px}
+@media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.prow .nm{grid-column:1/-1}.prow .x{grid-column:2}}
+</style>
+<section id="submit"><div class="wrap">
+<h2>Submit results</h2>
+<p class="lede">Fill in a finished game, then copy the summary and paste it into your chat with Claude. Claude adds it to the score tracker and updates this site. Nothing is sent from this page.</p>
+<form class="fm" id="sf" autocomplete="off">
+<div class="fr">
+<label>Date<input type="date" id="s-date" required></label>
+<label>Game title<select id="s-title" required></select></label>
+<label>Season<input type="number" id="s-season" min="0" step="1" placeholder="Optional"></label>
+<label>Game ID<input id="s-id" readonly></label>
+</div>
+<label class="chk"><input type="checkbox" id="s-done" checked> Game was completed</label>
+<datalist id="names"></datalist>
+<div class="pl" id="rows"></div>
+<div class="btns"><button type="button" class="btn b2" id="s-add">Add player</button></div>
+<label>Notes for this game<textarea id="s-notes" rows="2" placeholder="Optional"></textarea></label>
+<label class="chk"><input type="checkbox" id="s-photo"> I'll send a board photo with this</label>
+<ul id="warn" aria-live="polite"></ul>
+<label>Summary to paste<textarea id="out" readonly rows="10"></textarea></label>
+<div class="btns"><button type="button" class="btn b1" id="s-copy">Copy summary</button><button type="button" class="btn b2" id="s-clear">Clear form</button></div>
+<div id="cmsg" role="status"></div>
+</form>
+</div></section>
 </div>
 <style>
 #xlv{padding:0;display:none;background:#15171e;color:#d9dce4;min-height:calc(100vh - 60px)}
@@ -176,7 +221,7 @@ body.xl #xlv{display:block}body.xl #sty{display:none}body.xl{background:#15171e}
 <script>
 {
 const D={"players":[],"games":[],"achievements":[]};
-Object.assign(D,__DATA__);
+Object.assign(D,__DATA__);window.__XU_D=D;
 const IMG=__IMGS__;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -252,6 +297,72 @@ $("gl").innerHTML=[...G].sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
  <div class="k"><span>Winning growth: ${g.results[0].growth.toFixed(1)}x</span><span>Last column: Elo change</span></div></div></article>`}).join("");
 
 $("upd").textContent=fd(D.updated);
+}
+</script>
+<script>
+{
+const D=window.__XU_D;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=D.titles||{};
+$("s-title").innerHTML='<option value="">Choose a title</option>'+Object.keys(T).map(t=>`<option>${esc(t)}</option>`).join("");
+$("names").innerHTML=(D.roster||[]).map(n=>`<option value="${esc(n)}">`).join("");
+$("s-id").value=D.nextId||"";
+const d=new Date();$("s-date").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+let n=0;
+function row(v={}){const i=n++;const el=document.createElement("div");el.className="prow";el.dataset.i=i;
+ el.innerHTML=`<label class="nm">Player<input id="p-n${i}" list="names" value="${esc(v.player||"")}" placeholder="Name"></label>
+ <label>Final net worth<input id="p-w${i}" type="number" inputmode="numeric" min="0" step="1" value="${esc(v.worth??"")}" placeholder="$"></label>
+ <label>Operating co.<input id="p-c${i}" value="${esc(v.company||"")}" placeholder="Optional"></label>
+ <label>Forced buys<input id="p-f${i}" type="number" min="0" step="1" value="${esc(v.forced??"")}" placeholder="0"></label>
+ <button type="button" class="x" aria-label="Remove player">×</button>`;
+ $("rows").appendChild(el);}
+for(let k=0;k<3;k++)row();
+$("s-add").addEventListener("click",()=>{row();upd();});
+$("rows").addEventListener("click",e=>{const b=e.target.closest(".x");if(b&&$("rows").children.length>1){b.parentElement.remove();upd();}});
+function collect(){
+ const res=[...$("rows").children].map(el=>{const i=el.dataset.i;return{player:$("p-n"+i).value.trim(),worth:$("p-w"+i).value===""?null:Number($("p-w"+i).value),
+  company:$("p-c"+i).value.trim(),forced:$("p-f"+i).value===""?0:Number($("p-f"+i).value)}}).filter(r=>r.player||r.worth!==null);
+ return{id:$("s-id").value,date:$("s-date").value,title:$("s-title").value,season:$("s-season").value===""?null:Number($("s-season").value),
+  complete:$("s-done").checked,notes:$("s-notes").value.trim(),photo:$("s-photo").checked,results:res};}
+function upd(){
+ const g=collect(),w=[];
+ if(!g.date)w.push("Add the date.");
+ if(!g.title)w.push("Choose a game title.");
+ if(g.results.length<2)w.push("Enter at least two players.");
+ g.results.forEach((r,k)=>{if(!r.player)w.push(`Row ${k+1}: add a name.`);if(r.worth===null)w.push(`${r.player||"Row "+(k+1)}: add a final net worth.`);});
+ const names=g.results.map(r=>r.player.toLowerCase()).filter(Boolean);
+ if(new Set(names).size!==names.length)w.push("A player is listed twice.");
+ const fresh=g.results.map(r=>r.player).filter(p=>p&&!(D.roster||[]).some(x=>x.toLowerCase()===p.toLowerCase()));
+ if(g.title&&T[g.title]&&T[g.title].length&&g.results.length>=2&&!T[g.title].includes(g.results.length))w.push(`Game Setup has no ${g.results.length}-player row for ${g.title}, so starting capital and growth numbers won't fill in.`);
+ const sorted=[...g.results].filter(r=>r.worth!==null).sort((a,b)=>b.worth-a.worth);
+ const ties=sorted.length>1&&sorted[0].worth===sorted[1].worth;
+ const list=[...w.map(x=>`<li>${esc(x)}</li>`)];
+ if(fresh.length)list.push(`<li class="ok">New to the roster: ${esc(fresh.join(", "))}. They'll be added.</li>`);
+ if(ties)list.push(`<li>${esc(sorted[0].player)} and ${esc(sorted[1].player)} are tied for first.</li>`);
+ if(!w.length)list.push(`<li class="ok">Ready to copy.</li>`);
+ $("warn").innerHTML=list.join("");
+ const lines=[`18xx Unwrapped result: ${g.id}`,`Date: ${g.date}`,`Title: ${g.title}`];
+ if(g.season!==null)lines.push(`Season: ${g.season}`);
+ lines.push(`Completed: ${g.complete?"yes":"no"}`,"Results (final net worth):");
+ sorted.concat(g.results.filter(r=>r.worth===null)).forEach((r,k)=>lines.push(`  ${k+1}. ${r.player} - ${r.worth===null?"?":r.worth}${r.company?` (${r.company})`:""}${r.forced?`, ${r.forced} forced train buy${r.forced>1?"s":""}`:""}`));
+ if(g.notes)lines.push(`Notes: ${g.notes}`);
+ if(g.photo)lines.push("Board photo: attached");
+ lines.push("","JSON:",JSON.stringify({date:g.date,title:g.title,season:g.season,complete:g.complete,notes:g.notes,
+  results:g.results.map(r=>({player:r.player,worth:r.worth,company:r.company,forced:r.forced}))}));
+ $("out").value=lines.join("\n");
+ try{localStorage.setItem("xu-draft",JSON.stringify(g))}catch(_){}
+}
+$("sf").addEventListener("input",upd);$("sf").addEventListener("change",upd);
+$("sf").addEventListener("submit",e=>e.preventDefault());
+$("s-copy").addEventListener("click",async()=>{upd();try{await navigator.clipboard.writeText($("out").value);$("cmsg").textContent="Copied. Paste it into your chat with Claude.";}
+ catch(_){$("out").select();$("cmsg").textContent="Select-all is on; press Ctrl+C (or Cmd+C) to copy.";}});
+$("s-clear").addEventListener("click",()=>{try{localStorage.removeItem("xu-draft")}catch(_){};$("rows").innerHTML="";for(let k=0;k<3;k++)row();
+ $("s-notes").value="";$("s-season").value="";$("s-title").value="";$("s-photo").checked=false;$("s-done").checked=true;$("cmsg").textContent="";upd();});
+try{const dr=JSON.parse(localStorage.getItem("xu-draft")||"null");if(dr&&dr.results){$("rows").innerHTML="";dr.results.forEach(r=>row(r));if(!dr.results.length)row();
+ if(dr.date)$("s-date").value=dr.date;if(dr.title&&T[dr.title])$("s-title").value=dr.title;if(dr.season!==null&&dr.season!==undefined)$("s-season").value=dr.season;
+ $("s-done").checked=dr.complete!==false;$("s-notes").value=dr.notes||"";$("s-photo").checked=!!dr.photo;}}catch(_){}
+upd();
 }
 </script>
 <script type="application/json" id="xldata">__XLDATA__</script>

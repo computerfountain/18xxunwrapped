@@ -126,8 +126,18 @@ def site_data(path):
         p["achPts"] = sum(a["points"] or 0 for a in mine)
         p["achCount"] = len(mine)
         p["rarest"] = min(mine, key=lambda a: len(a["earners"]))["name"] if mine else None
+    GS, SH = wb["Game Setup"], wb["Start Here"]
+    titles = {}
+    for r in range(5, 400):
+        t, n = GS.cell(r, 1).value, GS.cell(r, 2).value
+        if t:
+            titles.setdefault(t, [])
+            if isinstance(n, (int, float)):
+                titles[t].append(int(n))
+    roster = [SH.cell(r, 1).value for r in range(11, 31) if SH.cell(r, 1).value and SH.cell(r, 1).value not in EXCLUDE]
+    next_id = max([int(m.group(1)) for i in games for m in [re.match(r"G-(\d+)$", str(i))] if m] or [0]) + 1
     today = datetime.date.today()
-    return dict(players=players, games=G2, achievements=ach, nAch=len(ach),
+    return dict(titles=titles, roster=roster, nextId=f"G-{next_id:03d}", players=players, games=G2, achievements=ach, nAch=len(ach),
                 totalPts=sum(a["points"] or 0 for a in ach), updated=f"{today:%Y-%m-%d}")
 
 
