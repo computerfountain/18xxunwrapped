@@ -77,12 +77,18 @@ img.av{object-fit:cover;padding:0}
 .tile small{font-weight:800;font-size:14px}
 .tile big{font-family:"Archivo Black";font-size:clamp(34px,5vw,50px);line-height:1}
 .tile span{font-weight:600;font-size:15px}
+.hero .filt{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:flex-end}
+.hero .filt label{display:grid;gap:4px;font-weight:800;font-size:13px;color:#1a0f0c;flex:1 1 170px;max-width:260px}
+.hero .filt select{font:700 15px Archivo,sans-serif;color:#1a0f0c;background:rgba(255,255,255,.75);border:2px solid #1a0f0c;border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
+.hero .filt select:focus-visible,.hero .filt button:focus-visible{outline:3px solid #1a0f0c;outline-offset:2px}
+.hero .filt button{font:800 15px Archivo,sans-serif;background:#1a0f0c;color:var(--sun);border:0;border-radius:12px;padding:0 18px;min-height:46px;cursor:pointer}
 .t1{background:#1a0f0c;color:var(--sun)}.t2{background:var(--sun);color:#1a0f0c}.t3{background:var(--mint);color:#0b241a}.t4{background:#fff;color:#1a0f0c}
 </style>
 <header class="hero"><div class="wrap">
 <h1>18xx<br>Unwrapped</h1>
 <p>Every share sold, every train rusted, every dollar counted. The league so far, in numbers.</p>
 <div class="tiles" id="hl"></div>
+<div class="filt" role="group" aria-label="Filter the highlights"><label>Division<select id="f-div"></select></label><label>Season<select id="f-season"></select></label><label>Game<select id="f-game"></select></label><button type="button" id="f-reset" hidden>Reset</button></div>
 </div></header>
 
 <style>
@@ -365,12 +371,45 @@ const top=P[0];
 const allRes=G.flatMap(g=>g.results.map(r=>({...r,title:g.title})));
 const best=allRes.reduce((a,b)=>b.growth>a.growth?b:a);
 const rich=[...P].sort((a,b)=>b.achPts-a.achPts)[0];
-$("hl").innerHTML=[
- ["t1","Cash on the rails",usd(allRes.reduce((s,r)=>s+(+r.worth||0),0)),"Net worth earned across "+G.length+(G.length===1?" game":" games")],
- ["t2","Games played",G.length,P.length+" players on the rail"],
- ["t3","Best growth",best.growth.toFixed(1)+"x",esc(best.player)+", "+esc(best.title.split(":")[0]),best.player],
- ["t4","Elo leader",esc(top.name),"Rating "+n0(top.elo)+" · peak "+n0(top.peak),top.name]
-].map(([c,s,b,t,w])=>`<div class="tile ${c}"><div class="th"><small>${s}</small>${w?window.__XU_AV(w,42):""}</div><big>${b}</big><span>${t}</span></div>`).join("");
+const DIVOF=Object.fromEntries(P.map(p=>[p.name,p.division||""]));
+const sKey=g=>(g.season===null||g.season===undefined||g.season==="")?"none":String(g.season);
+const sLbl=k=>k==="none"?"No season":"Season "+k;
+const FS={div:"all",season:"all",game:"all"};
+function drawTiles(){
+ const games=G.filter(g=>(FS.season==="all"||sKey(g)===FS.season)&&(FS.game==="all"||g.id===FS.game)).sort((a,b)=>a.date.localeCompare(b.date));
+ const rows=games.flatMap(g=>g.results.filter(r=>FS.div==="all"?true:DIVOF[r.player]===FS.div).map(r=>({...r,title:g.title,date:g.date})));
+ const ng=new Set(rows.map(r=>r.title+"|"+r.date)).size,np=new Set(rows.map(r=>r.player)).size,pl=(n,w)=>n+" "+(n===1?w:w+"s");
+ if(!rows.length){$("hl").innerHTML=`<div class="tile t4" style="grid-column:1/-1;min-height:120px"><small>No games match</small><big>—</big><span>Try a different division, season or game.</span></div>`;return;}
+ const best=rows.reduce((a,b)=>b.growth>a.growth?b:a);
+ const last={},peak={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player))return;last[r.player]=r.after;peak[r.player]=Math.max(peak[r.player]||0,r.after);});
+ const all=FS.div==="all"&&FS.season==="all"&&FS.game==="all";
+ let lead;
+ if(all)lead={n:top.name,e:top.elo,pk:top.peak};
+ else{const k=Object.keys(last).sort((a,b)=>last[b]-last[a])[0];lead=k?{n:k,e:last[k],pk:peak[k]}:null;}
+ $("hl").innerHTML=[
+  ["t1","Cash on the rails",usd(rows.reduce((s,r)=>s+(+r.worth||0),0)),"Net worth earned across "+pl(ng,"game")],
+  ["t2","Games played",ng,pl(np,"player")+" on the rail"],
+  ["t3","Best growth",best.growth.toFixed(1)+"x",esc(best.player)+", "+esc(String(best.title).split(":")[0]),best.player],
+  lead?["t4","Elo leader",esc(lead.n),(all?"Rating ":"Rating after these games ")+n0(lead.e)+" · peak "+n0(lead.pk),lead.n]:["t4","Elo leader","—","No rated players in view"]
+ ].map(([c,s,b,t,w])=>`<div class="tile ${c}"><div class="th"><small>${s}</small>${w?window.__XU_AV(w,42):""}</div><big>${b}</big><span>${t}</span></div>`).join("");
+}
+function fillGames(){
+ const gs=G.filter(g=>FS.season==="all"||sKey(g)===FS.season).sort((a,b)=>b.date.localeCompare(a.date));
+ if(FS.game!=="all"&&!gs.some(g=>g.id===FS.game))FS.game="all";
+ $("f-game").innerHTML=`<option value="all">All games</option>`+gs.map(g=>`<option value="${esc(g.id)}"${g.id===FS.game?" selected":""}>${esc(String(g.title).split(":")[0])} · ${fd(g.date)}</option>`).join("");
+}
+{
+ const divs=[...new Set(P.map(p=>p.division).filter(Boolean))].sort();
+ $("f-div").innerHTML=`<option value="all">All divisions</option>`+divs.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join("");
+ const ss=[...new Set(G.map(sKey))].sort((a,b)=>a==="none"?1:b==="none"?-1:(+a)-(+b));
+ $("f-season").innerHTML=`<option value="all">All seasons</option>`+ss.map(k=>`<option value="${esc(k)}">${esc(sLbl(k))}</option>`).join("");
+ fillGames();
+ const on=()=>{FS.div=$("f-div").value;FS.season=$("f-season").value;FS.game=$("f-game").value;fillGames();FS.game=$("f-game").value;
+  $("f-reset").hidden=FS.div==="all"&&FS.season==="all"&&FS.game==="all";drawTiles();};
+ ["f-div","f-season","f-game"].forEach(id=>$(id).addEventListener("change",on));
+ $("f-reset").addEventListener("click",()=>{$("f-div").value="all";$("f-season").value="all";$("f-game").value="all";on();});
+ drawTiles();
+}
 
 /* divisions */
 $("divs").textContent=(D.divisions&&D.divisions.length)?"Division: "+D.divisions.join(", ")+". ":"";
