@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>18xx Unwrapped</title>
-<meta name="claude:search" content="A stats site for an 18xx railroad board game league, styled like a year-end music recap crossed with a gaming profile. Visitors browse an Elo leaderboard, player profile cards with trophies, an achievement list with rarity, and a log of each game with final net worth and rating changes. Bold colour blocks on a dark ground.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -182,7 +181,7 @@ footer.site{padding:30px 0 48px;color:var(--mute);font-size:14px;border-top:1px 
 </style>
 <section id="submit"><div class="wrap">
 <h2>Submit results</h2>
-<p class="lede">Fill in a finished game, then copy the summary and paste it into your chat with Claude. Claude adds it to the score tracker and updates this site. Nothing is sent from this page.</p>
+<p class="lede">Fill in a finished game, then copy the summary and send it in. It gets added to the score tracker and this site is updated. Nothing is sent from this page.</p>
 <form class="fm" id="sf" autocomplete="off">
 <div class="fr">
 <label>Date<input type="date" id="s-date" required></label>
@@ -355,7 +354,7 @@ function upd(){
 }
 $("sf").addEventListener("input",upd);$("sf").addEventListener("change",upd);
 $("sf").addEventListener("submit",e=>e.preventDefault());
-$("s-copy").addEventListener("click",async()=>{upd();try{await navigator.clipboard.writeText($("out").value);$("cmsg").textContent="Copied. Paste it into your chat with Claude.";}
+$("s-copy").addEventListener("click",async()=>{upd();try{await navigator.clipboard.writeText($("out").value);$("cmsg").textContent="Copied. Send it in to have it added.";}
  catch(_){$("out").select();$("cmsg").textContent="Select-all is on; press Ctrl+C (or Cmd+C) to copy.";}});
 $("s-clear").addEventListener("click",()=>{try{localStorage.removeItem("xu-draft")}catch(_){};$("rows").innerHTML="";for(let k=0;k<3;k++)row();
  $("s-notes").value="";$("s-season").value="";$("s-title").value="";$("s-photo").checked=false;$("s-done").checked=true;$("cmsg").textContent="";upd();});

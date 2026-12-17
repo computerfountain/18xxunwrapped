@@ -31,7 +31,7 @@ Board photos live in `assets.enc`, encrypted with the same passcode.
 
 - `build.py`: workbook to encrypted site; also stores board photos.
 - `add_game.py`: adds a game to the workbook's input cells and recalculates via LibreOffice
-  (needs the xlsx skill's `recalc.py`), then writes cached values back so any viewer shows them.
+  (needs a LibreOffice `recalc.py`; set `XLSX_RECALC` to its path if it isn't found), then writes cached values back so any viewer shows them.
 - `xl2html.py`: renders every workbook tab as an HTML grid for the Excel view.
 - `template.html`: the site page (Stylized + Excel views) with data placeholders.
 - `gate.html`: the passcode screen, with a pure-JS decryption fallback for plain-http pages.
