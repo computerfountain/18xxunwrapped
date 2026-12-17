@@ -198,6 +198,7 @@ def build_site(xlsx):
     sheets, css = xl2html.convert(xlsx)
     assets = load_assets(password)
     imgs = {g["id"]: assets[g["id"]] for g in data["games"] if g["id"] in assets}
+    data["world"] = json.load(open(os.path.join(HERE, "world.json")))
     data["photos"] = {k[7:]: v for k, v in assets.items() if k.startswith("player:") and k[7:] in {p["name"] for p in data["players"]}}
     t = open(os.path.join(HERE, "template.html")).read()
     page = (t.replace("__DATA__", json.dumps(data, ensure_ascii=False, default=str))

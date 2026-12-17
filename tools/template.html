@@ -355,6 +355,20 @@ body.prof #prof{display:block}body.prof #sty{display:none}body.prof .links{displ
 .snav button{font:800 18px Archivo,sans-serif;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .snav button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .ps{padding:48px 0}
+.pmap{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:8px}
+.pmap svg{display:block;width:100%;height:auto}
+.pmap path{fill:#2f2c3b;stroke:var(--bg);stroke-width:.5;transition:opacity .2s}
+.pmap path.on{stroke:#14121a;stroke-width:.8}
+.pmap path:hover{opacity:.8}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:20px}
+.stamp{border:3px dashed var(--c);border-radius:14px;padding:14px 16px;color:var(--ink);transform:rotate(var(--r));background:rgba(244,241,234,.03);display:grid;gap:4px}
+.stamp small{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.stamp b{font:400 34px/1 "Archivo Black",sans-serif;color:var(--c)}
+.stamp span{font-weight:800}
+.stamp em{font-style:normal;color:var(--mute);font-size:13px}
+.todos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px}
+.todos small{color:var(--mute);font-weight:700;margin-right:4px;width:100%}
+.todo{border:1px dashed var(--line);border-radius:99px;padding:6px 12px;color:var(--mute);font-weight:700;font-size:14px}
 .ps h2{margin-bottom:8px}
 .chart{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
 .chart svg{display:block;width:100%;height:260px}
@@ -610,6 +624,33 @@ const short=t=>String(t||"").split(":")[0];
 const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
 const N=P.length;
 
+/* passport: where each title's board is set (modern countries, ISO 3166 alpha-3) */
+const GEO={"1817":[["USA"],"US Northeast"],"1822":[["GBR"],"England & Wales"],"1824":[["AUT","HUN"],"Austria-Hungary"],"1828":[["USA","CAN"],"US Northeast & Canada"],
+ "1830":[["USA","CAN"],"US Northeast & Canada"],"1835":[["DEU"],"Germany"],"1836jr":[["NLD","BEL"],"Low Countries"],"1837":[["AUT","HUN","CZE","SVK"],"Austria-Hungary"],
+ "1841":[["ITA"],"Northern Italy"],"1844":[["CHE"],"Switzerland"],"1846":[["USA"],"US Midwest"],"1847":[["DEU"],"Palatinate"],"1848":[["AUS"],"Australia"],
+ "1849":[["ITA"],"Sicily"],"1850":[["USA"],"US Upper Midwest"],"1853":[["IND"],"India"],"1854":[["AUT"],"Austria"],"1856":[["CAN"],"Ontario"],"1858":[["ESP","PRT"],"Iberia"],
+ "1860":[["GBR"],"Isle of Wight"],"1861":[["RUS"],"Russian Empire"],"1862":[["GBR"],"East Anglia"],"1865":[["ITA"],"Sardinia"],"1866":[["FRA","DEU","ITA","AUT","CHE","BEL","NLD"],"Europe"],
+ "1867":[["CAN"],"Ontario & Quebec"],"1868":[["USA"],"Wyoming"],"1870":[["USA"],"Mississippi valley"],"1873":[["DEU"],"Harz"],"1880":[["CHN"],"China"],"1882":[["CAN"],"Saskatchewan"],
+ "1889":[["JPN"],"Shikoku"],"18Chesapeake":[["USA"],"Chesapeake"],"18EU":[["FRA","DEU","ITA","AUT","BEL","NLD","POL","CHE"],"Europe"],"18GB":[["GBR"],"Great Britain"],
+ "18India":[["IND"],"India"],"18Ireland":[["IRL"],"Ireland"],"18Mex":[["MEX"],"Mexico"],"18NL":[["NLD"],"Netherlands"],"18Scan":[["NOR","SWE","DNK"],"Scandinavia"],
+ "18USA":[["USA"],"United States"],"18Lilliput":[["USA"],"Lilliput"],"1825":[["GBR"],"Great Britain"],"1832":[["USA"],"US Southeast"],"1836":[["USA"],"US Southeast"]};
+const geoOf=t=>GEO[short(t).trim()]||null;
+function passport(p,s,col){
+ const W=D.world;if(!W||!W.c)return "";
+ const byT={};s.rows.forEach(x=>{const k=x.g.title;(byT[k]=byT[k]||[]).push(x)});
+ const visited={};Object.keys(byT).forEach(t=>{const g=geoOf(t);if(g)g[0].forEach(c=>{(visited[c]=visited[c]||[]).push(short(t))})});
+ const cn=c=>({USA:"United States",GBR:"United Kingdom",RUS:"Russia"})[c]||(W.c[c]&&W.c[c].n)||c;
+ const paths=Object.entries(W.c).map(([k,v])=>`<path d="${v.d}" class="${visited[k]?"on":""}"${visited[k]?` style="fill:${col}"`:""}><title>${esc(v.n)}${visited[k]?" · "+esc(visited[k].join(", ")):""}</title></path>`).join("");
+ const stamps=Object.entries(byT).map(([t,xs],i)=>{const g=geoOf(t),first=xs[0].g.date;
+  return `<div class="stamp" style="--c:${col};--r:${[-3,2,-1.5,3,-2,1][i%6]}deg"><small>${g?esc(g[0].map(cn).join(" · ")):"Somewhere"}</small><b>${esc(short(t))}</b><span>${g?esc(g[1]):"Not on the map yet"}</span><em>${xs.length} ${xs.length===1?"visit":"visits"} · since ${fd(first)}</em></div>`}).join("");
+ const nC=Object.keys(visited).length,nT=Object.keys(byT).length;
+ const todo=Object.keys(D.titles||{}).filter(t=>!byT[t]).map(t=>{const g=geoOf(t);return `<span class="todo">${esc(short(t))}${g?` · ${esc(g[0].map(cn).join(", "))}`:""}</span>`}).join("");
+ return `<section class="ps pp"><div class="wrap"><h2>Passport</h2>
+ <p class="lede">${nC?`${nC} ${nC===1?"country":"countries"} stamped across ${nT} ${nT===1?"title":"titles"}. Highlighted where your boards have been set.`:"No stamps yet. Play a game to get your first one."}</p>
+ <div class="pmap"><svg viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="World map${nC?" highlighting "+esc(Object.keys(visited).map(cn).join(", ")):""}">${paths}</svg></div>
+ ${stamps?`<div class="stamps">${stamps}</div>`:""}
+ ${todo?`<div class="todos"><small>Still to visit in the league's library</small>${todo}</div>`:""}</div></section>`;
+}
 function stats(p){
  const mine=G.filter(g=>g.results.some(r=>r.player===p.name)).sort((a,b)=>a.date.localeCompare(b.date));
  const rows=mine.map(g=>{const r=g.results.find(x=>x.player===p.name);const others=g.results.filter(x=>x.player!==p.name);
@@ -703,6 +744,7 @@ function render(p){
  <section class="sheet" id="sheet"><div class="wrap"><div class="shh"><h2>${esc(p.name)}'s stat sheet</h2><div class="cseg big" role="group" aria-label="Stats by"><button type="button" data-mode="games" aria-pressed="true">Games</button><button type="button" data-mode="seasons" aria-pressed="false">Seasons</button></div></div><div class="scroll" id="stab"></div></div></section>
  <section class="wr"><div class="wrap"><h2>Results, unwrapped</h2><p class="lede">The highlights of your rail career so far.</p>
  <div class="slides" id="slides">${slides(p,s,col)}</div></div></section>
+ ${passport(p,s,col)}
  <section class="ps"><div class="wrap"><h2>Elo journey</h2><p class="lede">Rating after each game. Yellow dots are wins; the dashed line is the 1,500 start.</p><div class="chart"><svg id="elo-svg" role="img" aria-label="Elo rating after each game"></svg></div></div></section>
  <section class="ps"><div class="wrap"><h2>Head to head</h2><p class="lede">Record against everyone you've shared a table with, by final net worth.</p><div class="h2h">${h2h}</div></div></section>
  <section class="ps"><div class="wrap"><h2>Game log</h2><div class="scroll"><table class="glog stack"><thead><tr><th>Place</th><th>Game</th><th class="n">Net worth</th><th class="n">Growth</th><th class="n">Elo</th></tr></thead><tbody>${log}</tbody></table></div></div></section>
