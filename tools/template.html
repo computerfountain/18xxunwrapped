@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>18xx Unwrapped</title>
+<meta name="claude:search" content="A stats site for an 18xx railroad board game league, styled like a year-end music recap crossed with a gaming profile. Visitors browse an Elo leaderboard, player profile cards with trophies, an achievement list with rarity, and a log of each game with final net worth and rating changes. Bold colour blocks on a dark ground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#131219;--card:#1d1b26;--line:#2c2938;--ink:#f4f1ea;--mute:#a7a2b5;--coral:#ff6b4a;--sun:#ffd23f;--mint:#3ee0a6;--sky:#5cc8ff;--bronze:#d99a6c;--silver:#cfd3dc;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,5vw,48px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+.lede{color:var(--mute);max-width:60ch;margin:10px 0 28px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>__XLCSS__</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(19,18,25,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;align-items:center;padding-block:10px;overflow-x:auto}
+nav b{font-family:"Archivo Black";margin-right:14px;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:99px;white-space:nowrap;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--line);outline:none}
+.links{display:flex;gap:6px}
+.seg{margin-left:auto;display:flex;background:var(--line);border-radius:99px;padding:3px;flex:none}
+.seg button{font:600 14px Archivo,sans-serif;color:var(--mute);background:none;border:0;border-radius:99px;padding:9px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+body.xl .links{display:none}
+</style>
+<nav><div class="wrap"><b>18xx Unwrapped</b><span class="links"><a href="#players">Players</a><a href="#leaderboard">Leaderboard</a><a href="#achievements">Achievements</a><a href="#games">Games</a></span><div class="seg" role="group" aria-label="View"><button type="button" id="v-sty" aria-pressed="true">Stylized</button><button type="button" id="v-xl" aria-pressed="false">Excel</button></div></div></nav>
+
+<div id="sty">
+<style>
+.hero{background:var(--coral);color:#1a0f0c;padding:56px 0 64px}
+.hero h1{font-size:clamp(44px,9vw,104px);letter-spacing:-.02em}
+.hero p{font-size:19px;max-width:46ch;margin:14px 0 34px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.tile{border-radius:22px;padding:22px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
+.tile small{font-weight:800;font-size:14px}
+.tile big{font-family:"Archivo Black";font-size:clamp(34px,5vw,50px);line-height:1}
+.tile span{font-weight:600;font-size:15px}
+.t1{background:#1a0f0c;color:var(--sun)}.t2{background:var(--sun);color:#1a0f0c}.t3{background:var(--mint);color:#0b241a}.t4{background:#fff;color:#1a0f0c}
+</style>
+<header class="hero"><div class="wrap">
+<h1>18xx<br>Unwrapped</h1>
+<p>Every share sold, every train rusted, every dollar counted. The league so far, in numbers.</p>
+<div class="tiles" id="hl"></div>
+</div></header>
+
+<style>
+#players{background:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.pc header{display:flex;gap:16px;align-items:center;padding:20px;color:#14121a}
+.av{width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.18);display:grid;place-items:center;font-family:"Archivo Black";font-size:28px;flex:none}
+.pc h3{font-size:28px}
+.pc header p{margin:2px 0 0;font-weight:600;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.stats div{background:var(--card);padding:14px 16px}
+.stats small{display:block;color:var(--mute);font-size:13px}
+.stats b{font-size:21px;font-family:"Archivo Black";font-weight:400}
+.pc footer{padding:16px 20px 20px}
+.xp{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.xp i{display:block;height:100%;background:var(--sun)}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.bd{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;color:#14121a}
+.Bronze{background:var(--bronze)}.Silver{background:var(--silver)}.Gold{background:var(--gold)}
+.meta{color:var(--mute);font-size:14px;margin:12px 0 0}
+</style>
+<section id="players"><div class="wrap">
+<h2>The players</h2>
+<p class="lede">Profiles for everyone on the rail. Achievement points work like a trophy score: Bronze, Silver and Gold unlocks each add to the total.</p>
+<div class="cards" id="pcs"></div>
+</div></section>
+
+<style>
+#leaderboard{background:var(--mint);color:#0b241a}
+#leaderboard .lede{color:#174a37}
+.lb{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:44px minmax(90px,150px) minmax(0,1fr) 84px;gap:12px;align-items:center;background:rgba(255,255,255,.55);border-radius:16px;padding:12px 16px}
+.row .rk{font-family:"Archivo Black";font-size:22px}
+.row .nm{font-weight:800;font-size:18px}
+.bar{height:22px;border-radius:8px;background:rgba(11,36,26,.12);overflow:hidden}
+.bar i{display:block;height:100%;background:#0b241a;border-radius:8px}
+.row .el{font-family:"Archivo Black";font-size:20px;text-align:right}
+.row small{display:block;font-family:Archivo;font-size:12px;font-weight:600;opacity:.75}
+@media(max-width:600px){.row{grid-template-columns:32px minmax(0,1fr) 70px}.row .bar{grid-column:1/-1;order:5}}
+</style>
+<section id="leaderboard"><div class="wrap">
+<h2>Elo leaderboard</h2>
+<p class="lede">Everyone starts at 1,500. Beat the table and you climb; finish behind it and you slide. Bars show distance above the lowest rating.</p>
+<div class="lb" id="lb"></div>
+</div></section>
+
+<style>
+#achievements{background:var(--bg)}
+.al{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.ac{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.ac .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:#f4f1ea}
+.ac.locked{opacity:.55}.ac.locked .ic{filter:grayscale(1)}
+.ac h3{font-family:Archivo;font-weight:800;font-size:17px}
+.ac p{margin:2px 0 6px;color:var(--mute);font-size:14px}
+.ac .who{font-size:13px;color:var(--ink)}
+.rar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.rar i{display:block;height:100%;background:var(--sky)}
+.pts{text-align:right}.pts b{font-family:"Archivo Black";font-size:20px;display:block}
+.pts .bd{display:inline-block;margin-top:4px}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.filt button{font:600 15px Archivo;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:10px 16px;min-height:44px;cursor:pointer}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.filt button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+</style>
+<section id="achievements"><div class="wrap">
+<h2>Achievements</h2>
+<p class="lede" id="achlede">Trophies unlock automatically from completed games. Rarity shows the share of players who have earned each one.</p>
+<div class="filt" id="filt"></div>
+<div class="al" id="al"></div>
+</div></section>
+
+<style>
+#games{background:var(--sun);color:#1a0f0c}
+#games .lede{color:#5a4708}
+.gm{background:#1a0f0c;color:var(--ink);border-radius:24px;overflow:hidden;margin-bottom:22px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.gm img{width:100%;height:100%;object-fit:cover;display:block;min-height:260px}
+.gb{padding:24px}
+.gb h3{font-size:clamp(24px,3.4vw,34px)}
+.gb .sub{color:var(--mute);margin:6px 0 18px;font-size:15px}
+.res{display:grid;gap:8px}
+.rr{display:grid;grid-template-columns:28px minmax(70px,96px) minmax(0,1fr) 70px 62px;gap:10px;align-items:center;font-size:15px}
+.rr .p{font-family:"Archivo Black"}
+.rr .n{font-weight:800}
+.rr .bar{background:#2f2721}.rr .bar i{background:var(--coral)}
+.rr.w .bar i{background:var(--sun)}
+.rr .v{text-align:right;font-weight:600}
+.up{color:var(--mint);text-align:right;font-weight:800}.dn{color:var(--coral);text-align:right;font-weight:800}
+.gb .k{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:14px}
+@media(max-width:760px){.gm{grid-template-columns:1fr}.gm img{min-height:200px;max-height:300px}}
+@media(max-width:420px){.rr{grid-template-columns:22px minmax(0,1fr) 62px 52px}.rr .bar{display:none}}
+</style>
+<section id="games"><div class="wrap">
+<h2>Game log</h2>
+<p class="lede">Final net worth, growth over starting capital, and how each result moved the ratings. Newest first.</p>
+<div id="gl"></div>
+</div></section>
+
+<style>
+footer.site{padding:30px 0 48px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<footer class="site"><div class="wrap">18xx Unwrapped. Stats from the league score tracker; updated <span id="upd"></span>.</div></footer>
+
+</div>
+<style>
+#xlv{padding:0;display:none;background:#15171e;color:#d9dce4;min-height:calc(100vh - 60px)}
+body.xl #xlv{display:block}body.xl #sty{display:none}body.xl{background:#15171e}
+.xlv{background:#15171e;overflow:auto;height:calc(100vh - 67px - 45px - 27px);font:13px/1.25 Calibri,Carlito,Arial,sans-serif;-webkit-overflow-scrolling:touch}
+.xlv table.g{border-collapse:collapse;table-layout:fixed;width:max-content}
+.xlv td,.xlv th{border:1px solid #2a2d38;padding:1px 4px;overflow:visible;white-space:nowrap;text-overflow:clip;vertical-align:bottom;color:#d9dce4;max-width:0}
+.xlv th{overflow:hidden;background:#1e2029;color:#8a8fa0;font-weight:400;text-align:center;position:sticky;z-index:1;font-size:12px}
+.xlv thead th{top:0}.xlv th.rn{left:0;z-index:1}.xlv thead th:first-child{left:0;z-index:2}
+.tabs{position:sticky;top:67px;z-index:4;display:flex;gap:2px;overflow-x:auto;background:#1e2029;border-bottom:1px solid #2a2d38;height:44px;align-items:stretch;padding:0 6px}
+.tabs button{font:13px Calibri,Carlito,Arial,sans-serif;border:0;background:none;color:#a7abb9;padding:0 14px;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent;min-height:44px}
+.tabs button[aria-selected=true]{background:#15171e;color:#3ee0a6;font-weight:700;border-bottom-color:#3ee0a6}
+.tabs button:focus-visible{outline:2px solid #3ee0a6;outline-offset:-2px}
+.xnote{font:12px Arial,sans-serif;color:#8a8fa0;padding:6px 10px;background:#1a1c24;border-bottom:1px solid #2a2d38}
+</style>
+<section id="xlv" aria-label="Workbook view"><div class="tabs" role="tablist" id="tabs"></div><div class="xnote">Snapshot of the score tracker workbook (cell values and formatting; charts and pictures not shown).</div><div class="xlv" id="grid"></div></section>
+<script>
+{
+const D={"players":[],"games":[],"achievements":[]};
+Object.assign(D,__DATA__);
+const IMG=__IMGS__;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n0=v=>Math.round(v).toLocaleString("en-US");
+const usd=v=>"$"+n0(v);
+const fd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
+const P=D.players, G=D.games, A=D.achievements;
+const colors=["var(--sun)","var(--mint)","var(--sky)","var(--coral)","#c9b6ff","#ffb4a2"];
+const tierOf=Object.fromEntries(A.map(a=>[a.name,a.tier]));
+
+/* highlights */
+const top=P[0];
+const allRes=G.flatMap(g=>g.results.map(r=>({...r,title:g.title})));
+const best=allRes.reduce((a,b)=>b.growth>a.growth?b:a);
+const rich=[...P].sort((a,b)=>b.achPts-a.achPts)[0];
+$("hl").innerHTML=[
+ ["t1","Top of the table",esc(top.name),"Elo "+n0(top.elo)],
+ ["t2","Games played",G.length,P.length+" players on the rail"],
+ ["t3","Best growth",best.growth.toFixed(1)+"x",esc(best.player)+", "+esc(best.title.split(":")[0])],
+ ["t4","Trophy hunter",esc(rich.name),rich.achPts+" achievement points"]
+].map(([c,s,b,t])=>`<div class="tile ${c}"><small>${s}</small><big>${b}</big><span>${t}</span></div>`).join("");
+
+/* player cards */
+$("pcs").innerHTML=P.map((p,i)=>{
+ const mine=A.filter(a=>a.earners.includes(p.name));
+ const last=G.filter(g=>g.results.some(r=>r.player===p.name)).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ return `<article class="pc"><header style="background:${colors[i%colors.length]}">
+ <div class="av">${esc(p.name[0])}</div><div><h3>${esc(p.name)}</h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p></div></header>
+ <div class="stats">
+ <div><small>Games</small><b>${p.games}</b></div><div><small>Wins</small><b>${p.wins}</b></div><div><small>Avg place</small><b>${(+p.avgplace).toFixed(1)}</b></div>
+ <div><small>Avg growth</small><b>${(+p.avggrowth).toFixed(1)}x</b></div><div><small>Peak Elo</small><b>${n0(p.peak)}</b></div><div><small>Net worth</small><b>${usd(p.lifetime)}</b></div>
+ </div><footer>
+ <small style="color:var(--mute)">${p.achCount} of ${A.length} achievements · ${p.achPts} pts</small>
+ <div class="xp"><i style="width:${(p.achCount/A.length*100).toFixed(1)}%"></i></div>
+ <div class="badges">${mine.map(a=>`<span class="bd ${a.tier}">${esc(a.name)}</span>`).join("")}</div>
+ <p class="meta">Rarest: ${esc(p.rarest||"none yet")}${last?" · Last played "+fd(last.date):""}</p>
+ </footer></article>`}).join("");
+
+/* leaderboard */
+const lo=Math.min(...P.map(p=>p.elo)), hi=Math.max(...P.map(p=>p.elo));
+$("lb").innerHTML=P.map(p=>`<div class="row"><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}<small>${p.wins} win${p.wins==1?"":"s"} in ${p.games}</small></span>
+<div class="bar"><i style="width:${(8+92*(p.elo-lo)/((hi-lo)||1)).toFixed(1)}%"></i></div><span class="el">${n0(p.elo)}<small>peak ${n0(p.peak)}</small></span></div>`).join("");
+
+/* achievements */
+const N=P.length;
+let mode="all";
+const order={Gold:0,Silver:1,Bronze:2};
+function drawA(){
+ const list=A.filter(a=>mode==="all"||(mode==="earned"?a.earners.length:!a.earners.length))
+  .sort((a,b)=>b.earners.length-a.earners.length||order[a.tier]-order[b.tier]);
+ $("al").innerHTML=list.map(a=>{const r=a.earners.length/N;return `<div class="ac${a.earners.length?"":" locked"}">
+ <div class="ic" aria-hidden="true">${esc(a.icon)}</div>
+ <div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p>
+ <div class="who">${a.earners.length?esc(a.earners.join(", ")):"Nobody yet"}</div>
+ <div class="rar" title="${Math.round(r*100)}% of players"><i style="width:${(r*100).toFixed(0)}%"></i></div></div>
+ <div class="pts"><b>${a.points}</b><span class="bd ${a.tier}">${a.tier}</span></div></div>`}).join("");
+}
+const earned=A.filter(a=>a.earners.length).length;
+$("filt").innerHTML=[["all","All "+A.length],["earned","Unlocked "+earned],["locked","Still open "+(A.length-earned)]]
+ .map(([k,l])=>`<button type="button" id="f-${k}" data-k="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
+$("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.k;
+ for(const x of $("filt").children)x.setAttribute("aria-pressed",x===b);drawA()});
+drawA();
+
+/* games */
+$("gl").innerHTML=[...G].sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
+ const mx=Math.max(...g.results.map(r=>r.worth));
+ return `<article class="gm">${IMG[g.id]?`<img src="${IMG[g.id]}" alt="End-of-game board for ${esc(g.title)}" loading="lazy">`:""}
+ <div class="gb"><h3>${esc(g.title)}</h3><p class="sub">${fd(g.date)} · Season ${esc(g.season)} · ${g.results.length} players · $${g.capital} starting capital</p>
+ <div class="res">${g.results.map(r=>`<div class="rr${r.place==1?" w":""}"><span class="p">${r.place}</span><span class="n">${esc(r.player)}</span>
+ <div class="bar"><i style="width:${(r.worth/mx*100).toFixed(1)}%"></i></div><span class="v">${usd(r.worth)}</span>
+ <span class="${r.change>=0?"up":"dn"}">${r.change>=0?"+":""}${r.change.toFixed(1)}</span></div>`).join("")}</div>
+ <div class="k"><span>Winning growth: ${g.results[0].growth.toFixed(1)}x</span><span>Last column: Elo change</span></div></div></article>`}).join("");
+
+$("upd").textContent=fd(D.updated);
+}
+</script>
+<script type="application/json" id="xldata">__XLDATA__</script>
+<script>
+{
+const S=JSON.parse(document.getElementById("xldata").textContent);
+const tabs=document.getElementById("tabs"),grid=document.getElementById("grid");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+tabs.innerHTML=S.map((x,i)=>`<button type="button" role="tab" id="t${i}" data-i="${i}" aria-selected="false"${x.t?` style="box-shadow:inset 0 -3px 0 ${x.t}"`:""}>${esc(x.n)}</button>`).join("");
+let cur=-1;
+function sheet(i){if(i===cur)return;cur=i;grid.innerHTML=S[i].h;grid.scrollTo(0,0);for(const b of tabs.children)b.setAttribute("aria-selected",b.dataset.i==i);}
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)sheet(+b.dataset.i)});
+tabs.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=(cur+(e.key==="ArrowRight"?1:S.length-1))%S.length;sheet(n);document.getElementById("t"+n).focus();}});
+const vs=document.getElementById("v-sty"),vx=document.getElementById("v-xl");
+function view(xl){document.body.classList.toggle("xl",xl);vs.setAttribute("aria-pressed",!xl);vx.setAttribute("aria-pressed",xl);
+ if(xl&&cur<0)sheet(0);try{localStorage.setItem("xu-view",xl?"excel":"stylized")}catch(_){};window.scrollTo(0,0);}
+vs.addEventListener("click",()=>view(false));vx.addEventListener("click",()=>view(true));
+let pref=null;try{pref=localStorage.getItem("xu-view")}catch(_){}
+if(pref==="excel")view(true);
+}
+</script>
+</body>
+</html>

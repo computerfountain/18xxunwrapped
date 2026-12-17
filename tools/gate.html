@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>18xx Unwrapped</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#ff6b4a;color:#1a0f0c;font:16px/1.5 Archivo,system-ui,sans-serif;padding:20px}
+.box{width:min(100%,420px)}h1{font:400 clamp(44px,12vw,72px)/1 "Archivo Black",Archivo,sans-serif;margin:0 0 24px}
+p{font-weight:600;margin:0 0 22px}form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 200px;font:600 17px Archivo,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid #1a0f0c;background:#fff;color:#1a0f0c;min-height:52px}
+button{font:800 17px Archivo,sans-serif;padding:14px 22px;border-radius:14px;border:0;background:#1a0f0c;color:#ffd23f;min-height:52px;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+label.r{display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:600;font-size:15px}
+#msg{min-height:24px;margin-top:12px;font-weight:800}
+</style></head><body>
+<main class="box"><h1>18xx<br>Unwrapped</h1>
+<form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required><button>Unlock</button></form>
+<label class="r"><input id="rem" type="checkbox" style="flex:none;min-height:0;width:18px;height:18px"> Remember on this device</label>
+<div id="msg" role="status"></div></main>
+<script>
+// Pure-JS PBKDF2-HMAC-SHA256 + AES-256-CTR (GCM keystream) for non-secure contexts.
+const XU_FB=(()=>{
+const K=new Int32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+const W=new Int32Array(64);
+function comp(H,M){ // H: Int32Array(8) state (modified), M: Int32Array(16) words
+ for(let i=0;i<16;i++)W[i]=M[i];
+ for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];
+  const s0=((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3), s1=((b>>>17)|(b<<15))^((b>>>19)|(b<<13))^(b>>>10);
+  W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
+ let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+ for(let i=0;i<64;i++){
+  const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+  const t1=(h+S1+((e&f)^(~e&g))+K[i]+W[i])|0;
+  const S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+  const t2=(S0+((a&b)^(a&c)^(b&c)))|0;
+  h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;}
+ H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+}
+const IV0=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+function sha(bytes){ // full SHA-256 of Uint8Array -> Uint8Array(32)
+ const l=bytes.length, n=((l+9+63)>>6)<<6, p=new Uint8Array(n); p.set(bytes); p[l]=0x80;
+ const bits=l*8; p[n-4]=bits>>>24;p[n-3]=bits>>>16;p[n-2]=bits>>>8;p[n-1]=bits;
+ const H=Int32Array.from(IV0), M=new Int32Array(16);
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)M[i]=(p[o+4*i]<<24)|(p[o+4*i+1]<<16)|(p[o+4*i+2]<<8)|p[o+4*i+3];comp(H,M);}
+ return w2b(H);
+}
+function w2b(H){const o=new Uint8Array(32);for(let i=0;i<8;i++){o[4*i]=H[i]>>>24;o[4*i+1]=H[i]>>>16;o[4*i+2]=H[i]>>>8;o[4*i+3]=H[i];}return o;}
+function blk(bytes){const M=new Int32Array(16);for(let i=0;i<16;i++)M[i]=(bytes[4*i]<<24)|(bytes[4*i+1]<<16)|(bytes[4*i+2]<<8)|bytes[4*i+3];return M;}
+function pbkdf2(pw,salt,iter){
+ let key=pw; if(key.length>64)key=sha(key);
+ const k=new Uint8Array(64);k.set(key);
+ const ip=new Uint8Array(64),op=new Uint8Array(64);for(let i=0;i<64;i++){ip[i]=k[i]^0x36;op[i]=k[i]^0x5c;}
+ const Hi=Int32Array.from(IV0),Ho=Int32Array.from(IV0);comp(Hi,blk(ip));comp(Ho,blk(op));
+ const hmacFull=msg=>{ // general HMAC for the first round
+  const a=new Uint8Array(64+msg.length);a.set(ip);a.set(msg,64);const inner=sha(a);
+  const b=new Uint8Array(96);b.set(op);b.set(inner,64);return sha(b);};
+ const s=new Uint8Array(salt.length+4);s.set(salt);s[s.length-1]=1;
+ let U=hmacFull(s); const T=U.slice();
+ // fast path: 32-byte message after 64-byte pad => one block each, total 96 bytes = 768 bits
+ const MI=new Int32Array(16), MO=new Int32Array(16), S=new Int32Array(8);
+ let u=blk(Uint8Array.from([...U,...new Array(32).fill(0)]));
+ const Tw=new Int32Array(8);for(let i=0;i<8;i++)Tw[i]=u[i];
+ for(let c=1;c<iter;c++){
+  for(let i=0;i<8;i++)MI[i]=u[i]; MI[8]=0x80000000;for(let i=9;i<15;i++)MI[i]=0;MI[15]=768;
+  S.set(Hi);comp(S,MI);
+  for(let i=0;i<8;i++)MO[i]=S[i]; MO[8]=0x80000000;for(let i=9;i<15;i++)MO[i]=0;MO[15]=768;
+  S.set(Ho);comp(S,MO);
+  for(let i=0;i<8;i++){u[i]=S[i];Tw[i]^=S[i];}
+ }
+ return w2b(Tw);
+}
+// AES-256 encrypt-only
+const SB=new Uint8Array(256);(()=>{let p=1,q=1;do{p=p^(p<<1)^(p&0x80?0x1b:0);p&=255;q^=q<<1;q^=q<<2;q^=q<<4;q&=255;if(q&0x80)q^=0x09;const x=q^((q<<1)|(q>>7))^((q<<2)|(q>>6))^((q<<3)|(q>>5))^((q<<4)|(q>>4));SB[p]=(x^0x63)&255;}while(p!==1);SB[0]=0x63;})();
+function expand(key){const w=new Uint8Array(240);w.set(key);let rc=1;
+ for(let i=32;i<240;i+=4){let t=[w[i-4],w[i-3],w[i-2],w[i-1]];
+  if(i%32===0){t=[SB[t[1]]^rc,SB[t[2]],SB[t[3]],SB[t[0]]];rc=(rc<<1)^(rc&0x80?0x1b:0);rc&=255;}
+  else if(i%32===16){t=t.map(x=>SB[x]);}
+  for(let j=0;j<4;j++)w[i+j]=w[i-32+j]^t[j];}
+ return w;}
+const xt=x=>((x<<1)^(x&0x80?0x1b:0))&255;
+function enc(w,inp,out){const s=inp.slice();
+ for(let i=0;i<16;i++)s[i]^=w[i];
+ for(let r=1;r<=14;r++){
+  for(let i=0;i<16;i++)s[i]=SB[s[i]];
+  let t=s[1];s[1]=s[5];s[5]=s[9];s[9]=s[13];s[13]=t;
+  t=s[2];s[2]=s[10];s[10]=t;t=s[6];s[6]=s[14];s[14]=t;
+  t=s[3];s[3]=s[15];s[15]=s[11];s[11]=s[7];s[7]=t;
+  if(r<14)for(let c=0;c<16;c+=4){const a0=s[c],a1=s[c+1],a2=s[c+2],a3=s[c+3],x=a0^a1^a2^a3;
+   s[c]^=x^xt(a0^a1);s[c+1]^=x^xt(a1^a2);s[c+2]^=x^xt(a2^a3);s[c+3]^=x^xt(a3^a0);}
+  for(let i=0;i<16;i++)s[i]^=w[16*r+i];}
+ out.set(s);}
+function gcmDecryptNoTag(key,iv,ct){ // returns plaintext bytes (tag not verified)
+ const w=expand(key),data=ct.subarray(0,ct.length-16),out=new Uint8Array(data.length);
+ const ctr=new Uint8Array(16);ctr.set(iv);let n=2;const ks=new Uint8Array(16);
+ for(let o=0;o<data.length;o+=16){ctr[12]=n>>>24;ctr[13]=n>>>16;ctr[14]=n>>>8;ctr[15]=n;n++;enc(w,ctr,ks);
+  const m=Math.min(16,data.length-o);for(let i=0;i<m;i++)out[o+i]=data[o+i]^ks[i];}
+ return out;}
+return {pbkdf2,gcmDecryptNoTag,sha};
+})();
+
+</script>
+<script>
+{
+const D=__D__;
+const u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function open(pw){
+ if(!(window.crypto&&crypto.subtle)){
+  await new Promise(r=>setTimeout(r,30));
+  const key=XU_FB.pbkdf2(new TextEncoder().encode(pw),u(D.s),D.n);
+  const h=new TextDecoder().decode(XU_FB.gcmDecryptNoTag(key,u(D.v),u(D.c)));
+  if(!h.startsWith("<!DOCTYPE html>"))throw new Error("bad");
+  return h;
+ }
+ const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u(D.s),iterations:D.n,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"]);
+ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u(D.v)},key,u(D.c));
+ return new TextDecoder().decode(pt);
+}
+function show(html){document.open();document.write(html);document.close();}
+const msg=document.getElementById("msg");
+document.getElementById("f").addEventListener("submit",async e=>{
+ e.preventDefault();const pw=document.getElementById("pw").value;msg.textContent="Unlocking…";
+ try{const h=await open(pw);try{if(document.getElementById("rem").checked)localStorage.setItem("xu-pass",pw)}catch(_){}show(h)}
+ catch(_){msg.textContent="That passcode didn't work.";}
+});
+let saved=null;try{saved=localStorage.getItem("xu-pass")}catch(_){}
+if(saved)open(saved).then(show).catch(()=>{try{localStorage.removeItem("xu-pass")}catch(_){}});
+}
+</script></body></html>
