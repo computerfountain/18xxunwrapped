@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#ff6b4a;color:#1a0f0c;font:16px/1.5 Archivo,system-ui,sans-serif;padding:20px}
-.box{width:min(100%,420px)}h1{font:400 clamp(44px,12vw,72px)/1 "Archivo Black",Archivo,sans-serif;margin:0 0 10px}
+.box{width:min(100%,420px)}h1{font:400 clamp(44px,12vw,72px)/1 "Archivo Black",Archivo,sans-serif;margin:0 0 24px}
 p{font-weight:600;margin:0 0 22px}form{display:flex;gap:10px;flex-wrap:wrap}
 input{flex:1 1 200px;font:600 17px Archivo,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid #1a0f0c;background:#fff;color:#1a0f0c;min-height:52px}
 button{font:800 17px Archivo,sans-serif;padding:14px 22px;border-radius:14px;border:0;background:#1a0f0c;color:#ffd23f;min-height:52px;cursor:pointer}
@@ -13,7 +13,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #ffd23f;outline-offse
 label.r{display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:600;font-size:15px}
 #msg{min-height:24px;margin-top:12px;font-weight:800}
 </style></head><body>
-<main class="box"><h1>18xx<br>Unwrapped</h1><p>Members only. Enter the passcode to see the league stats.</p>
+<main class="box"><h1>18xx<br>Unwrapped</h1>
 <form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required><button>Unlock</button></form>
 <label class="r"><input id="rem" type="checkbox" style="flex:none;min-height:0;width:18px;height:18px"> Remember on this device</label>
 <div id="msg" role="status"></div></main>
