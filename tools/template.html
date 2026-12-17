@@ -43,6 +43,9 @@ body.xl .links{display:none}
 .hero h1{font-size:clamp(44px,9vw,104px);letter-spacing:-.02em}
 .hero p{font-size:19px;max-width:46ch;margin:14px 0 34px;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.bub{display:inline-grid;place-items:center;border-radius:50%;font-family:"Archivo Black",sans-serif;color:#14121a;border:3px solid rgba(255,255,255,.9);object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25);line-height:1}
+.th,.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+img.av{object-fit:cover;padding:0}
 .tile{border-radius:22px;padding:22px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
 .tile small{font-weight:800;font-size:14px}
 .tile big{font-family:"Archivo Black";font-size:clamp(34px,5vw,50px);line-height:1}
@@ -312,6 +315,9 @@ const usd=v=>"$"+n0(v);
 const fd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
 const P=D.players, G=D.games, A=D.achievements;
 const colors=["var(--sun)","var(--mint)","var(--sky)","var(--coral)","#c9b6ff","#ffb4a2"];
+const PH=D.photos||{};
+const avColor=n=>{const i=P.findIndex(x=>x.name===n);return i<0?"#cfd3dc":colors[i%colors.length]};
+window.__XU_AV=(n,s=40)=>PH[n]?`<img class="bub" src="${PH[n]}" alt="" style="width:${s}px;height:${s}px">`:`<span class="bub" aria-hidden="true" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.46)}px;background:${avColor(n)}">${esc(String(n)[0]||"?")}</span>`;
 const tierOf=Object.fromEntries(A.map(a=>[a.name,a.tier]));
 
 /* highlights */
@@ -322,9 +328,9 @@ const rich=[...P].sort((a,b)=>b.achPts-a.achPts)[0];
 $("hl").innerHTML=[
  ["t1","Cash on the rails",usd(allRes.reduce((s,r)=>s+(+r.worth||0),0)),"Net worth earned across "+G.length+(G.length===1?" game":" games")],
  ["t2","Games played",G.length,P.length+" players on the rail"],
- ["t3","Best growth",best.growth.toFixed(1)+"x",esc(best.player)+", "+esc(best.title.split(":")[0])],
- ["t4","Elo leader",esc(top.name),"Rating "+n0(top.elo)+" · peak "+n0(top.peak)]
-].map(([c,s,b,t])=>`<div class="tile ${c}"><small>${s}</small><big>${b}</big><span>${t}</span></div>`).join("");
+ ["t3","Best growth",best.growth.toFixed(1)+"x",esc(best.player)+", "+esc(best.title.split(":")[0]),best.player],
+ ["t4","Elo leader",esc(top.name),"Rating "+n0(top.elo)+" · peak "+n0(top.peak),top.name]
+].map(([c,s,b,t,w])=>`<div class="tile ${c}"><div class="th"><small>${s}</small>${w?window.__XU_AV(w,42):""}</div><big>${b}</big><span>${t}</span></div>`).join("");
 
 /* divisions */
 $("divs").textContent=(D.divisions&&D.divisions.length)?"Division: "+D.divisions.join(", ")+". ":"";
@@ -333,7 +339,7 @@ $("pcs").innerHTML=P.map((p,i)=>{
  const mine=A.filter(a=>a.earners.includes(p.name));
  const last=G.filter(g=>g.results.some(r=>r.player===p.name)).sort((a,b)=>b.date.localeCompare(a.date))[0];
  return `<article class="pc"><header style="background:${colors[i%colors.length]}">
- <div class="av">${esc(p.name[0])}</div><div><h3><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a></h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p>${p.division?`<p class="div">${esc(p.division)}</p>`:""}</div></header>
+ ${PH[p.name]?`<img class="av" src="${PH[p.name]}" alt="">`:`<div class="av">${esc(p.name[0])}</div>`}<div><h3><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a></h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p>${p.division?`<p class="div">${esc(p.division)}</p>`:""}</div></header>
  <div class="stats">
  <div><small>Games</small><b>${p.games}</b></div><div><small>Wins</small><b>${p.wins}</b></div><div><small>Avg place</small><b>${(+p.avgplace).toFixed(1)}</b></div>
  <div><small>Avg growth</small><b>${(+p.avggrowth).toFixed(1)}x</b></div><div><small>Peak Elo</small><b>${n0(p.peak)}</b></div><div><small>Net worth</small><b>${usd(p.lifetime)}</b></div>
@@ -489,7 +495,7 @@ function stats(p){
 function slides(p,s,col){
  const who=n=>P.some(x=>x.name===n)?`<a class="pl-link" href="#player-${slug(n)}">${esc(n)}</a>`:esc(n);
  const pl=(n,w)=>n===1?w:w+"s",S=[];
- const add=(c,a,b,d)=>S.push({c,a,b,d}),ph=(a,b,d)=>S.push({ph:true,a,b,d});
+ const add=(c,a,b,d,w)=>S.push({c,a,b,d,w}),ph=(a,b,d)=>S.push({ph:true,a,b,d});
  add(col,"Your 18xx, unwrapped",String(s.rows.length),`${pl(s.rows.length,"game")} played across ${s.titleCount} ${pl(s.titleCount,"title")}. Every share sold, every train rusted.`);
  s.pay?add("#f4f1ea","Biggest payday",usd(s.pay.r.worth),`${esc(short(s.pay.g.title))} on ${fd(s.pay.g.date)}, finishing ${ord(s.pay.r.place)} of ${s.pay.seats}.`)
   :ph("Biggest payday","—","Play a game to start the vault.");
@@ -504,15 +510,15 @@ function slides(p,s,col){
  const pod=s.rows.filter(x=>x.r.place<=3).length;
  pod?add("#cfd3dc","Podium finishes",`${pod}/${s.rows.length}`,`Top-three finishes. ${s.rows.filter(x=>x.r.place===1).length} gold, ${s.rows.filter(x=>x.r.place===2).length} silver, ${s.rows.filter(x=>x.r.place===3).length} bronze.`)
   :ph("Podium finishes","0","No top-three finish yet. The podium has a spot with your name on it.");
- s.rival?add("#c9b6ff","Your rival",who(s.rival.name),`You've shared ${s.rival.n} ${pl(s.rival.n,"table")}. Head to head you're ${s.rival.w}–${s.rival.l}${s.rival.t?"–"+s.rival.t:""}.`)
+ s.rival?add("#c9b6ff","Your rival",who(s.rival.name),`You've shared ${s.rival.n} ${pl(s.rival.n,"table")}. Head to head you're ${s.rival.w}–${s.rival.l}${s.rival.t?"–"+s.rival.t:""}.`,s.rival.name)
   :ph("Your rival","—","Share a table to find your rival.");
- s.nemesis?add("var(--coral)","Your nemesis",who(s.nemesis.name),`They've finished ahead of you ${s.nemesis.l} ${pl(s.nemesis.l,"time")} in ${s.nemesis.n}. Revenge is on the timetable.`)
+ s.nemesis?add("var(--coral)","Your nemesis",who(s.nemesis.name),`They've finished ahead of you ${s.nemesis.l} ${pl(s.nemesis.l,"time")} in ${s.nemesis.n}. Revenge is on the timetable.`,s.nemesis.name)
   :ph("Your nemesis","None yet","Nobody has the edge on you head to head.");
  s.beaten.size?add("#ffb4a2","Left in your smoke",String(s.beaten.size),`${pl(s.beaten.size,"player")} finished behind you at least once.`)
   :ph("Left in your smoke","Nobody yet","Your first overtake is coming.");
  add(s.climb>=0?"var(--mint)":"var(--coral)","Elo journey",(s.climb>=0?"+":"−")+Math.abs(s.climb).toFixed(0),`From 1,500 to ${n0(p.elo)}. Peak: ${n0(p.peak)}.`);
  add("#f4f1ea","Trophy shelf",`${s.earned.length}/${A.length}`,`${p.achPts} achievement points.${p.rarest?" Rarest: "+esc(p.rarest)+".":""}`);
- return S.map((x,k)=>`<article class="slide${x.ph?" ph":""}" style="${x.ph?"":"background:"+x.c+";"}animation-delay:${(.22+k*.05).toFixed(2)}s"><small>${x.a}</small><big>${x.b}</big><p>${x.d}</p></article>`).join("");
+ return S.map((x,k)=>`<article class="slide${x.ph?" ph":""}" style="${x.ph?"":"background:"+x.c+";"}animation-delay:${(.22+k*.05).toFixed(2)}s"><div class="sh"><small>${x.a}</small>${x.w?window.__XU_AV(x.w,48):""}</div><big>${x.b}</big><p>${x.d}</p></article>`).join("");
 }
 
 let PTS=[];
@@ -537,7 +543,7 @@ function render(p){
  const seasonRows=Object.entries(s.seasons).map(([k,o])=>`<tr><td>${k==="—"?"—":"S"+esc(k)}</td><td>${o.g}</td><td>${o.w}</td><td>${(o.place/o.g).toFixed(1)}</td><td>${(o.growth/o.g).toFixed(1)}x</td><td>${usd(o.worth/o.g)}</td></tr>`).join("");
  const card=`<button type="button" class="tc" id="tc" aria-pressed="false" aria-label="Trading card for ${esc(p.name)}. Press to flip.">
  <div class="tc-in"><div class="tc-f"><div class="top" style="background:${col}"><span>18XX UNWRAPPED</span><span>#${p.rank}</span></div>
- <div class="art" style="background:${col}">${esc(p.name[0])}</div><div class="nm"><b>${esc(p.name)}</b><span>${esc(p.division||"")}${p.division?" · ":""}Elo ${n0(p.elo)}</span></div></div>
+ ${(D.photos||{})[p.name]?`<div class="art" style="background:${col} center/cover url(${D.photos[p.name]})"></div>`:`<div class="art" style="background:${col}">${esc(p.name[0])}</div>`}<div class="nm"><b>${esc(p.name)}</b><span>${esc(p.division||"")}${p.division?" · ":""}Elo ${n0(p.elo)}</span></div></div>
  <div class="tc-b"><h3>${esc(p.name)}</h3><table><thead><tr><th>Season</th><th>G</th><th>W</th><th>Pl</th><th>Grw</th><th>Avg $</th></tr></thead><tbody>${seasonRows}</tbody>
  <tfoot><tr><td>Career</td><td>${p.games}</td><td>${p.wins}</td><td>${(+p.avgplace).toFixed(1)}</td><td>${(+p.avggrowth).toFixed(1)}x</td><td>${usd(p.avgworth)}</td></tr></tfoot></table>
  <p>Peak Elo ${n0(p.peak)} · Win rate ${Math.round((+p.winrate||0)*100)}% · Lifetime ${usd(p.lifetime)} · Trophies ${s.earned.length}/${A.length}${p.mostwon?" · Most wins: "+esc(p.mostwon):""}</p>

@@ -3,7 +3,8 @@
 Usage (from the repo root):
   XU_PASS=... python3 tools/build.py site  path/to/18xx_Score_Tracker_NN.xlsx
   XU_PASS=... python3 tools/build.py photo G-003 path/to/board.jpg   # add/replace a board photo
-  XU_PASS=... python3 tools/build.py photos                           # list stored photo game IDs
+  XU_PASS=... python3 tools/build.py player-photo Jake face.jpg       # add/replace a player's profile photo
+  XU_PASS=... python3 tools/build.py photos                           # list stored photo keys
 
 The passcode is never stored. Board photos are kept encrypted in tools/assets.enc.
 Output: index.html at the repo root (passcode gate + encrypted page).
@@ -55,6 +56,15 @@ def save_assets(assets, password):
     s, v, c = enc(json.dumps(assets).encode(), password)
     e = lambda x: base64.b64encode(x).decode()
     json.dump({"s": e(s), "v": e(v), "c": e(c)}, open(ASSETS, "w"))
+
+
+def avatar_uri(path, size=320):
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    w, h = im.size; m = min(w, h)
+    im = im.crop(((w - m) // 2, max(0, (h - m) // 3), (w - m) // 2 + m, max(0, (h - m) // 3) + m)).resize((size, size))
+    b = io.BytesIO(); im.save(b, "JPEG", quality=80)
+    return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
 
 
 def photo_uri(path, w=1100):
@@ -188,6 +198,7 @@ def build_site(xlsx):
     sheets, css = xl2html.convert(xlsx)
     assets = load_assets(password)
     imgs = {g["id"]: assets[g["id"]] for g in data["games"] if g["id"] in assets}
+    data["photos"] = {k[7:]: v for k, v in assets.items() if k.startswith("player:") and k[7:] in {p["name"] for p in data["players"]}}
     t = open(os.path.join(HERE, "template.html")).read()
     page = (t.replace("__DATA__", json.dumps(data, ensure_ascii=False, default=str))
              .replace("__IMGS__", json.dumps(imgs))
@@ -211,6 +222,9 @@ if __name__ == "__main__":
     elif a[:1] == ["photo"] and len(a) == 3:
         p = pw(); assets = load_assets(p); assets[a[1]] = photo_uri(a[2]); save_assets(assets, p)
         print("stored photo for", a[1], "| now:", sorted(assets))
+    elif a[:1] == ["player-photo"] and len(a) == 3:
+        p = pw(); assets = load_assets(p); assets["player:" + a[1]] = avatar_uri(a[2]); save_assets(assets, p)
+        print("stored profile photo for", a[1])
     elif a[:1] == ["photos"]:
         print(sorted(load_assets(pw())))
     else:
