@@ -264,6 +264,18 @@ body.prof #prof{display:block}body.prof #sty{display:none}body.prof .links{displ
 .tro .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:#f4f1ea;flex:none}
 .tro.off{opacity:.45}.tro.off .ic{filter:grayscale(1)}
 .tro b{display:block;font-size:15px}.tro small{color:var(--mute);font-size:13px}
+#wipe{position:fixed;inset:0;z-index:50;display:none;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes spinin{from{opacity:0;transform:rotateY(-110deg) scale(.85)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
+body.prof-in #prof .ph .wrap>*,body.prof-in #prof section{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+body.prof-in #prof .ph .wrap>*:nth-child(2){animation-delay:.06s}
+body.prof-in #prof section:nth-of-type(1){animation-delay:.14s}body.prof-in #prof section:nth-of-type(2){animation-delay:.2s}
+body.prof-in #prof section:nth-of-type(3){animation-delay:.26s}body.prof-in #prof section:nth-of-type(n+4){animation-delay:.32s}
+body.prof-in #prof .tc{animation:spinin .8s .12s cubic-bezier(.2,.8,.2,1) both}
+body.prof-in #prof .slide{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.pc.pulse{animation:pulse .5s ease-out}
+@media(prefers-reduced-motion:reduce){body.prof-in #prof *{animation:none!important}}
 @media(max-width:760px){.ph-grid{grid-template-columns:1fr}.tc{width:min(100%,300px)}}
 @media(prefers-reduced-motion:reduce){.tc-in{transition:none}}
 </style>
@@ -483,7 +495,7 @@ function slides(p,s,col){
  if(s.beaten.size)S.push(["#ffb4a2","Left in your smoke",String(s.beaten.size),`${pl(s.beaten.size,"player")} finished behind you at least once.`]);
  S.push([s.climb>=0?"var(--mint)":"var(--coral)","Elo journey",(s.climb>=0?"+":"−")+Math.abs(s.climb).toFixed(0),`From 1,500 to ${n0(p.elo)}. Peak: ${n0(p.peak)}.`]);
  S.push(["#f4f1ea","Trophy shelf",`${s.earned.length}/${A.length}`,`${p.achPts} achievement points.${p.rarest?" Rarest: "+esc(p.rarest)+".":""}`]);
- return S.map(([c,a,b,d])=>`<article class="slide" style="background:${c}"><small>${a}</small><big>${b}</big><p>${d}</p></article>`).join("");
+ return S.map(([c,a,b,d],k)=>`<article class="slide" style="background:${c};animation-delay:${(.22+k*.05).toFixed(2)}s"><small>${a}</small><big>${b}</big><p>${d}</p></article>`).join("");
 }
 
 let PTS=[];
@@ -520,7 +532,7 @@ function render(p){
  const shelf=s.earned.concat(s.locked).map(a=>{const on=a.earners.includes(p.name),rar=Math.round(a.earners.length/N*100);
   return `<div class="tro${on?"":" off"}"><div class="ic" aria-hidden="true">${esc(a.icon)}</div><div><b>${esc(a.name)}</b><small>${on?`${esc(a.tier)} · ${a.points} pts · ${rar}% have it`:esc(a.desc)}</small></div></div>`}).join("");
  $("prof").innerHTML=`<header class="ph" style="background:${col}"><div class="wrap">
- <a class="back" href="#players">← All players</a>
+ <a class="back" href="#players" id="back">← All players</a>
  <div class="ph-grid"><div><span class="tag">Rank #${p.rank}</span>${p.division?`<span class="tag">${esc(p.division)}</span>`:""}
  <h1>${esc(p.name)}</h1><p class="lead">${p.wins} ${p.wins===1?"win":"wins"} from ${p.games} ${p.games===1?"game":"games"}, ${(+p.avggrowth).toFixed(1)}x average growth and an Elo of ${n0(p.elo)}.</p></div>
  <div>${card}<div class="flip">Tap the card to flip it</div></div></div></div></header>
@@ -530,14 +542,53 @@ function render(p){
  <section class="ps"><div class="wrap"><h2>Head to head</h2><p class="lede">Record against everyone you've shared a table with, by final net worth.</p><div class="h2h">${h2h}</div></div></section>
  <section class="ps"><div class="wrap"><h2>Game log</h2><div class="scroll"><table class="glog stack"><thead><tr><th>Place</th><th>Game</th><th class="n">Net worth</th><th class="n">Growth</th><th class="n">Elo</th></tr></thead><tbody>${log}</tbody></table></div></div></section>
  <section class="ps"><div class="wrap"><h2>Trophy shelf</h2><p class="lede">${s.earned.length} of ${A.length} unlocked · ${p.achPts} points.</p><div class="shelf">${shelf}</div></div></section>`;
+ $("back").addEventListener("click",e=>{if(history.state&&history.state.xuFromList){e.preventDefault();history.back();}});
  $("tc").addEventListener("click",e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"))});
  ro.disconnect();ro.observe($("elo-svg"));drawElo();
 }
 
+const B=document.body,RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wipe=document.createElement("div");wipe.id="wipe";wipe.setAttribute("aria-hidden","true");B.appendChild(wipe);
+let origin=null,cur=null,busy=Promise.resolve();
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a.pl-link");if(!a)return;origin={x:e.clientX,y:e.clientY};if(!cur){e.preventDefault();history.pushState({xuFromList:true},"",a.getAttribute("href"));route();}},true);
+addEventListener("popstate",route);
+const anim=(el,f,o)=>{let a;try{a=el.animate(f,o)}catch(_){return Promise.resolve()}return Promise.race([a.finished.catch(()=>{}),new Promise(r=>setTimeout(r,(o.duration||0)+120))]);};
+const circ=(r,x,y)=>`circle(${Math.max(0,r)}px at ${x}px ${y}px)`;
+const far=(x,y)=>Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+2;
+const colorOf=p=>colors[P.indexOf(p)%colors.length];
+function show(p){if(B.classList.contains("xl"))$("v-sty").click();B.classList.add("prof");render(p);window.scrollTo(0,0);document.title=p.name+" · 18xx Unwrapped";
+ B.classList.remove("prof-in");void B.offsetWidth;B.classList.add("prof-in");setTimeout(()=>B.classList.remove("prof-in"),1600);}
+async function enter(p){
+ const o=origin;origin=null;
+ if(RM()||!o){show(p);return;}
+ wipe.style.background=colorOf(p);wipe.style.display="block";
+ await anim(wipe,[{clipPath:circ(0,o.x,o.y)},{clipPath:circ(far(o.x,o.y),o.x,o.y)}],{duration:520,easing:"cubic-bezier(.65,0,.25,1)",fill:"forwards"});
+ show(p);
+ await anim(wipe,[{opacity:1},{opacity:0}],{duration:280,easing:"ease-out",fill:"forwards"});
+ wipe.getAnimations().forEach(a=>a.cancel());wipe.style.display="none";
+}
+async function leave(p){
+ const card=[...document.querySelectorAll("#pcs .pc")].find(c=>c.querySelector("h3")&&c.querySelector("h3").textContent.trim()===p.name);
+ if(RM()||!card){B.classList.remove("prof");document.title="18xx Unwrapped";if(card)card.scrollIntoView({block:"center"});return;}
+ wipe.style.background=colorOf(p);wipe.style.display="block";
+ const cx=innerWidth/2,cy=innerHeight/2;
+ await anim(wipe,[{clipPath:circ(0,cx,cy),opacity:.0},{clipPath:circ(far(cx,cy),cx,cy),opacity:1}],{duration:300,easing:"ease-in",fill:"forwards"});
+ B.classList.remove("prof");document.title="18xx Unwrapped";
+ card.scrollIntoView({block:"center"});
+ const r=card.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+Math.min(r.height,120)/2+10;
+ await anim(wipe,[{clipPath:circ(far(x,y),x,y)},{clipPath:circ(0,x,y)}],{duration:560,easing:"cubic-bezier(.65,0,.25,1)",fill:"forwards"});
+ wipe.getAnimations().forEach(a=>a.cancel());wipe.style.display="none";
+ card.classList.remove("pulse");void card.offsetWidth;card.classList.add("pulse");setTimeout(()=>card.classList.remove("pulse"),600);
+}
 function route(){
  const m=location.hash.match(/^#player-([a-z0-9-]+)$/),p=m&&P.find(x=>slug(x.name)===m[1]);
- if(p){if(document.body.classList.contains("xl"))$("v-sty").click();document.body.classList.add("prof");render(p);window.scrollTo(0,0);document.title=p.name+" · 18xx Unwrapped";}
- else if(document.body.classList.contains("prof")){document.body.classList.remove("prof");document.title="18xx Unwrapped";}
+ busy=busy.then(async()=>{
+  try{
+   if(p&&p!==cur){const was=cur;cur=p;if(was&&!origin){show(p);return;}await enter(p);}
+   else if(!p&&cur){const was=cur;cur=null;await leave(was);}
+  }catch(err){console.error(err);if(p){B.classList.add("prof");try{render(p)}catch(_){}}else B.classList.remove("prof");}
+  finally{wipe.getAnimations().forEach(a=>a.cancel());wipe.style.display="none";}
+ });
 }
 addEventListener("hashchange",route);
 $("v-xl").addEventListener("click",()=>{if(document.body.classList.contains("prof")){document.body.classList.remove("prof");history.replaceState(null,"",location.pathname+location.search)}});
