@@ -204,6 +204,69 @@ footer.site{padding:30px 0 48px;color:var(--mute);font-size:14px;border-top:1px 
 </div></section>
 </div>
 <style>
+.pl-link{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+.pl-link:hover,.pl-link:focus-visible{border-bottom-color:currentColor;outline:none}
+#prof{display:none;padding:0}
+body.prof #prof{display:block}body.prof #sty{display:none}body.prof .links{display:none}
+.ph{padding:28px 0 40px;color:#14121a}
+.ph a.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:inherit;text-decoration:none;padding:10px 0;min-height:44px}
+.ph-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.ph h1{font-size:clamp(52px,10vw,112px);letter-spacing:-.02em;margin:6px 0 10px}
+.ph .tag{display:inline-block;font-weight:800;font-size:14px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.16);margin-right:6px}
+.ph .lead{font-size:19px;font-weight:600;max-width:40ch;margin:16px 0 0}
+.tc{perspective:1400px;width:min(100%,330px);aspect-ratio:5/7;justify-self:center;cursor:pointer;border:0;background:none;padding:0;display:block;margin:0 auto}
+.tc-in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.tc[aria-pressed=true] .tc-in{transform:rotateY(180deg)}
+.tc-f,.tc-b{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35);text-align:left}
+.tc-f{background:#14121a;border:10px solid #f4f1ea;display:grid;grid-template-rows:auto 1fr auto}
+.tc-f .top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font:800 12px Archivo,sans-serif;color:#14121a}
+.tc-f .art{display:grid;place-items:center;font:400 120px/1 "Archivo Black",sans-serif;color:#14121a;margin:0 10px;border-radius:10px}
+.tc-f .nm{background:#f4f1ea;color:#14121a;padding:10px 12px}
+.tc-f .nm b{display:block;font:400 26px/1 "Archivo Black",sans-serif}
+.tc-f .nm span{font-size:13px;font-weight:700}
+.tc-b{transform:rotateY(180deg);background:#f4f1ea;color:#14121a;padding:16px;font-size:13px;display:flex;flex-direction:column;gap:10px}
+.tc-b h3{font-size:20px}
+.tc-b table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tc-b th,.tc-b td{padding:5px 4px;border-bottom:1px solid #d8d2c4;text-align:right}
+.tc-b th:first-child,.tc-b td:first-child{text-align:left}
+.tc-b th{font-size:11px;color:#6b6358}
+.tc-b tfoot td{font-weight:800;border-bottom:0}
+.tc-b p{margin:0;font-size:12px;color:#5b5348}
+.flip{font-size:13px;font-weight:700;text-align:center;margin-top:10px;opacity:.75}
+.wr{background:#14121a;padding:44px 0}
+.slides{display:grid;grid-auto-flow:column;grid-auto-columns:min(86%,360px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 12px;margin:0 -20px}
+.slide{scroll-snap-align:start;border-radius:24px;padding:24px;min-height:360px;display:flex;flex-direction:column;justify-content:space-between;color:#14121a}
+.slide small{font-weight:800;font-size:14px}
+.slide big{font:400 clamp(40px,7vw,56px)/1 "Archivo Black",sans-serif;display:block;margin:14px 0;overflow-wrap:anywhere}
+.slide p{margin:0;font-weight:600;font-size:16px}
+.snav{display:flex;gap:8px;margin-top:14px}
+.snav button{font:800 18px Archivo,sans-serif;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.snav button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.ps{padding:48px 0}
+.ps h2{margin-bottom:8px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.chart svg{display:block;width:100%;height:260px}
+.h2h{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.hh{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:8px}
+.hh b{font-size:18px}.hh .rec{font:400 30px/1 "Archivo Black",sans-serif}
+.hh .bar{height:10px;border-radius:6px;background:var(--coral);overflow:hidden}.hh .bar i{display:block;height:100%;background:var(--mint)}
+.hh small{color:var(--mute)}
+.glog{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.glog th,.glog td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left}
+.glog th{color:var(--mute);font-size:13px;font-weight:600}
+.glog td.n,.glog th.n{text-align:right}
+.medal{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;color:#14121a;background:var(--line)}
+.m1{background:var(--sun)}.m2{background:var(--silver)}.m3{background:var(--bronze)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.tro{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.tro .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:#f4f1ea;flex:none}
+.tro.off{opacity:.45}.tro.off .ic{filter:grayscale(1)}
+.tro b{display:block;font-size:15px}.tro small{color:var(--mute);font-size:13px}
+@media(max-width:760px){.ph-grid{grid-template-columns:1fr}.tc{width:min(100%,300px)}}
+@media(prefers-reduced-motion:reduce){.tc-in{transition:none}}
+</style>
+<main id="prof" aria-live="polite"></main>
+<style>
 #xlv{padding:0;display:none;background:#15171e;color:#d9dce4;min-height:calc(100vh - 60px)}
 body.xl #xlv{display:block}body.xl #sty{display:none}body.xl{background:#15171e}
 .xlv{background:#15171e;overflow:auto;height:calc(100vh - 67px - 45px - 27px);font:13px/1.25 Calibri,Carlito,Arial,sans-serif;-webkit-overflow-scrolling:touch}
@@ -225,6 +288,7 @@ Object.assign(D,__DATA__);window.__XU_D=D;
 const IMG=__IMGS__;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const n0=v=>Math.round(v).toLocaleString("en-US");
 const usd=v=>"$"+n0(v);
 const fd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
@@ -251,7 +315,7 @@ $("pcs").innerHTML=P.map((p,i)=>{
  const mine=A.filter(a=>a.earners.includes(p.name));
  const last=G.filter(g=>g.results.some(r=>r.player===p.name)).sort((a,b)=>b.date.localeCompare(a.date))[0];
  return `<article class="pc"><header style="background:${colors[i%colors.length]}">
- <div class="av">${esc(p.name[0])}</div><div><h3>${esc(p.name)}</h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p>${p.division?`<p class="div">${esc(p.division)}</p>`:""}</div></header>
+ <div class="av">${esc(p.name[0])}</div><div><h3><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a></h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p>${p.division?`<p class="div">${esc(p.division)}</p>`:""}</div></header>
  <div class="stats">
  <div><small>Games</small><b>${p.games}</b></div><div><small>Wins</small><b>${p.wins}</b></div><div><small>Avg place</small><b>${(+p.avgplace).toFixed(1)}</b></div>
  <div><small>Avg growth</small><b>${(+p.avggrowth).toFixed(1)}x</b></div><div><small>Peak Elo</small><b>${n0(p.peak)}</b></div><div><small>Net worth</small><b>${usd(p.lifetime)}</b></div>
@@ -264,7 +328,7 @@ $("pcs").innerHTML=P.map((p,i)=>{
 
 /* leaderboard */
 const lo=Math.min(...P.map(p=>p.elo)), hi=Math.max(...P.map(p=>p.elo));
-$("lb").innerHTML=P.map(p=>`<div class="row"><span class="rk">${p.rank}</span><span class="nm">${esc(p.name)}<small>${p.wins} win${p.wins==1?"":"s"} in ${p.games}</small></span>
+$("lb").innerHTML=P.map(p=>`<div class="row"><span class="rk">${p.rank}</span><span class="nm"><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a><small>${p.wins} win${p.wins==1?"":"s"} in ${p.games}</small></span>
 <div class="bar"><i style="width:${(8+92*(p.elo-lo)/((hi-lo)||1)).toFixed(1)}%"></i></div><span class="el">${n0(p.elo)}<small>peak ${n0(p.peak)}</small></span></div>`).join("");
 
 /* achievements */
@@ -293,7 +357,7 @@ $("gl").innerHTML=[...G].sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
  const mx=Math.max(...g.results.map(r=>r.worth));
  return `<article class="gm">${IMG[g.id]?`<img src="${IMG[g.id]}" alt="End-of-game board for ${esc(g.title)}" loading="lazy">`:""}
  <div class="gb"><h3>${esc(g.title)}</h3><p class="sub">${fd(g.date)} · Season ${esc(g.season)} · ${g.results.length} players · $${g.capital} starting capital</p>
- <div class="res">${g.results.map(r=>`<div class="rr${r.place==1?" w":""}"><span class="p">${r.place}</span><span class="n">${esc(r.player)}</span>
+ <div class="res">${g.results.map(r=>`<div class="rr${r.place==1?" w":""}"><span class="p">${r.place}</span><span class="n">${P.some(x=>x.name===r.player)?`<a class="pl-link" href="#player-${slug(r.player)}">${esc(r.player)}</a>`:esc(r.player)}</span>
  <div class="bar"><i style="width:${(r.worth/mx*100).toFixed(1)}%"></i></div><span class="v">${usd(r.worth)}</span>
  <span class="${r.change>=0?"up":"dn"}">${r.change>=0?"+":""}${r.change.toFixed(1)}</span></div>`).join("")}</div>
  <div class="k"><span>Winning growth: ${g.results[0].growth.toFixed(1)}x</span><span>Last column: Elo change</span></div></div></article>`}).join("");
@@ -366,6 +430,122 @@ try{const dr=JSON.parse(localStorage.getItem("xu-draft")||"null");if(dr&&dr.resu
  $("s-done").checked=dr.complete!==false;$("s-notes").value=dr.notes||"";$("s-photo").checked=!!dr.photo;}}catch(_){}
 upd();
 }
+</script>
+<script>
+{
+const D=window.__XU_D,P=D.players,G=D.games,A=D.achievements;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const n0=v=>Math.round(v).toLocaleString("en-US"),usd=v=>"$"+n0(v);
+const fd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
+const colors=["var(--sun)","var(--mint)","var(--sky)","var(--coral)","#c9b6ff","#ffb4a2"];
+const short=t=>String(t||"").split(":")[0];
+const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const N=P.length;
+
+function stats(p){
+ const mine=G.filter(g=>g.results.some(r=>r.player===p.name)).sort((a,b)=>a.date.localeCompare(b.date));
+ const rows=mine.map(g=>{const r=g.results.find(x=>x.player===p.name);const others=g.results.filter(x=>x.player!==p.name);
+  const top=g.results[0],second=g.results[1];
+  return{g,r,others,seats:g.results.length,won:r.place===1,margin:r.place===1&&second?r.worth-second.worth:r.worth-top.worth}});
+ const h={};
+ rows.forEach(({r,others})=>others.forEach(o=>{const k=o.player;h[k]=h[k]||{w:0,l:0,t:0,diff:0,n:0};h[k].n++;
+  if(r.worth>o.worth)h[k].w++;else if(r.worth<o.worth)h[k].l++;else h[k].t++;h[k].diff+=r.worth-o.worth;}));
+ const opp=Object.entries(h).map(([name,v])=>({name,...v})).sort((a,b)=>b.n-a.n||Math.abs(a.diff/a.n)-Math.abs(b.diff/b.n)||a.name.localeCompare(b.name));
+ const titles={};rows.forEach(x=>{titles[x.g.title]=(titles[x.g.title]||0)+1});
+ const fav=Object.entries(titles).sort((a,b)=>b[1]-a[1])[0];
+ const best=(arr,f)=>arr.reduce((a,b)=>!a||f(b)>f(a)?b:a,null);
+ const pay=best(rows,x=>x.r.worth),grow=best(rows,x=>x.r.growth);
+ const wins=rows.filter(x=>x.won),bigwin=best(wins,x=>x.margin),closest=best(rows.filter(x=>!x.won),x=>x.margin);
+ const rival=opp[0]||null;
+ const nemesis=opp.filter(o=>o.l>o.w).sort((a,b)=>(b.l-b.w)-(a.l-a.w)||a.diff-b.diff)[0]||null;
+ const last=rows[rows.length-1],climb=last?last.r.after-1500:0;
+ const beaten=new Set();rows.forEach(({r,others})=>others.forEach(o=>{if(r.worth>o.worth)beaten.add(o.player)}));
+ const earned=A.filter(a=>a.earners.includes(p.name)),locked=A.filter(a=>!a.earners.includes(p.name));
+ const seasons={};rows.forEach(x=>{const k=(x.g.season===null||x.g.season===undefined||x.g.season==="")?"—":String(x.g.season);
+  const o=seasons[k]=seasons[k]||{g:0,w:0,place:0,worth:0,growth:0};o.g++;o.w+=x.won?1:0;o.place+=x.r.place;o.worth+=x.r.worth;o.growth+=x.r.growth;});
+ return{rows,opp,fav,pay,grow,bigwin,closest,rival,nemesis,climb,beaten,earned,locked,seasons,titleCount:Object.keys(titles).length};
+}
+
+function slides(p,s,col){
+ const S=[],pl=(n,w)=>n===1?w:w+"s";
+ S.push([col,"Your 18xx, unwrapped",String(s.rows.length),`${pl(s.rows.length,"game")} played across ${s.titleCount} ${pl(s.titleCount,"title")}. Every share sold, every train rusted.`]);
+ if(s.pay)S.push(["#f4f1ea","Biggest payday",usd(s.pay.r.worth),`${esc(short(s.pay.g.title))} on ${fd(s.pay.g.date)}, finishing ${ord(s.pay.r.place)} of ${s.pay.seats}.`]);
+ if(s.grow&&s.grow.g.capital)S.push(["var(--mint)","Money multiplier",s.grow.r.growth.toFixed(1)+"x",`You turned $${n0(s.grow.g.capital)} of starting capital into ${usd(s.grow.r.worth)} in ${esc(short(s.grow.g.title))}.`]);
+ if(s.fav){const sub=s.fav[0].split(":").slice(1).join(":").trim();S.push(["var(--sky)","Your top title",esc(short(s.fav[0])),`${sub?esc(sub)+". ":""}Played ${s.fav[1]} ${pl(s.fav[1],"time")}.`]);}
+ if(s.bigwin)S.push(["var(--sun)","Statement win","+"+usd(s.bigwin.margin),`Your winning margin in ${esc(short(s.bigwin.g.title))}. The table never caught up.`]);
+ else if(s.closest)S.push(["var(--sun)","So close",usd(-s.closest.margin),`That's how far behind the winner you finished in ${esc(short(s.closest.g.title))}. Next time.`]);
+ if(s.rival)S.push(["#c9b6ff","Your rival",esc(s.rival.name),`You've shared ${s.rival.n} ${pl(s.rival.n,"table")}. Head to head you're ${s.rival.w}–${s.rival.l}${s.rival.t?"–"+s.rival.t:""}.`]);
+ if(s.nemesis&&(!s.rival||s.nemesis.name!==s.rival.name||s.opp.length===1))S.push(["var(--coral)","Your nemesis",esc(s.nemesis.name),`They've finished ahead of you ${s.nemesis.l} ${pl(s.nemesis.l,"time")} in ${s.nemesis.n}. Revenge is on the timetable.`]);
+ if(s.beaten.size)S.push(["#ffb4a2","Left in your smoke",String(s.beaten.size),`${pl(s.beaten.size,"player")} finished behind you at least once.`]);
+ S.push([s.climb>=0?"var(--mint)":"var(--coral)","Elo journey",(s.climb>=0?"+":"−")+Math.abs(s.climb).toFixed(0),`From 1,500 to ${n0(p.elo)}. Peak: ${n0(p.peak)}.`]);
+ S.push(["#f4f1ea","Trophy shelf",`${s.earned.length}/${A.length}`,`${p.achPts} achievement points.${p.rarest?" Rarest: "+esc(p.rarest)+".":""}`]);
+ return S.map(([c,a,b,d])=>`<article class="slide" style="background:${c}"><small>${a}</small><big>${b}</big><p>${d}</p></article>`).join("");
+}
+
+let PTS=[];
+function drawElo(){
+ const svg=$("elo-svg");if(!svg||!PTS.length)return;
+ const W=svg.clientWidth||600,H=260,pl=46,pr=24,pt=18,pb=38;
+ const ys=PTS.map(p=>p.y);let lo=Math.min(...ys,1500),hi=Math.max(...ys,1500);const pad=Math.max(20,(hi-lo)*.15);lo-=pad;hi+=pad;
+ const X=i=>pl+(PTS.length===1?0:(W-pl-pr)*i/(PTS.length-1)),Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+ let g="";for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2c2938"/><text x="${pl-8}" y="${Y(v)+4}" fill="#a7a2b5" font-size="12" text-anchor="end">${Math.round(v)}</text>`;}
+ g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(1500)}" y2="${Y(1500)}" stroke="#a7a2b5" stroke-dasharray="4 4"/>`;
+ g+=`<path d="${PTS.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p.y).toFixed(1)).join(" ")}" fill="none" stroke="#3ee0a6" stroke-width="3" stroke-linejoin="round"/>`;
+ PTS.forEach((p,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(p.y)}" r="${i?6:4}" fill="${i?(p.pl===1?"#ffd23f":"#3ee0a6"):"#a7a2b5"}" stroke="#1d1b26" stroke-width="2"><title>${esc(p.l)}: ${Math.round(p.y)}</title></circle>`;
+  if(i){const a=i===PTS.length-1?"end":"middle";g+=`<text x="${X(i)}" y="${H-14}" fill="#a7a2b5" font-size="12" text-anchor="${a}">${esc(p.t)}</text>`;
+   g+=`<text x="${X(i)}" y="${Y(p.y)-12}" fill="#f4f1ea" font-size="12" font-weight="700" text-anchor="${a}">${Math.round(p.y)}</text>`;}});
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>drawElo());
+
+function render(p){
+ const i=P.indexOf(p),col=colors[i%colors.length],s=stats(p);
+ PTS=[{y:1500,l:"Start"}].concat(s.rows.map(x=>({y:x.r.after,t:short(x.g.title),l:short(x.g.title)+" · "+fd(x.g.date),pl:x.r.place})));
+ const seasonRows=Object.entries(s.seasons).map(([k,o])=>`<tr><td>${k==="—"?"—":"S"+esc(k)}</td><td>${o.g}</td><td>${o.w}</td><td>${(o.place/o.g).toFixed(1)}</td><td>${(o.growth/o.g).toFixed(1)}x</td><td>${usd(o.worth/o.g)}</td></tr>`).join("");
+ const card=`<button type="button" class="tc" id="tc" aria-pressed="false" aria-label="Trading card for ${esc(p.name)}. Press to flip.">
+ <div class="tc-in"><div class="tc-f"><div class="top" style="background:${col}"><span>18XX UNWRAPPED</span><span>#${p.rank}</span></div>
+ <div class="art" style="background:${col}">${esc(p.name[0])}</div><div class="nm"><b>${esc(p.name)}</b><span>${esc(p.division||"")}${p.division?" · ":""}Elo ${n0(p.elo)}</span></div></div>
+ <div class="tc-b"><h3>${esc(p.name)}</h3><table><thead><tr><th>Season</th><th>G</th><th>W</th><th>Pl</th><th>Grw</th><th>Avg $</th></tr></thead><tbody>${seasonRows}</tbody>
+ <tfoot><tr><td>Career</td><td>${p.games}</td><td>${p.wins}</td><td>${(+p.avgplace).toFixed(1)}</td><td>${(+p.avggrowth).toFixed(1)}x</td><td>${usd(p.avgworth)}</td></tr></tfoot></table>
+ <p>Peak Elo ${n0(p.peak)} · Win rate ${Math.round((+p.winrate||0)*100)}% · Lifetime ${usd(p.lifetime)} · Trophies ${s.earned.length}/${A.length}${p.mostwon?" · Most wins: "+esc(p.mostwon):""}</p>
+ <p>G games · W wins · Pl average place · Grw average growth · Avg $ average final net worth</p></div></div></button>`;
+ const h2h=s.opp.map(o=>{const tot=o.w+o.l+o.t||1;return `<div class="hh"><b><a class="pl-link" href="#player-${slug(o.name)}">${esc(o.name)}</a></b><span class="rec">${o.w}–${o.l}${o.t?"–"+o.t:""}</span>
+  <div class="bar" title="Wins vs losses"><i style="width:${(o.w/tot*100).toFixed(0)}%"></i></div><small>${o.n} shared game${o.n===1?"":"s"} · average gap ${o.diff>=0?"+":"−"}${usd(Math.abs(o.diff/o.n))}</small></div>`}).join("")||"<p>No opponents yet.</p>";
+ const log=[...s.rows].reverse().map(x=>`<tr><td><span class="medal ${x.r.place<=3?"m"+x.r.place:""}">${x.r.place}</span></td><td>${esc(x.g.title)}<br><small style="color:var(--mute)">${fd(x.g.date)} · ${x.seats} players</small></td>
+  <td class="n">${usd(x.r.worth)}</td><td class="n">${x.r.growth.toFixed(1)}x</td><td class="n" style="color:${x.r.change>=0?"var(--mint)":"var(--coral)"}">${x.r.change>=0?"+":""}${x.r.change.toFixed(1)}</td></tr>`).join("");
+ const shelf=s.earned.concat(s.locked).map(a=>{const on=a.earners.includes(p.name),rar=Math.round(a.earners.length/N*100);
+  return `<div class="tro${on?"":" off"}"><div class="ic" aria-hidden="true">${esc(a.icon)}</div><div><b>${esc(a.name)}</b><small>${on?`${esc(a.tier)} · ${a.points} pts · ${rar}% have it`:esc(a.desc)}</small></div></div>`}).join("");
+ $("prof").innerHTML=`<header class="ph" style="background:${col}"><div class="wrap">
+ <a class="back" href="#players">← All players</a>
+ <div class="ph-grid"><div><span class="tag">Rank #${p.rank}</span>${p.division?`<span class="tag">${esc(p.division)}</span>`:""}
+ <h1>${esc(p.name)}</h1><p class="lead">${p.wins} ${p.wins===1?"win":"wins"} from ${p.games} ${p.games===1?"game":"games"}, ${(+p.avggrowth).toFixed(1)}x average growth and an Elo of ${n0(p.elo)}.</p></div>
+ <div>${card}<div class="flip">Tap the card to flip it</div></div></div></div></header>
+ <section class="wr"><div class="wrap"><h2>${esc(p.name)}, wrapped</h2><p class="lede">The highlights of your rail career so far.</p>
+ <div class="slides" id="slides" tabindex="0" aria-label="Highlight slides">${slides(p,s,col)}</div>
+ <div class="snav"><button type="button" id="s-prev" aria-label="Previous slide">‹</button><button type="button" id="s-next" aria-label="Next slide">›</button></div></div></section>
+ <section class="ps"><div class="wrap"><h2>Elo journey</h2><p class="lede">Rating after each game. Yellow dots are wins; the dashed line is the 1,500 start.</p><div class="chart"><svg id="elo-svg" role="img" aria-label="Elo rating after each game"></svg></div></div></section>
+ <section class="ps"><div class="wrap"><h2>Head to head</h2><p class="lede">Record against everyone you've shared a table with, by final net worth.</p><div class="h2h">${h2h}</div></div></section>
+ <section class="ps"><div class="wrap"><h2>Game log</h2><div class="scroll"><table class="glog stack"><thead><tr><th>Place</th><th>Game</th><th class="n">Net worth</th><th class="n">Growth</th><th class="n">Elo</th></tr></thead><tbody>${log}</tbody></table></div></div></section>
+ <section class="ps"><div class="wrap"><h2>Trophy shelf</h2><p class="lede">${s.earned.length} of ${A.length} unlocked · ${p.achPts} points.</p><div class="shelf">${shelf}</div></div></section>`;
+ $("tc").addEventListener("click",e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"))});
+ const sl=$("slides"),step=d=>{const w=sl.firstElementChild?sl.firstElementChild.getBoundingClientRect().width+16:300;sl.scrollBy({left:d*w,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
+ $("s-prev").addEventListener("click",()=>step(-1));$("s-next").addEventListener("click",()=>step(1));
+ sl.addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+ ro.disconnect();ro.observe($("elo-svg"));drawElo();
+}
+
+function route(){
+ const m=location.hash.match(/^#player-([a-z0-9-]+)$/),p=m&&P.find(x=>slug(x.name)===m[1]);
+ if(p){if(document.body.classList.contains("xl"))$("v-sty").click();document.body.classList.add("prof");render(p);window.scrollTo(0,0);document.title=p.name+" · 18xx Unwrapped";}
+ else if(document.body.classList.contains("prof")){document.body.classList.remove("prof");document.title="18xx Unwrapped";}
+}
+addEventListener("hashchange",route);
+$("v-xl").addEventListener("click",()=>{if(document.body.classList.contains("prof")){document.body.classList.remove("prof");history.replaceState(null,"",location.pathname+location.search)}});
+route();
+}
+
 </script>
 <script type="application/json" id="xldata">__XLDATA__</script>
 <script>
