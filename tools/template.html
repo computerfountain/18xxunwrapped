@@ -649,7 +649,7 @@ function render(p){
  <h1>${esc(p.name)}</h1><p class="lead">${p.wins} ${p.wins===1?"win":"wins"} from ${p.games} ${p.games===1?"game":"games"}, ${(+p.avggrowth).toFixed(1)}x average growth and an Elo of ${n0(p.elo)}.</p></div>
  <div>${card}<div class="flip">Tap the card to flip it</div></div></div></div></header>
  <section class="sheet" id="sheet" hidden><div class="wrap"><div class="shh"><h2>${esc(p.name)}'s stat sheet</h2><div class="cseg big" role="group" aria-label="Stats by"><button type="button" data-mode="games" aria-pressed="true">Games</button><button type="button" data-mode="seasons" aria-pressed="false">Seasons</button></div><button type="button" class="cexp big" id="sclose" aria-controls="sheet">Collapse ↑</button></div><div class="scroll" id="stab"></div></div></section>
- <section class="wr"><div class="wrap"><h2>${esc(p.name)}, wrapped</h2><p class="lede">The highlights of your rail career so far.</p>
+ <section class="wr"><div class="wrap"><h2>Results, unwrapped</h2><p class="lede">The highlights of your rail career so far.</p>
  <div class="slides" id="slides">${slides(p,s,col)}</div></div></section>
  <section class="ps"><div class="wrap"><h2>Elo journey</h2><p class="lede">Rating after each game. Yellow dots are wins; the dashed line is the 1,500 start.</p><div class="chart"><svg id="elo-svg" role="img" aria-label="Elo rating after each game"></svg></div></div></section>
  <section class="ps"><div class="wrap"><h2>Head to head</h2><p class="lede">Record against everyone you've shared a table with, by final net worth.</p><div class="h2h">${h2h}</div></div></section>
