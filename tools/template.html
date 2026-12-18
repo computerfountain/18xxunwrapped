@@ -59,7 +59,7 @@ nav a:hover,nav a:focus-visible{background:var(--line);outline:none}
 .seg button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 body.xl .links{display:none}
 </style>
-<nav><div class="wrap"><a href="#" class="brand" id="brand" aria-label="18xx Unwrapped, back to top">18xx Unwrapped</a><span class="links"><a href="#players">Players</a><a href="#leaderboard">Leaderboard</a><a href="#achievements">Achievements</a><a href="#games">Games</a><a href="#records">Records</a><a href="#submit">Submit results</a></span><div class="seg" role="group" aria-label="View"><button type="button" id="v-sty" aria-pressed="true">Stylized</button><button type="button" id="v-xl" aria-pressed="false">Excel</button></div><button type="button" class="mbtn" id="mbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmenu"><i><b></b></i>Menu</button></div></nav>
+<nav><div class="wrap"><a href="#" class="brand" id="brand" aria-label="18xx Unwrapped, back to top">18xx Unwrapped</a><span class="links"><a href="#players">Players</a><a href="#leaderboard">Leaderboard</a><a href="#achievements">Achievements</a><a href="#games">Games</a><a href="#records">Records</a><a href="#submit">Submit results</a></span><div class="seg" role="group" aria-label="View"><button type="button" id="v-sty" aria-pressed="true">Stylized</button><button type="button" id="v-xl" aria-pressed="false">Excel</button></div><a href="#board" class="acct ab" id="nboard" hidden>Board</a><a href="#account" class="acct" id="acct" hidden>Sign in</a><button type="button" class="mbtn" id="mbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmenu"><i><b></b></i>Menu</button></div></nav>
 <div id="mmenu" role="dialog" aria-modal="true" aria-label="Menu"><div class="scrim" data-close></div><div class="sheet"><div class="mtop"><b>18xx Unwrapped</b><button type="button" class="x" data-close aria-label="Close menu">×</button></div><h3>Sections</h3><div class="ml" id="msec"></div><h3>Players</h3><div class="ml" id="mpl"></div><h3>View</h3><div class="mseg"><button type="button" id="m-sty">Stylized</button><button type="button" id="m-xl">Excel</button></div></div></div>
 
 <div id="sty">
@@ -337,8 +337,57 @@ body.subm nav .links a[href="#submit"]{background:var(--line)}
 .rh span small{display:block;font-weight:600;color:var(--mute);font-size:13px}
 .rh small a{color:inherit}
 .rec .rp{margin:auto 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.acct{flex:none;display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);margin-left:8px;white-space:nowrap}
+.acct[hidden]{display:none}.acct .bub{flex:none}
+.acct:hover,.acct:focus-visible{background:var(--line);outline:none}
+body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var(--line)}
+@media(max-width:700px){.acct{display:none!important}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.accf,.accbox,.accadm,.accme{max-width:720px}
+.accf label{display:block;font-weight:800;margin:0 0 8px}
+.accrow{display:flex;flex-wrap:wrap;gap:10px}
+.accrow input,.accrow select{flex:1 1 240px;font:600 16px Archivo,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+.accrow input[type=file]{padding:10px}
+#gpg button:not(.linkb):not(.shr):not(.tlmore):not(.ghost){font:800 15px Archivo,sans-serif;color:#14121a;background:var(--sun);border:0;border-radius:12px;padding:0 18px;min-height:48px;cursor:pointer}
+#gpg button.ghost{font:800 15px Archivo,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 18px;min-height:44px;cursor:pointer}
+#gpg button:disabled{opacity:.6;cursor:progress}
+#gpg button:focus-visible,.accrow input:focus-visible,.accrow select:focus-visible,.bbnew textarea:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.linkb{background:none;border:0;padding:0;font:inherit;color:var(--sun);font-weight:800;cursor:pointer;text-decoration:underline}
+.acc-note{color:var(--mute);font-size:14px;margin:10px 0 0}
+.acc-err{color:#ff8f75;font-weight:700}
+.acc-who{color:var(--mute);margin:0 0 24px}.acc-who b{color:var(--ink)}
+.accbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.accbox h2,.accme h2,.accadm h2{font-size:clamp(24px,3vw,30px);margin:0 0 6px}
+.btnl{display:inline-flex;align-items:center;margin-top:12px;font-weight:800;color:#14121a;background:var(--sun);border-radius:12px;padding:0 18px;min-height:48px;text-decoration:none}
+.accme{display:flex;align-items:center;gap:18px;margin-bottom:28px}.accme p{margin:4px 0 0;color:var(--mute)}.accme a{color:var(--sun);font-weight:800}
+.accadm{margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}.accadm h3{margin:24px 0 10px}
+.accl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.accl li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.accl li small{display:block;color:var(--mute);font-weight:600}.accl li span:last-child{display:flex;gap:8px}
+.bbnew{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;max-width:760px}
+.bbh{display:flex;gap:12px;align-items:flex-start}
+.bbnew textarea{flex:1;font:500 16px/1.45 Archivo,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;min-height:80px}
+.bbbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-left:52px}
+.bbbar button[type=submit]{margin-left:auto}
+.bbph{position:relative;display:inline-flex;align-items:center;font-weight:800;border:1px dashed var(--line);border-radius:12px;padding:0 14px;min-height:44px;cursor:pointer}
+.bbph input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.bbph:focus-within{outline:2px solid var(--sun);outline-offset:2px}
+#bb-prev{color:var(--mute);font-size:14px}
+.bbtop{display:flex;justify-content:flex-end;max-width:760px;margin:22px 0 8px}
+#bb-feed{max-width:760px;display:grid;gap:16px}
+.bthread{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.bp header{display:flex;align-items:center;gap:10px}
+.bp header div{flex:1}.bp header b{display:block}.bp time{color:var(--mute);font-size:13px}
+.bp p{margin:10px 0 0;line-height:1.5;overflow-wrap:anywhere}.bp p a{color:var(--sky)}
+.bp .bpimg{display:block;max-width:100%;max-height:520px;border-radius:14px;margin-top:12px}
+.bp.rp{margin:14px 0 0 26px;padding-left:16px;border-left:2px solid var(--line)}
+.bpdel{font-size:13px;color:var(--mute)}
+.bbrep{display:flex;gap:8px;margin:14px 0 0 26px}
+.bbrep input{flex:1;font:500 15px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px}
+#gpg .bbrep button{min-height:44px}
+#bb-more{justify-self:center}
 #gpg{display:none}body.gpg #gpg{display:block}body.gpg #sty,body.gpg #prof{display:none}
-body.gpg:not([data-sub=records]) nav .links a[href="#games"],body.gpg[data-sub=records] nav .links a[href="#records"]{background:var(--line)}
+body.gpg:not([data-sub=records]):not([data-sub=account]):not([data-sub=board]) nav .links a[href="#games"],body.gpg[data-sub=records] nav .links a[href="#records"]{background:var(--line)}
 .gh{background:var(--sun);color:#14121a;padding:28px 0 40px}
 .gh a.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:inherit;text-decoration:none;padding:10px 0;min-height:44px}
 .gh .tag{display:inline-block;font-weight:800;font-size:14px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.14);margin:0 6px 6px 0}
@@ -510,9 +559,11 @@ const usd=v=>"$"+n0(v);
 const fd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
 const P=D.players, G=D.games, A=D.achievements;
 const colors=["var(--sun)","var(--mint)","var(--sky)","var(--coral)","#c9b6ff","#ffb4a2"];
-const PH=D.photos||{};
+D.photos=D.photos||{};window.__XU_ORIGPH={...D.photos};
+if(D.sb){try{const o=JSON.parse(localStorage.getItem("xu-av")||"{}");for(const k in o)if(o[k])D.photos[k]=o[k];}catch(_){}}
+const PH=D.photos;
 const avColor=n=>{const i=P.findIndex(x=>x.name===n);return i<0?"#cfd3dc":colors[i%colors.length]};
-const avRaw=(n,s)=>PH[n]?`<img class="bub" src="${PH[n]}" alt="" style="width:${s}px;height:${s}px">`:`<span class="bub" aria-hidden="true" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.46)}px;background:${avColor(n)}">${esc(String(n)[0]||"?")}</span>`;
+const avRaw=(n,s)=>PH[n]?`<img class="bub" data-av="${esc(n)}" src="${PH[n]}" alt="" style="width:${s}px;height:${s}px">`:`<span class="bub" data-av="${esc(n)}" aria-hidden="true" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.46)}px;background:${avColor(n)}">${esc(String(n)[0]||"?")}</span>`;
 window.__XU_AV=(n,s=40,link=true)=>link&&P.some(x=>x.name===n)?`<a class="pl-link avl" href="#player-${slug(n)}" aria-label="${esc(n)}'s profile">${avRaw(n,s)}</a>`:avRaw(n,s);
 const tierOf=Object.fromEntries(A.map(a=>[a.name,a.tier]));
 
@@ -628,7 +679,7 @@ $("pcs").innerHTML=P.map((p,i)=>{
  const mine=A.filter(a=>a.earners.includes(p.name));
  const last=G.filter(g=>g.results.some(r=>r.player===p.name)).sort((a,b)=>b.date.localeCompare(a.date))[0];
  return `<article class="pc"><header style="background:${colors[i%colors.length]}">
- <a class="pl-link avl" href="#player-${slug(p.name)}" aria-label="${esc(p.name)}'s profile">${PH[p.name]?`<img class="av" src="${PH[p.name]}" alt="">`:`<div class="av">${esc(p.name[0])}</div>`}</a><div><h3><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a></h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p>${p.division?`<p class="div">${esc(p.division)}</p>`:""}</div></header>
+ <a class="pl-link avl" href="#player-${slug(p.name)}" aria-label="${esc(p.name)}'s profile">${PH[p.name]?`<img class="av" data-av="${esc(p.name)}" src="${PH[p.name]}" alt="">`:`<div class="av" data-av="${esc(p.name)}">${esc(p.name[0])}</div>`}</a><div><h3><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a></h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p>${p.division?`<p class="div">${esc(p.division)}</p>`:""}</div></header>
  <div class="pform"><small>Form</small>${formDots(p.name)||'<span style="color:var(--mute)">No games yet</span>'}${formBadge(p.name)}</div>
  <div class="stats">
  <div><small>Games</small><b>${p.games}</b></div><div><small>Wins</small><b>${p.wins}</b></div><div><small>Avg place</small><b>${(+p.avgplace).toFixed(1)}</b></div>
@@ -761,6 +812,181 @@ try{const dr=JSON.parse(localStorage.getItem("xu-draft")||"null");if(dr&&dr.resu
  if(dr.date)$("s-date").value=dr.date;if(dr.title&&T[dr.title])$("s-title").value=dr.title;if(dr.season!==null&&dr.season!==undefined)$("s-season").value=dr.season;
  $("s-done").checked=dr.complete!==false;$("s-notes").value=dr.notes||"";$("s-photo").checked=!!dr.photo;}}catch(_){}
 upd();
+}
+</script>
+<script>
+/* ---------- league accounts: sign-in, profile claims, avatars, bulletin board ---------- */
+{
+const D=window.__XU_D,P=D.players||[],SB=D.sb;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const AV=(n,s,l)=>window.__XU_AV?window.__XU_AV(n,s,l):"";
+window.__XU_SUB=window.__XU_SUB||{};
+if(SB&&SB.url&&SB.key){
+ const ORIG=window.__XU_ORIGPH||{};
+ /* avatar overrides: plain request, no library needed */
+ const swap=n=>{const u=D.photos[n];document.querySelectorAll("[data-av]").forEach(el=>{if(el.dataset.av!==n)return;
+  if(u){if(el.tagName==="IMG")el.src=u;else{const i=document.createElement("img");i.className=el.className;i.alt="";i.dataset.av=n;i.style.width=el.style.width;i.style.height=el.style.height;i.src=u;el.replaceWith(i);}}
+  else if(el.tagName==="IMG"){const s=document.createElement("span");s.className=el.className;s.dataset.av=n;s.setAttribute("aria-hidden","true");s.style.cssText=el.style.cssText+";display:inline-grid;place-items:center;background:#a7a2b5;color:#14121a;font-weight:800";s.textContent=n[0];el.replaceWith(s);}});};
+ const applyAv=map=>{const prev=window.__XU_AVO||{},names=new Set([...Object.keys(map),...Object.keys(prev)]);
+  names.forEach(n=>{const u=map[n]||ORIG[n]||null;if((D.photos[n]||null)!==u){if(u)D.photos[n]=u;else delete D.photos[n];swap(n);}});
+  window.__XU_AVO=map;try{localStorage.setItem("xu-av",JSON.stringify(map))}catch(_){}};
+ const loadAv=()=>fetch(`${SB.url}/rest/v1/player_avatars?select=player,url`,{headers:{apikey:SB.key,Authorization:`Bearer ${SB.key}`}})
+  .then(r=>r.ok?r.json():[]).then(rows=>{const m={};(rows||[]).forEach(r=>{if(P.some(p=>p.name===r.player))m[r.player]=r.url});applyAv(m);}).catch(()=>{});
+ window.__XU_AVO=(()=>{try{return JSON.parse(localStorage.getItem("xu-av")||"{}")}catch(_){return {}}})();
+ loadAv();
+
+ /* the Supabase library loads only when needed */
+ let cp=null;
+ const client=()=>cp||(cp=new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";s.onload=()=>res();s.onerror=()=>rej(new Error("Couldn't load the sign-in service."));document.head.appendChild(s);})
+  .then(()=>window.supabase.createClient(SB.url,SB.key,{auth:{flowType:"pkce",persistSession:true,detectSessionInUrl:true,storageKey:"xu-auth"}})));
+ let ST=null;
+ async function state(force){
+  if(ST&&!force)return ST;
+  const c=await client(),{data:{session}}=await c.auth.getSession();
+  if(!session)return ST={c,session:null};
+  const uid=session.user.id;
+  const [mine,adm,taken]=await Promise.all([
+   c.from("claims").select("id,player,status,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(1),
+   c.rpc("is_admin"),c.rpc("taken_players")]);
+  const claim=(mine.data||[])[0]||null;
+  return ST={c,session,uid,email:session.user.email,claim,player:claim&&claim.status==="approved"?claim.player:null,admin:!!adm.data,taken:taken.data||[],err:mine.error||adm.error||taken.error};
+ }
+ /* nav */
+ const nav=()=>{const a=$("acct"),b=$("nboard");if(!a)return;a.hidden=false;
+  if(!ST||!ST.session){a.textContent="Sign in";b.hidden=true;}
+  else{a.innerHTML=ST.player?`${AV(ST.player,24,false)}<span>${esc(ST.player)}</span>`:"Account";b.hidden=!(ST.player||ST.admin);}
+  const m=$("m-acct");if(m)m.textContent=ST&&ST.session?(ST.player?`Account · ${ST.player}`:"Account"):"Sign in";};
+ nav();
+ const hasSession=()=>{try{return !!localStorage.getItem("xu-auth")}catch(_){return false}};
+ const fromEmail=/[?&]code=/.test(location.search)||/[?&]error_description=/.test(location.search);
+ let linkErr="";
+ if(fromEmail){
+  const qs=new URLSearchParams(location.search);
+  if(qs.get("error_description"))linkErr=qs.get("error_description");
+  state(true).then(st=>{if(!st.session&&!linkErr)linkErr="That sign-in link didn't work here. Open it in the same browser you asked for it from, or ask for a new one below.";})
+   .catch(e=>{linkErr=e.message;})
+   .finally(()=>{let go="#account";try{go=localStorage.getItem("xu-after")||"#account";localStorage.removeItem("xu-after")}catch(_){}
+    history.replaceState(null,"",location.pathname+go);nav();dispatchEvent(new HashChangeEvent("hashchange"));});
+ }else if(hasSession())state().then(nav).catch(()=>{});
+
+ /* shared bits */
+ const shell=(bg,h1,lede,id)=>{$("gpg").innerHTML=`<header class="gh" style="background:${bg}"><div class="wrap"><a class="back" href="#" data-back="">← Back to the stats</a><h1>${h1}</h1><p class="lead">${lede}</p></div></header><section class="ps"><div class="wrap" id="${id}"><p class="lede">Loading…</p></div></section>`;};
+ const still=h=>location.hash===h;
+ const fail=(el,e)=>{el.innerHTML=`<p class="acc-err" role="alert">${esc(e&&e.message||e||"Something went wrong.")}</p>`;};
+ const img2blob=(file,max,square)=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();
+  i.onload=()=>{let sx=0,sy=0,sw=i.naturalWidth,sh=i.naturalHeight;if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m;}
+   const k=Math.min(1,max/Math.max(sw,sh)),cv=document.createElement("canvas");cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);
+   cv.getContext("2d").drawImage(i,sx,sy,sw,sh,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(new Error("Couldn't read that photo.")),"image/jpeg",.86);};
+  i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Couldn't read that photo. Try a JPEG or PNG."));};i.src=u;});
+
+ /* ---------- account page ---------- */
+ window.__XU_SUB.account={title:"Account",render(){
+  shell("#ffd8a8","Your account","Sign in to claim your player profile, set your own avatar and join the bulletin board.","acc");
+  const el=$("acc");
+  state(true).then(st=>{if(!still("#account"))return;nav();
+   if(!st.session){
+    el.innerHTML=`${linkErr?`<p class="acc-err" role="alert">${esc(linkErr)}</p>`:""}<form class="accf" id="acc-in"><label for="acc-email">Email</label><div class="accrow"><input id="acc-email" type="email" required autocomplete="email" placeholder="you@example.com"><button type="submit">Email me a sign-in link</button></div><p class="acc-note">No passwords. Open the link on this device and you're in.</p><p id="acc-msg" role="status"></p></form>`;
+    linkErr="";
+    $("acc-in").addEventListener("submit",async e=>{e.preventDefault();const em=$("acc-email").value.trim(),b=e.submitter||$("acc-in").querySelector("button");b.disabled=true;
+     try{localStorage.setItem("xu-after","#account")}catch(_){}
+     const {error}=await st.c.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+     b.disabled=false;$("acc-msg").innerHTML=error?`<span class="acc-err">${esc(error.message)}</span>`:`Check your inbox at <b>${esc(em)}</b>. The link signs you in on this device.`;});
+    return;}
+   const opts=P.map(p=>p.name).filter(n=>!st.taken.some(t=>t.player===n));
+   const cl=st.claim;let me="";
+   if(st.player){
+    const has=!!(window.__XU_AVO||{})[st.player];
+    me=`<div class="accme">${AV(st.player,96,false)}<div><h2>${esc(st.player)}</h2><p>This is your profile. <a class="gm-link" href="#player-${slug(st.player)}">Open it</a> · <a href="#board">Bulletin board</a></p></div></div>
+    <form class="accf" id="acc-av"><label for="acc-file">New avatar</label><p class="acc-note">Square photos work best. Anything else is cropped to the middle.</p><div class="accrow"><input id="acc-file" type="file" accept="image/*" required><button type="submit">Upload</button>${has?`<button type="button" class="ghost" id="acc-rm">Use the default</button>`:""}</div><p id="acc-avmsg" role="status"></p></form>`;
+   }else if(cl&&cl.status==="pending"){
+    me=`<div class="accbox"><h2>Waiting for approval</h2><p>You've asked to claim <b>${esc(cl.player)}</b>. The league admin will approve it soon.</p><button type="button" class="ghost" id="acc-wd">Withdraw the request</button></div>`;
+   }else{
+    me=`<form class="accf" id="acc-claim">${cl&&cl.status==="declined"?`<p class="acc-err">Your request for ${esc(cl.player)} was declined.</p>`:""}<label for="acc-pl">Which player are you?</label><div class="accrow"><select id="acc-pl" required><option value="">Choose your name</option>${opts.map(n=>`<option>${esc(n)}</option>`).join("")}</select><button type="submit">Claim this profile</button></div><p class="acc-note">The league admin approves each claim before you can post or change an avatar.${opts.length?"":" Every profile has already been claimed."}</p></form>`;
+   }
+   el.innerHTML=`<p class="acc-who">Signed in as <b>${esc(st.email)}</b> · <button type="button" class="linkb" id="acc-out">Sign out</button></p>${me}${st.admin?`<div id="acc-admin" class="accadm"><h2>Admin: profile claims</h2><p class="lede">Loading…</p></div>`:""}`;
+   $("acc-out").addEventListener("click",async()=>{await st.c.auth.signOut();ST=null;nav();window.__XU_SUB.account.render();});
+   if($("acc-wd"))$("acc-wd").addEventListener("click",async()=>{const {error}=await st.c.from("claims").delete().eq("id",cl.id);if(error)return fail(el,error);window.__XU_SUB.account.render();});
+   if($("acc-claim"))$("acc-claim").addEventListener("submit",async e=>{e.preventDefault();const n=$("acc-pl").value;if(!n)return;
+    const {error}=await st.c.from("claims").insert({player:n});if(error)return fail(el,error.code==="23505"?"That profile has just been claimed, or you already have a request open.":error);window.__XU_SUB.account.render();});
+   if($("acc-av")){
+    $("acc-av").addEventListener("submit",async e=>{e.preventDefault();const f=$("acc-file").files[0],msg=$("acc-avmsg");if(!f)return;msg.textContent="Uploading…";
+     try{const blob=await img2blob(f,512,true),path=`${st.uid}/${Date.now()}.jpg`;
+      let r=await st.c.storage.from("avatars").upload(path,blob,{contentType:"image/jpeg"});if(r.error)throw r.error;
+      const url=st.c.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+      const old=await st.c.from("player_avatars").select("path").eq("player",st.player).maybeSingle();
+      r=await st.c.from("player_avatars").upsert({player:st.player,url,path,user_id:st.uid,updated_at:new Date().toISOString()},{onConflict:"player"});if(r.error)throw r.error;
+      if(old.data&&old.data.path&&old.data.path!==path)st.c.storage.from("avatars").remove([old.data.path]);
+      await loadAv();msg.textContent="Saved. Your new avatar is live across the site.";window.__XU_SUB.account.render();}
+     catch(err){msg.innerHTML=`<span class="acc-err">${esc(err.message||err)}</span>`;}});
+    if($("acc-rm"))$("acc-rm").addEventListener("click",async()=>{const old=await st.c.from("player_avatars").select("path").eq("player",st.player).maybeSingle();
+     const {error}=await st.c.from("player_avatars").delete().eq("player",st.player);if(error)return fail(el,error);
+     if(old.data&&old.data.path)st.c.storage.from("avatars").remove([old.data.path]);await loadAv();window.__XU_SUB.account.render();});
+   }
+   if(st.admin){
+    st.c.from("claims").select("id,player,email,status,created_at").in("status",["pending","approved"]).order("created_at").then(({data,error})=>{const box=$("acc-admin");if(!box)return;if(error)return fail(box,error);
+     const pend=data.filter(x=>x.status==="pending"),ok=data.filter(x=>x.status==="approved");
+     box.innerHTML=`<h2>Admin: profile claims</h2>${pend.length?`<ul class="accl">${pend.map(x=>`<li><span><b>${esc(x.player)}</b><small>${esc(x.email||"")} · asked ${new Date(x.created_at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small></span><span><button type="button" data-ok="${x.id}">Approve</button><button type="button" class="ghost" data-no="${x.id}">Decline</button></span></li>`).join("")}</ul>`:`<p class="acc-note">No requests waiting.</p>`}
+     <h3>Claimed profiles</h3>${ok.length?`<ul class="accl">${ok.map(x=>`<li><span><b>${esc(x.player)}</b><small>${esc(x.email||"")}</small></span><span><button type="button" class="ghost" data-no="${x.id}">Revoke</button></span></li>`).join("")}</ul>`:`<p class="acc-note">None yet.</p>`}`;
+     box.onclick=async e=>{const b=e.target.closest("button[data-ok],button[data-no]");if(!b)return;b.disabled=true;
+      const {error}=await st.c.from("claims").update({status:b.dataset.ok?"approved":"declined",decided_at:new Date().toISOString()}).eq("id",b.dataset.ok||b.dataset.no);
+      if(error){b.disabled=false;return fail(box,error.code==="23505"?"Someone else already holds that profile. Revoke theirs first.":error);}window.__XU_SUB.account.render();};});
+   }
+  }).catch(e=>fail(el,e));
+ }};
+
+ /* ---------- bulletin board ---------- */
+ const rel=t=>{const s=(Date.now()-new Date(t))/1000;if(s<60)return "just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";if(s<604800)return Math.floor(s/86400)+"d ago";return new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});};
+ const body=t=>esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g,"<br>");
+ let page=0;
+ window.__XU_SUB.board={title:"Bulletin board",render(){
+  shell("var(--coral)","Bulletin board","Game-night plans, trash talk and board photos. Only league members can read it.","bb");
+  const el=$("bb");page=0;
+  state(true).then(st=>{if(!still("#board"))return;nav();
+   if(!st.session){el.innerHTML=`<div class="accbox"><h2>Members only</h2><p>Sign in and claim your player profile to read and post.</p><a class="btnl" href="#account">Sign in</a></div>`;return;}
+   if(!st.player&&!st.admin){el.innerHTML=`<div class="accbox"><h2>Claim your profile first</h2><p>${st.claim&&st.claim.status==="pending"?`Your claim for ${esc(st.claim.player)} is waiting for approval.`:"Once the admin approves your claim you can read and post here."}</p><a class="btnl" href="#account">Go to your account</a></div>`;return;}
+   el.innerHTML=`${st.player?`<form class="bbnew" id="bb-new"><div class="bbh">${AV(st.player,40,false)}<label for="bb-text" class="vh">Write a post</label><textarea id="bb-text" maxlength="4000" rows="3" placeholder="Post to the league…"></textarea></div>
+    <div class="bbbar"><label class="bbph"><input type="file" id="bb-file" accept="image/*"><span>Add a photo</span></label><span id="bb-prev"></span><button type="submit">Post</button></div><p id="bb-msg" role="status"></p></form>`:`<p class="acc-note">You're signed in as the admin without a claimed profile, so you can read and moderate but not post.</p>`}
+    <div class="bbtop"><button type="button" class="ghost" id="bb-ref">Refresh</button></div><div id="bb-feed"><p class="lede">Loading posts…</p></div>`;
+   if(st.player){
+    $("bb-file").addEventListener("change",()=>{const f=$("bb-file").files[0];$("bb-prev").innerHTML=f?`${esc(f.name)} <button type="button" class="linkb" id="bb-clr">Remove</button>`:"";if(f)$("bb-clr").onclick=()=>{$("bb-file").value="";$("bb-prev").innerHTML="";};});
+    $("bb-new").addEventListener("submit",async e=>{e.preventDefault();const t=$("bb-text").value.trim(),f=$("bb-file").files[0],msg=$("bb-msg"),btn=$("bb-new").querySelector("button[type=submit]");
+     if(!t&&!f){msg.innerHTML=`<span class="acc-err">Write something or add a photo.</span>`;return;}
+     btn.disabled=true;msg.textContent=f?"Uploading photo…":"Posting…";
+     try{let image_path=null;if(f){const blob=await img2blob(f,1600,false);image_path=`${st.uid}/${Date.now()}.jpg`;const r=await st.c.storage.from("board").upload(image_path,blob,{contentType:"image/jpeg"});if(r.error)throw r.error;}
+      const {error}=await st.c.from("posts").insert({body:t,image_path});if(error)throw error;
+      $("bb-text").value="";$("bb-file").value="";$("bb-prev").innerHTML="";msg.textContent="";feed(st,true);}
+     catch(err){msg.innerHTML=`<span class="acc-err">${esc(err.message||err)}</span>`;}finally{btn.disabled=false;}});
+   }
+   $("bb-ref").addEventListener("click",()=>feed(st,true));
+   feed(st,true);
+  }).catch(e=>fail(el,e));
+ }};
+ async function feed(st,reset){
+  const box=$("bb-feed");if(!box)return;if(reset)page=0;const N=30;
+  const {data:top,error}=await st.c.from("posts").select("id,user_id,player,body,image_path,created_at").is("parent_id",null).order("created_at",{ascending:false}).range(0,(page+1)*N-1);
+  if(error)return fail(box,error);
+  const ids=top.map(p=>p.id);const {data:reps}=ids.length?await st.c.from("posts").select("id,user_id,player,body,image_path,created_at,parent_id").in("parent_id",ids).order("created_at"):{data:[]};
+  const paths=[...top,...(reps||[])].map(p=>p.image_path).filter(Boolean);const urls={};
+  if(paths.length){const {data}=await st.c.storage.from("board").createSignedUrls(paths,3600);(data||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl});}
+  const mine=p=>p.user_id===st.uid||st.admin;
+  const one=(p,reply)=>`<article class="bp${reply?" rp":""}" id="post-${p.id}"><header>${AV(p.player||"?",reply?30:40)}<div><b>${P.some(x=>x.name===p.player)?`<a class="pl-link" href="#player-${slug(p.player)}">${esc(p.player)}</a>`:esc(p.player||"Former member")}</b><time datetime="${esc(p.created_at)}" title="${esc(new Date(p.created_at).toLocaleString())}">${rel(p.created_at)}</time></div>${mine(p)?`<button type="button" class="linkb bpdel" data-del="${p.id}">Delete</button>`:""}</header>
+   ${p.body?`<p>${body(p.body)}</p>`:""}${p.image_path&&urls[p.image_path]?`<a href="${esc(urls[p.image_path])}" target="_blank" rel="noopener"><img class="bpimg" src="${esc(urls[p.image_path])}" alt="Photo posted by ${esc(p.player)}" loading="lazy"></a>`:""}</article>`;
+  box.innerHTML=top.length?top.map(p=>`<div class="bthread">${one(p)}${(reps||[]).filter(r=>r.parent_id===p.id).map(r=>one(r,true)).join("")}
+   ${st.player?`<form class="bbrep" data-parent="${p.id}"><label class="vh" for="rep-${p.id}">Reply</label><input id="rep-${p.id}" maxlength="4000" placeholder="Reply…" autocomplete="off"><button type="submit">Reply</button></form>`:""}</div>`).join("")
+   +(top.length>=(page+1)*N?`<button type="button" class="ghost" id="bb-more">Show older posts</button>`:""):`<p class="lede">No posts yet. Be the first.</p>`;
+  box.onclick=async e=>{
+   const d=e.target.closest("[data-del]");
+   if(d){if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Delete for good?";setTimeout(()=>{d.dataset.sure="";d.textContent="Delete";},4000);return;}
+    const p=[...top,...(reps||[])].find(x=>String(x.id)===d.dataset.del);const {error}=await st.c.from("posts").delete().eq("id",d.dataset.del);if(error)return fail(box,error);
+    if(p&&p.image_path)st.c.storage.from("board").remove([p.image_path]);feed(st);return;}
+   if(e.target.closest("#bb-more")){page++;feed(st);}};
+  box.querySelectorAll(".bbrep").forEach(f=>f.addEventListener("submit",async e=>{e.preventDefault();const i=f.querySelector("input"),t=i.value.trim();if(!t)return;f.querySelector("button").disabled=true;
+   const {error}=await st.c.from("posts").insert({body:t,parent_id:+f.dataset.parent});if(error)return fail(box,error);feed(st);}));
+ }
+}
 }
 </script>
 <script>
@@ -1151,6 +1377,7 @@ const subOf=()=>{const h=location.hash;let m;
  if((m=h.match(/^#title-([a-z0-9-]+)$/))){const t=TITLES.find(t=>slug(t)===m[1]);return t&&{k:"title",x:t,title:short(t)+" title page"};}
  if((m=h.match(/^#season-([a-z0-9-]+)$/))){const s=SEASONS.find(s=>slug(s)===m[1]);return s&&{k:"season",x:s,title:sLblP(s)+" recap"};}
  if(h==="#records")return {k:"records",x:null,title:"Records book"};
+ if((h==="#account"||h==="#board")&&window.__XU_SUB&&window.__XU_SUB[h.slice(1)])return {k:h.slice(1),x:null,title:window.__XU_SUB[h.slice(1)].title};
  return null;};
 $("gpg").addEventListener("click",e=>{const a=e.target.closest("a[data-back]");if(!a)return;e.preventDefault();
  if(history.state&&history.state.xuFromGame)history.back();
@@ -1232,7 +1459,7 @@ function groute(){
   if(!B.classList.contains("gpg")&&!B.classList.contains("prof")&&!B.classList.contains("subm"))retY=scrollY;
   if(B.classList.contains("xl"))$("v-sty").click();
   B.classList.remove("prof","subm");B.classList.add("gpg");B.dataset.sub=v.k;
-  ({game:grender,title:trender,season:srender,records:rrender})[v.k](v.x);window.scrollTo(0,0);document.title=v.title+" · 18xx Unwrapped";return true;
+  (({game:grender,title:trender,season:srender,records:rrender})[v.k]||(()=>window.__XU_SUB[v.k].render()))(v.x);window.scrollTo(0,0);document.title=v.title+" · 18xx Unwrapped";return true;
  }
  if(B.classList.contains("gpg")){B.classList.remove("gpg");document.title="18xx Unwrapped";if(!/^#player-/.test(location.hash)&&location.hash!=="#submit")window.scrollTo(0,retY);}
  return false;
@@ -1267,8 +1494,8 @@ const D=window.__XU_D,P=D.players,$=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const menu=$("mmenu"),btn=$("mbtn");
-$("msec").innerHTML=[["players","Players"],["leaderboard","Leaderboard"],["achievements","Achievements"],["games","Game log"],["records","Records book"],["submit","Submit results"]]
- .map(([h,l])=>`<a href="#${h}"${h==="records"?"":" data-sec"}>${l}</a>`).join("");
+$("msec").innerHTML=[["players","Players"],["leaderboard","Leaderboard"],["achievements","Achievements"],["games","Game log"],["records","Records book"],["submit","Submit results"]].concat(D.sb?[["board","Bulletin board"],["account","Sign in"]]:[])
+ .map(([h,l])=>`<a href="#${h}"${["records","board","account"].includes(h)?"":" data-sec"}${h==="account"?' id="m-acct"':""}>${l}</a>`).join("");
 $("mpl").innerHTML=P.map(p=>`<a href="#player-${slug(p.name)}" class="pl-link">${window.__XU_AV?window.__XU_AV(p.name,36,false):""}${esc(p.name)}<small>#${p.rank} · ${Math.round(p.elo).toLocaleString("en-US")}</small></a>`).join("");
 const sync=()=>{const xl=document.body.classList.contains("xl");$("m-sty").setAttribute("aria-pressed",String(!xl));$("m-xl").setAttribute("aria-pressed",String(xl));};
 let last=null;

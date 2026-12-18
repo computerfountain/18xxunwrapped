@@ -5,6 +5,7 @@ Usage (from the repo root):
   XU_PASS=... python3 tools/build.py photo G-003 path/to/board.jpg   # add/replace a board photo
   XU_PASS=... python3 tools/build.py player-photo Jake face.jpg       # add/replace a player's profile photo
   XU_PASS=... python3 tools/build.py photos                           # list stored photo keys
+  XU_PASS=... python3 tools/build.py supabase https://xyz.supabase.co PUBLIC_KEY   # switch on accounts and the board
 
 The passcode is never stored. Board photos are kept encrypted in tools/assets.enc.
 Output: index.html at the repo root (passcode gate + encrypted page).
@@ -203,6 +204,8 @@ def build_site(xlsx):
     imgs = {g["id"]: assets[g["id"]] for g in data["games"] if g["id"] in assets}
     data["world"] = json.load(open(os.path.join(HERE, "world.json")))
     data["photos"] = {k[7:]: v for k, v in assets.items() if k.startswith("player:") and k[7:] in {p["name"] for p in data["players"]}}
+    if assets.get("config:supabase"):  # project address and public key, kept inside the encrypted page
+        data["sb"] = json.loads(assets["config:supabase"])
     t = open(os.path.join(HERE, "template.html")).read()
     page = (t.replace("__DATA__", json.dumps(data, ensure_ascii=False, default=str))
              .replace("__IMGS__", json.dumps(imgs))
@@ -229,6 +232,13 @@ if __name__ == "__main__":
     elif a[:1] == ["player-photo"] and len(a) == 3:
         p = pw(); assets = load_assets(p); assets["player:" + a[1]] = avatar_uri(a[2]); save_assets(assets, p)
         print("stored profile photo for", a[1])
+    elif a[:1] == ["supabase"] and len(a) == 3:
+        p = pw(); assets = load_assets(p)
+        assets["config:supabase"] = json.dumps({"url": a[1].rstrip("/"), "key": a[2]}); save_assets(assets, p)
+        print("stored Supabase project", a[1])
+    elif a[:1] == ["supabase-off"]:
+        p = pw(); assets = load_assets(p); assets.pop("config:supabase", None); save_assets(assets, p)
+        print("removed the Supabase settings; accounts and the board are switched off")
     elif a[:1] == ["photos"]:
         print(sorted(load_assets(pw())))
     else:

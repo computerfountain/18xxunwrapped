@@ -52,3 +52,15 @@ The workbook records who holds each achievement, not when they unlocked it. `ach
 ## Pages
 
 Besides player profiles (`#player-<name>`), the site has game pages (`#game-g-001`), title pages (`#title-1846-race-for-midwest`), season recaps (`#season-0`) and the records book (`#records`). All are drawn in the browser from the encrypted data.
+
+## Accounts and bulletin board (Supabase)
+
+Sign-in (email link), profile claims, player-set avatars and the members-only bulletin board run on a free Supabase project. They stay switched off until the project's settings are stored:
+
+1. In the Supabase SQL editor, run `supabase.sql` (safe to re-run).
+2. Authentication > URL configuration: Site URL `https://18xxunwrapped.com`, and add it to the redirect URLs.
+3. Authentication > Emails > SMTP: connect a sending service (Supabase's built-in email only reaches the project's own team).
+4. `XU_PASS=... python3 tools/build.py supabase https://<project>.supabase.co <publishable key>` then rebuild. The address and key are stored encrypted in assets.enc, never in plain text. `supabase-off` switches the features off again.
+5. After the league admin has signed in once, run the `insert into public.admins ...` line at the end of `supabase.sql` with their email.
+
+Access rules live in the database (row-level security), not in the page: approved players can change only their own avatar and post as themselves; board posts and photos are readable only by approved players and the admin.
