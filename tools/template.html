@@ -600,7 +600,7 @@ function drawTiles(){
  else{const k=Object.keys(last).sort((a,b)=>last[b]-last[a])[0];lead=k?{n:k,e:last[k],pk:peak[k]}:null;}
  $("hl").innerHTML=[
   ["t1","Lifetime Earnings",usd(rows.reduce((s,r)=>s+(+r.worth||0),0)),"Net worth earned across "+pl(ng,"game")],
-  ["t2","Games played",ng,pl(np,"player")+" on the rail"],
+  ["t2","Games played",ng,pl(np,"player")+" on the platform"],
   ["t3","Best growth",best.growth.toFixed(1)+"x",esc(best.player)+", "+esc(String(best.title).split(":")[0]),best.player],
   lead?["t4",all?"Elo leader":"Elo leader in view",esc(lead.n),"Rating "+n0(lead.e)+" · peak "+n0(lead.pk),lead.n]:["t4","Elo leader","—","No rated players in view"]
  ].map(([c,s,b,t,w])=>`<div class="tile ${c}"><div class="th"><small>${s}</small>${w?window.__XU_AV(w,42):""}</div><big>${b}</big><span>${t}</span></div>`).join("");
