@@ -397,6 +397,20 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .bbrep input{flex:1;font:500 15px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px}
 #gpg .bbrep button{min-height:44px}
 #bb-more{justify-self:center}
+.gbz{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:20px}
+.gbz:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.gbzh{position:absolute;right:14px;bottom:14px;font:800 14px Archivo,sans-serif;color:#fff;background:rgba(10,9,14,.7);border-radius:99px;padding:8px 14px;opacity:.9;pointer-events:none}
+.gbz:hover .gbzh{opacity:1;background:rgba(10,9,14,.85)}
+.lbx{position:fixed;inset:0;z-index:200;background:rgba(6,5,10,.94);display:flex;flex-direction:column}
+.lbx[hidden]{display:none}
+.lbxs{flex:1;overflow:auto;display:grid;place-items:center;padding:56px 16px 16px;overscroll-behavior:contain}
+.lbxs img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;cursor:zoom-in;border-radius:8px;display:block}
+.lbx.full .lbxs{place-items:start}
+.lbx.full .lbxs img{max-width:none;max-height:none;cursor:zoom-out;border-radius:0}
+.lbxc{position:absolute;top:10px;right:12px;z-index:1;width:48px;height:48px;border-radius:99px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}
+.lbxc:hover{background:rgba(255,255,255,.26)}.lbxc:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.lbxt{margin:0;padding:0 16px 14px;text-align:center;color:#a7a2b5;font-size:14px}
+body.lbx-on{overflow:hidden}
 #gpg{display:none}body.gpg #gpg{display:block}body.gpg #sty,body.gpg #prof{display:none}
 body.gpg:not([data-sub=records]):not([data-sub=account]):not([data-sub=board]) nav .links a[href="#games"],body.gpg[data-sub=records] nav .links a[href="#records"]{background:var(--line)}
 .gh{background:var(--sun);color:#14121a;padding:28px 0 40px}
@@ -542,6 +556,7 @@ body.prof-in #prof .slide{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 </style>
 <main id="prof" aria-live="polite"></main>
 <main id="gpg" aria-live="polite"></main>
+<div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Board photo" hidden><button type="button" class="lbxc" id="lbxc" aria-label="Close">✕</button><div class="lbxs" id="lbxs"><img id="lbxi" alt=""></div><p class="lbxt" id="lbxt">Click the photo for full size</p></div>
 <style>
 #xlv{padding:0;display:none;background:#15171e;color:#d9dce4;min-height:calc(100vh - 60px)}
 body.xl #xlv{display:block}body.xl #sty{display:none}body.xl{background:#15171e}
@@ -1102,7 +1117,7 @@ function slides(p,s,col){
  (s.grow&&s.grow.g.capital)?add("var(--mint)","Money multiplier",s.grow.r.growth.toFixed(1)+"x",`You turned $${n0(s.grow.g.capital)} of starting capital into ${usd(s.grow.r.worth)} in ${esc(short(s.grow.g.title))}.`)
   :ph("Money multiplier","—","Needs a game with a known starting capital.");
  if(s.fav){const sub=s.fav[0].split(":").slice(1).join(":").trim();add("var(--sky)","Your top title",esc(short(s.fav[0])),`${sub?esc(sub)+". ":""}Played ${s.fav[1]} ${pl(s.fav[1],"time")}.`);}
- else ph("Your top title","—","Your favourite map is still to be found.");
+ else ph("Your top title","—","Your favorite map is still to be found.");
  s.bigwin?add("var(--sun)","Statement win","+"+usd(s.bigwin.margin),`Your winning margin in ${esc(short(s.bigwin.g.title))}. The table never caught up.`)
   :ph("Statement win","No wins yet","The first one is out there on the timetable.");
  s.closest?add("#ffd8a8","So close",usd(-s.closest.margin),`Your nearest miss: that far behind the winner in ${esc(short(s.closest.g.title))}.`)
@@ -1239,7 +1254,7 @@ function grender(g){
   tile("var(--sky)","Cash on the table",usd(pot),`Combined final net worth of all ${seats} players. The spread from first to last was ${usd(w.worth-last.worth)}.`),
   close&&seats>2?tile("#ffd8a8","Tightest finish",usd(close.d),`Between ${who(close.a.player)} in ${ord(close.a.place)} and ${who(close.b.player)} in ${ord(close.b.place)}.`):"",
   swing?tile("#c9b6ff","Biggest rating swing",`${swing.change>=0?"+":"−"}${Math.abs(swing.change).toFixed(1)}`,`${who(swing.player)} went from ${n0(swing.before)} to ${n0(swing.after)} Elo.`):"",
-  tile("#ffb4a2",upset?"Upset":"Favourite held",`${av(fav.player,44)}${who(fav.player)}`,upset?`Came in with the top rating (${n0(fav.before)}) and finished ${ord(fav.place)}.`:`Came in with the top rating (${n0(w.before)}) and won.`)
+  tile("#ffb4a2",upset?"Upset":"Favorite held",`${av(fav.player,44)}${who(fav.player)}`,upset?`Came in with the top rating (${n0(fav.before)}) and finished ${ord(fav.place)}.`:`Came in with the top rating (${n0(w.before)}) and won.`)
  ].join("");
  const mx=Math.max(...R.map(r=>r.worth))||1;
  const rows=R.map((r,i)=>`<tr class="${r.place===1?"win":""}"><td><span class="medal ${r.place<=3?"m"+r.place:""}">${r.place}</span></td>
@@ -1268,7 +1283,7 @@ function grender(g){
  <div><span class="tag">${esc(g.id)}</span><span class="tag">${fd(g.date)}</span>${g.season!==null&&g.season!==undefined&&g.season!==""?`<a class="tag gm-link" href="#season-${slug(String(g.season))}">Season ${esc(g.season)} recap</a>`:""}<span class="tag">${seats} players</span>${g.capital?`<span class="tag">$${n0(g.capital)} starting capital</span>`:""}</div>
  <h1>${esc(short(g.title))}</h1><p class="full"><a class="gm-link" href="#title-${slug(g.title)}">${esc(g.title)} · title page →</a></p>
  <p class="lead">${who(w.player)} won with ${usd(w.worth)}${sec?`, ${usd(w.worth-sec.worth)} ahead of ${who(sec.player)}`:""}.</p><button type="button" class="shr" id="shr-g">Share result</button></div></header>
- ${img?`<section class="ps"><div class="wrap"><img class="gboard" src="${img}" alt="End-of-game board for ${esc(g.title)}"></div></section>`:""}
+ ${img?`<section class="ps"><div class="wrap"><button type="button" class="gbz" data-zoom aria-label="Enlarge the board photo"><img class="gboard" src="${img}" alt="End-of-game board for ${esc(g.title)}"><span class="gbzh" aria-hidden="true">⤢ Enlarge</span></button></div></section>`:""}
  <section class="ps"><div class="wrap"><h2>The game in numbers</h2><div class="gtiles">${tiles}</div></div></section>
  ${fresh.length?`<section class="ps"><div class="wrap"><h2>Records set</h2><p class="lede">League records this game broke. <a class="gm-link" href="#records">See the records book</a>.</p><div class="nrecs">${fresh.join("")}</div></div></section>`:""}
  <section class="ps"><div class="wrap"><h2>Final standings</h2><p class="lede">Gap is the distance to the player one place above.</p><div class="scroll"><table class="glog stack gstand"><thead><tr><th>Place</th><th>Player</th><th class="n">Net worth</th><th class="n">Gap</th><th class="n">% of winner</th><th class="n">Growth</th><th class="n">Elo</th><th class="n">Change</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>
@@ -1408,6 +1423,21 @@ function rrender(){
    "The league's all-time bests. A record changes hands only when it's beaten outright; a tie shares it.")
   +secL("Single game",`<div class="recs">${single}</div>`)
   +secL("Career",`<div class="recs">${career}</div>`,"Across every game so far.");
+}
+
+/* ---------- board photo lightbox ---------- */
+{
+ const L=$("lbx"),I=$("lbxi"),S=$("lbxs"),T=$("lbxt");let back=null;
+ const open=(src,alt,from)=>{back=from;I.src=src;I.alt=alt||"";L.classList.remove("full");T.textContent=matchMedia("(pointer:coarse)").matches?"Tap the photo for full size · pinch to zoom":"Click the photo for full size";L.hidden=false;B.classList.add("lbx-on");$("lbxc").focus();};
+ const close=()=>{if(L.hidden)return;L.hidden=true;B.classList.remove("lbx-on");I.removeAttribute("src");if(back)back.focus();};
+ document.addEventListener("click",e=>{const z=e.target.closest&&e.target.closest("[data-zoom]");if(!z)return;const im=z.querySelector("img");if(im)open(im.src,im.alt,z);});
+ I.addEventListener("click",e=>{e.stopPropagation();const full=!L.classList.contains("full");
+  const rx=e.offsetX/I.clientWidth,ry=e.offsetY/I.clientHeight;L.classList.toggle("full",full);T.textContent=full?"Click again to fit the screen":"Click the photo for full size";
+  if(full)requestAnimationFrame(()=>{S.scrollLeft=rx*I.naturalWidth-S.clientWidth/2;S.scrollTop=ry*I.naturalHeight-S.clientHeight/2;});});
+ S.addEventListener("click",e=>{if(e.target===S)close();});
+ $("lbxc").addEventListener("click",close);
+ addEventListener("keydown",e=>{if(!L.hidden&&e.key==="Escape")close();if(!L.hidden&&e.key==="Tab"){e.preventDefault();$("lbxc").focus();}});
+ addEventListener("hashchange",close);
 }
 
 /* ---------- route table ---------- */
