@@ -24,11 +24,7 @@ warnings.filterwarnings("ignore")
 
 
 def _recalc_script():
-    if os.environ.get("XLSX_RECALC"):
-        return os.environ["XLSX_RECALC"]
-    found = sorted(glob.glob("/root/.*/skills/**/xlsx/scripts/recalc.py", recursive=True)
-                   + glob.glob("/mnt/skills/**/xlsx/scripts/recalc.py", recursive=True))
-    return found[0] if found else None
+    return os.environ.get("XLSX_RECALC") or None
 
 
 def _games(wb):
@@ -65,7 +61,7 @@ def _prefix_earners(xlsx, games, k):
     """Earners after only the first k completed games count."""
     rc = _recalc_script()
     if not rc:
-        raise SystemExit("recalc.py not found; set XLSX_RECALC to its path")
+        raise SystemExit("Set XLSX_RECALC to the path of a LibreOffice recalc script (recalc.py)")
     z = zipfile.ZipFile(xlsx)
     infos = z.infolist()
     data = {i.filename: z.read(i.filename) for i in infos}

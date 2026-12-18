@@ -144,9 +144,9 @@ def main(inp, spec_path, out):
         for i in infos: zo.writestr(i, data[i.filename])
     # recalc a scratch copy in LibreOffice
     scratch = os.path.join(tmp, "scratch.xlsx"); shutil.copy(pre, scratch)
-    rc = [os.environ["XLSX_RECALC"]] if os.environ.get("XLSX_RECALC") else sorted(glob.glob("/root/.*/skills/**/xlsx/scripts/recalc.py", recursive=True) + glob.glob("/mnt/skills/**/xlsx/scripts/recalc.py", recursive=True))
+    rc = [os.environ["XLSX_RECALC"]] if os.environ.get("XLSX_RECALC") else []
     if not rc:
-        raise SystemExit("recalc.py not found; set XLSX_RECALC to its path")
+        raise SystemExit("Set XLSX_RECALC to the path of a LibreOffice recalc script (recalc.py)")
     subprocess.run([sys.executable, rc[0], scratch, "180"], check=True, capture_output=True)
     vals = openpyxl.load_workbook(scratch, data_only=True)
     patched = 0
