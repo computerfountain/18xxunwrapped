@@ -9,6 +9,20 @@ W = 1000.0
 DROP = {"ATA"}  # Antarctica takes space and nobody runs trains there
 
 
+def keep_part(iso, ring):
+    """Leave out map specks that read as stray dots: Russia's Kaliningrad exclave and its small Arctic islands."""
+    if iso != "RUS":
+        return True
+    lons = [a for a, _ in ring]
+    lats = [b for _, b in ring]
+    lon, lat = sum(lons) / len(lons), sum(lats) / len(lats)
+    if 15 < lon < 30:  # Kaliningrad
+        return False
+    if lat > 70 and max(lons) - min(lons) < 10:  # Franz Josef Land, Severnaya Zemlya, New Siberian Islands, Wrangel
+        return False
+    return True
+
+
 def ne1(lon, lat):
     """Natural Earth I projection."""
     l, p = math.radians(lon), math.radians(lat)
@@ -37,6 +51,8 @@ def main(src):
         d = []
         for poly in polys:
             for ring in poly[:1]:  # outer ring only; holes are too small to see
+                if not keep_part(iso, ring):
+                    continue
                 pts, last = [], None
                 for lon, lat in ring:
                     x, y = ne1(lon, max(-58, min(84, lat)))
