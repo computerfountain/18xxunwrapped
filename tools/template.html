@@ -12,6 +12,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0}
 h2{font-size:clamp(30px,5vw,48px)}
+section>.wrap>h2,.ahd{margin-bottom:24px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section{padding:56px 0}
 .lede{color:var(--mute);max-width:60ch;margin:10px 0 28px}
@@ -65,7 +66,7 @@ body.xl .links{display:none}
 <div id="sty">
 <style>
 .hero{background:var(--coral);color:#1a0f0c;padding:56px 0 64px}
-.hero h1{font-size:clamp(44px,9vw,104px);letter-spacing:-.02em}
+.hero h1{font-size:clamp(44px,9vw,104px);letter-spacing:-.02em;margin-bottom:clamp(24px,4vw,40px)}
 .hero p{font-size:19px;max-width:46ch;margin:14px 0 34px;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
 .bub{display:inline-grid;place-items:center;border-radius:50%;font-family:"Archivo Black",sans-serif;color:#14121a;border:3px solid rgba(255,255,255,.9);object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25);line-height:1}
@@ -95,7 +96,6 @@ img.av{object-fit:cover;padding:0}
 <header class="hero"><div class="wrap">
 <div id="nw"></div>
 <h1>18xx<br>Unwrapped</h1>
-<p>Every share sold, every train rusted, every dollar counted. The league so far, in numbers.</p>
 <div class="tiles" id="hl"></div>
 <button type="button" class="ftog" id="ftog" aria-expanded="false" aria-controls="hfilt"><span class="fl">Filters</span><span class="fs" id="fsum"></span><span class="ch" aria-hidden="true">▾</span></button>
 <div class="filt" id="hfilt" role="group" aria-label="Filter the highlights" hidden><label>Division<select id="f-div"></select></label><label>Season<select id="f-season"></select></label><label>Title<select id="f-game"></select></label><button type="button" id="f-reset" hidden>Reset</button></div>
@@ -148,7 +148,7 @@ img.av{object-fit:cover;padding:0}
 a.hubp{display:inline-flex;align-items:center;font-weight:800;font-size:15px;color:#1a0f0c;background:rgba(26,15,12,.08);border:2px solid #1a0f0c;border-radius:99px;padding:8px 16px;min-height:44px;text-decoration:none}
 a.hubp:hover,a.hubp:focus-visible{background:#1a0f0c;color:var(--sun);outline:none}
 a.hubp.rb{background:#1a0f0c;color:var(--sun)}
-.hub{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 28px}
+.hub{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
 .gb .k a{color:inherit;font-weight:800}
 #players{background:var(--bg)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
@@ -172,7 +172,6 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 </style>
 <section id="players"><div class="wrap">
 <h2>The players</h2>
-<p class="lede"><span id="divs"></span>Profiles for everyone on the rail. Achievement points work like a trophy score: Bronze, Silver and Gold unlocks each add to the total.</p>
 <div class="cards" id="pcs"></div>
 </div></section>
 
@@ -191,7 +190,6 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 </style>
 <section id="leaderboard"><div class="wrap">
 <h2>Elo leaderboard</h2>
-<p class="lede">Everyone starts at 1,500. Beat the table and you climb; finish behind it and you slide. Bars show distance above the lowest rating.</p>
 <div class="lb" id="lb"></div>
 </div></section>
 
@@ -219,10 +217,10 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 </style>
 <section id="achievements"><div class="wrap">
 <div class="ahd"><h2>Achievements</h2><div class="seg avsw" role="group" aria-label="Achievements view"><button type="button" data-av="list" aria-pressed="true">Trophies</button><button type="button" data-av="timeline" aria-pressed="false">Timeline</button></div></div>
-<div id="av-list"><p class="lede" id="achlede">Trophies unlock automatically from completed games. Rarity shows the share of players who have earned each one.</p>
+<div id="av-list">
 <div class="filt" id="filt"></div>
 <div class="al" id="al"></div></div>
-<div id="av-timeline" hidden><p class="lede">Who unlocked what, game night by game night. Rare means only one player holds it.</p><div class="tl" id="tl"></div></div>
+<div id="av-timeline" hidden><div class="tl" id="tl"></div></div>
 </div></section>
 
 <style>
@@ -247,7 +245,6 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 </style>
 <section id="games"><div class="wrap">
 <h2>Game log</h2>
-<p class="lede">Final net worth, growth over starting capital, and how each result moved the ratings. Newest first.</p>
 <div class="hub" id="hub"></div>
 <div id="gl"></div>
 </div></section>
@@ -632,7 +629,7 @@ function fillGames(){
 }
 
 /* divisions */
-$("divs").textContent=(D.divisions&&D.divisions.length)?"Division: "+D.divisions.join(", ")+". ":"";
+
 /* form & streaks */
 const shortT=t=>String(t||"").split(":")[0];
 const ordT=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
