@@ -197,6 +197,10 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 
 <style>
 #achievements{background:var(--bg)}
+.ahd{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ahd h2{margin-right:auto}
+.avsw{margin-left:0}
+@media(max-width:700px){nav .seg{display:none}#achievements .avsw{display:flex}}
 .al{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
 .ac{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .ac .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:#f4f1ea}
@@ -214,11 +218,11 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 .filt button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 </style>
 <section id="achievements"><div class="wrap">
-<h2>Achievements</h2>
-<p class="lede" id="achlede">Trophies unlock automatically from completed games. Rarity shows the share of players who have earned each one.</p>
+<div class="ahd"><h2>Achievements</h2><div class="seg avsw" role="group" aria-label="Achievements view"><button type="button" data-av="list" aria-pressed="true">Trophies</button><button type="button" data-av="timeline" aria-pressed="false">Timeline</button></div></div>
+<div id="av-list"><p class="lede" id="achlede">Trophies unlock automatically from completed games. Rarity shows the share of players who have earned each one.</p>
 <div class="filt" id="filt"></div>
-<div class="al" id="al"></div>
-<div class="tlw"><h3 class="tlh">Unlock timeline</h3><p class="lede">Who unlocked what, game night by game night. Rare means only one player holds it.</p><div class="tl" id="tl"></div></div>
+<div class="al" id="al"></div></div>
+<div id="av-timeline" hidden><p class="lede">Who unlocked what, game night by game night. Rare means only one player holds it.</p><div class="tl" id="tl"></div></div>
 </div></section>
 
 <style>
@@ -669,7 +673,7 @@ window.__XU_FORM={dots:formDots,badge:formBadge,form:FORM};
     return `<div class="nwg"><p class="nwl"><a class="gm-link" href="#game-${slug(g.id)}">${esc(shortT(g.title))}</a><span>${fd(g.date)} · ${g.results.length} players</span></p>
     <p>${pl(w.player)} won with ${usd(w.worth)}${s?`, ${usd(w.worth-s.worth)} ahead of ${pl(s.player)}`:""}.</p>
     <div class="nwc" aria-label="Elo changes">${[...g.results].sort((a,b)=>b.change-a.change).map(r=>`<span class="${r.change>=0?"up":"dn"}">${esc(r.player)} ${r.change>=0?"+":"−"}${Math.abs(r.change).toFixed(1)}</span>`).join("")}</div>
-    ${un.length?`<p class="nwu"><b>${un.length} achievement${un.length===1?"":"s"} unlocked:</b> ${un.slice(0,4).map(u=>`${esc(u.ach)} (${esc(u.player)})`).join(", ")}${un.length>4?` and ${un.length-4} more`:""}. <a href="#achievements">See the timeline</a></p>`:""}</div>`}).join("")}</aside>`;
+    ${un.length?`<p class="nwu"><b>${un.length} achievement${un.length===1?"":"s"} unlocked:</b> ${un.slice(0,4).map(u=>`${esc(u.ach)} (${esc(u.player)})`).join(", ")}${un.length>4?` and ${un.length-4} more`:""}. <a href="#achievements" data-tl>See the timeline</a></p>`:""}</div>`}).join("")}</aside>`;
    $("nwx").addEventListener("click",()=>{try{localStorage.setItem(key,"1")}catch(_){}$("nw").innerHTML="";});
   }
  }
@@ -727,6 +731,13 @@ $("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
  for(const x of $("filt").children)x.setAttribute("aria-pressed",x===b);drawA()});
 drawA();
 
+/* achievements: Trophies | Timeline view switch */
+{
+ const sw=document.querySelector(".avsw"),setV=v=>{sw.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.av===v)));$("av-list").hidden=v!=="list";$("av-timeline").hidden=v!=="timeline";try{localStorage.setItem("xu-achview",v)}catch(_){}};
+ sw.addEventListener("click",e=>{const b=e.target.closest("button[data-av]");if(b)setV(b.dataset.av);});
+ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("a[data-tl]"))setV("timeline");});
+ try{const v=localStorage.getItem("xu-achview");if(v==="timeline")setV(v);}catch(_){}
+}
 /* unlock timeline */
 {
  const U=(D.unlocks||[]).filter(u=>P.some(p=>p.name===u.player)),AB=Object.fromEntries(A.map(a=>[a.name,a]));
