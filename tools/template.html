@@ -1096,7 +1096,7 @@ function slides(p,s,col){
  const who=n=>P.some(x=>x.name===n)?`<a class="pl-link" href="#player-${slug(n)}">${esc(n)}</a>`:esc(n);
  const pl=(n,w)=>n===1?w:w+"s",S=[];
  const add=(c,a,b,d,w)=>S.push({c,a,b,d,w}),ph=(a,b,d)=>S.push({ph:true,a,b,d});
- add(col,"Your 18xx, unwrapped",String(s.rows.length),`${pl(s.rows.length,"game")} played across ${s.titleCount} ${pl(s.titleCount,"title")}. Every share sold, every train rusted.`);
+ add(col,"Your 18xx, unwrapped",String(s.rows.length),`${pl(s.rows.length,"game")} played across ${s.titleCount} ${pl(s.titleCount,"title")}.`);
  s.pay?add("#f4f1ea","Biggest payday",usd(s.pay.r.worth),`${esc(short(s.pay.g.title))} on ${fd(s.pay.g.date)}, finishing ${ord(s.pay.r.place)} of ${s.pay.seats}.`)
   :ph("Biggest payday","—","Play a game to start the vault.");
  (s.grow&&s.grow.g.capital)?add("var(--mint)","Money multiplier",s.grow.r.growth.toFixed(1)+"x",`You turned $${n0(s.grow.g.capital)} of starting capital into ${usd(s.grow.r.worth)} in ${esc(short(s.grow.g.title))}.`)
