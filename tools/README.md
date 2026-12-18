@@ -64,3 +64,7 @@ Sign-in (email link), profile claims, player-set avatars and the members-only bu
 5. After the league admin has signed in once, run the `insert into public.admins ...` line at the end of `supabase.sql` with their email.
 
 Access rules live in the database (row-level security), not in the page: approved players can change only their own avatar and post as themselves; board posts and photos are readable only by approved players and the admin.
+
+## Link previews on the bulletin board
+
+`functions/link-preview/` is a Supabase Edge Function (deployed as `link-preview`). When a member posts, the page sends the first non-YouTube link to it; it fetches that page's title, description and image (Open Graph tags) and the preview is saved with the post (`posts.preview`). It only answers signed-in members and refuses private or internal addresses. Some sites (BoardGameGeek, for one) block automated fetches, so their links post without a card. Redeploy with the Supabase connector's deploy_edge_function, or `supabase functions deploy link-preview`.
