@@ -195,6 +195,9 @@ def build_site(xlsx):
     password = pw()
     import xl2html
     data = site_data(xlsx)
+    from ach_history import unlocks  # dated achievement unlocks (cached in tools/ach_history.json, not committed)
+    shown = {g["id"] for g in data["games"]}
+    data["unlocks"] = [u for u in unlocks(xlsx) if u["player"] not in EXCLUDE and u["game"] in shown]
     sheets, css = xl2html.convert(xlsx)
     assets = load_assets(password)
     imgs = {g["id"]: assets[g["id"]] for g in data["games"] if g["id"] in assets}

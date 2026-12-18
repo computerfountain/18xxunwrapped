@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# plaintext league data: never commit
+tools/ach_history.json
