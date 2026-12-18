@@ -597,12 +597,12 @@ window.__XU_FORM={dots:formDots,badge:formBadge,form:FORM};
   const now=new Date(),cut=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);
   const dOf=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
   const fresh=byD.filter(g=>dOf(g.date)>=cut);
-  const isNew=fresh.length>0,list=isNew?fresh:byD.filter(g=>g.date===byD[0].date);
+  const list=fresh;
   const key="xu-nw:"+list.map(g=>g.id).join(",");
   let gone=false;try{gone=localStorage.getItem(key)==="1"}catch(_){}
   const pl=n=>P.some(x=>x.name===n)?`<a class="pl-link" href="#player-${slug(n)}">${esc(n)}</a>`:esc(n);
-  if(!gone){
-   const lbl=isNew?"New this week":"Latest game night";
+  if(list.length&&!gone){
+   const lbl="New this week";
    $("nw").innerHTML=`<aside class="nw" aria-label="${lbl}"><div class="nwh"><span class="nwt">${lbl}</span><button type="button" class="nwx" id="nwx" aria-label="Dismiss">✕</button></div>${list.map(g=>{
     const w=g.results[0],s=g.results[1],un=U0.filter(u=>u.game===g.id);
     return `<div class="nwg"><p class="nwl"><a class="gm-link" href="#game-${slug(g.id)}">${esc(shortT(g.title))}</a><span>${fd(g.date)} · ${g.results.length} players</span></p>
