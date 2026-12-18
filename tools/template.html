@@ -379,6 +379,8 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .bp header{display:flex;align-items:center;gap:10px}
 .bp header div{flex:1}.bp header b{display:block}.bp time{color:var(--mute);font-size:13px}
 .bp p{margin:10px 0 0;line-height:1.5;overflow-wrap:anywhere}.bp p a{color:var(--sky)}
+.bpyt{position:relative;aspect-ratio:16/9;max-width:640px;margin-top:12px;border-radius:14px;overflow:hidden;background:#000}
+.bpyt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .bp .bpimg{display:block;max-width:100%;max-height:520px;border-radius:14px;margin-top:12px}
 .bp.rp{margin:14px 0 0 26px;padding-left:16px;border-left:2px solid var(--line)}
 .bpdel{font-size:13px;color:var(--mute)}
@@ -873,7 +875,7 @@ if(SB&&SB.url&&SB.key){
  }else if(hasSession())state().then(nav).catch(()=>{});
 
  /* shared bits */
- const shell=(bg,h1,lede,id)=>{$("gpg").innerHTML=`<header class="gh" style="background:${bg}"><div class="wrap"><a class="back" href="#" data-back="">← Back to the stats</a><h1>${h1}</h1><p class="lead">${lede}</p></div></header><section class="ps"><div class="wrap" id="${id}"><p class="lede">Loading…</p></div></section>`;};
+ const shell=(bg,h1,lede,id)=>{$("gpg").innerHTML=`<header class="gh" style="background:${bg}"><div class="wrap"><a class="back" href="#" data-back="">← Back to the stats</a><h1>${h1}</h1>${lede?`<p class="lead">${lede}</p>`:""}</div></header><section class="ps"><div class="wrap" id="${id}"><p class="lede">Loading…</p></div></section>`;};
  const still=h=>location.hash===h;
  const fail=(el,e)=>{el.innerHTML=`<p class="acc-err" role="alert">${esc(e&&e.message||e||"Something went wrong.")}</p>`;};
  const img2blob=(file,max,square)=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();
@@ -939,10 +941,19 @@ if(SB&&SB.url&&SB.key){
 
  /* ---------- bulletin board ---------- */
  const rel=t=>{const s=(Date.now()-new Date(t))/1000;if(s<60)return "just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";if(s<604800)return Math.floor(s/86400)+"d ago";return new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});};
+ const ytId=u=>{try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,"");let id=null;
+  if(h==="youtu.be")id=x.pathname.slice(1).split("/")[0];
+  else if(h==="youtube.com"||h==="youtube-nocookie.com"){if(x.pathname==="/watch")id=x.searchParams.get("v");else{const m=x.pathname.match(/^\/(shorts|embed|live)\/([\w-]{11})/);if(m)id=m[2];}}
+  if(!id||!/^[\w-]{11}$/.test(id))return null;
+  const tt=x.searchParams.get("t")||x.searchParams.get("start");let s=0;
+  if(tt){const m=String(tt).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);if(m)s=(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0);}
+  return {id,s};}catch(_){return null}};
+ const ytEmbeds=t=>{const seen=new Set();return (String(t||"").match(/https?:\/\/[^\s<]+/g)||[]).map(ytId).filter(v=>v&&!seen.has(v.id)&&seen.add(v.id)).slice(0,3)
+  .map(v=>`<div class="bpyt"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}${v.s?`?start=${v.s}`:""}" title="YouTube video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`).join("");};
  const body=t=>esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g,"<br>");
  let page=0;
  window.__XU_SUB.board={title:"Bulletin board",render(){
-  shell("var(--coral)","Bulletin board","Game-night plans, trash talk and board photos. Only league members can read it.","bb");
+  shell("var(--coral)","Bulletin board","","bb");
   const el=$("bb");page=0;
   state(true).then(st=>{if(!still("#board"))return;nav();
    if(!st.session){el.innerHTML=`<div class="accbox"><h2>Members only</h2><p>Sign in and claim your player profile to read and post.</p><a class="btnl" href="#account">Sign in</a></div>`;return;}
@@ -973,7 +984,7 @@ if(SB&&SB.url&&SB.key){
   if(paths.length){const {data}=await st.c.storage.from("board").createSignedUrls(paths,3600);(data||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl});}
   const mine=p=>p.user_id===st.uid||st.admin;
   const one=(p,reply)=>`<article class="bp${reply?" rp":""}" id="post-${p.id}"><header>${AV(p.player||"?",reply?30:40)}<div><b>${P.some(x=>x.name===p.player)?`<a class="pl-link" href="#player-${slug(p.player)}">${esc(p.player)}</a>`:esc(p.player||"Former member")}</b><time datetime="${esc(p.created_at)}" title="${esc(new Date(p.created_at).toLocaleString())}">${rel(p.created_at)}</time></div>${mine(p)?`<button type="button" class="linkb bpdel" data-del="${p.id}">Delete</button>`:""}</header>
-   ${p.body?`<p>${body(p.body)}</p>`:""}${p.image_path&&urls[p.image_path]?`<a href="${esc(urls[p.image_path])}" target="_blank" rel="noopener"><img class="bpimg" src="${esc(urls[p.image_path])}" alt="Photo posted by ${esc(p.player)}" loading="lazy"></a>`:""}</article>`;
+   ${p.body?`<p>${body(p.body)}</p>${ytEmbeds(p.body)}`:""}${p.image_path&&urls[p.image_path]?`<a href="${esc(urls[p.image_path])}" target="_blank" rel="noopener"><img class="bpimg" src="${esc(urls[p.image_path])}" alt="Photo posted by ${esc(p.player)}" loading="lazy"></a>`:""}</article>`;
   box.innerHTML=top.length?top.map(p=>`<div class="bthread">${one(p)}${(reps||[]).filter(r=>r.parent_id===p.id).map(r=>one(r,true)).join("")}
    ${st.player?`<form class="bbrep" data-parent="${p.id}"><label class="vh" for="rep-${p.id}">Reply</label><input id="rep-${p.id}" maxlength="4000" placeholder="Reply…" autocomplete="off"><button type="submit">Reply</button></form>`:""}</div>`).join("")
    +(top.length>=(page+1)*N?`<button type="button" class="ghost" id="bb-more">Show older posts</button>`:""):`<p class="lede">No posts yet. Be the first.</p>`;
