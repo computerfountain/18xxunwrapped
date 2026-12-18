@@ -4,6 +4,7 @@
 // and it only fetches public web addresses, so it can't be used to reach private networks.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { parse } from "./parse.js";
+import { bggId, parseThing } from "./bgg.js";
 
 const ORIGINS = new Set(["https://18xxunwrapped.com", "https://www.18xxunwrapped.com"]);
 const cors = (origin: string | null) => ({
@@ -89,6 +90,21 @@ async function fetchPage(start: string): Promise<{ url: string; html: string } |
   return null;
 }
 
+async function bggPreview(id: string, pageUrl: string) {
+  const token = Deno.env.get("BGG_TOKEN");
+  if (!token) return null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await fetch(`https://boardgamegeek.com/xmlapi2/thing?id=${id}`, {
+      signal: AbortSignal.timeout(8000),
+      headers: { "Authorization": `Bearer ${token}`, "User-Agent": "18xxUnwrapped/1.0 (+https://18xxunwrapped.com)" },
+    });
+    if (r.status === 202) { await r.body?.cancel(); await new Promise((s) => setTimeout(s, 1500)); continue; }
+    if (!r.ok) { await r.body?.cancel(); return null; }
+    return parseThing(await r.text(), pageUrl);
+  }
+  return null;
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
@@ -98,6 +114,11 @@ Deno.serve(async (req) => {
   try { url = String((await req.json()).url || ""); } catch { /* bad body */ }
   if (!/^https?:\/\//i.test(url) || url.length > 2000) return json({ error: "Not a web address" }, 400, origin);
   try {
+    const id = bggId(url);
+    if (id) {
+      const b = await bggPreview(id, url);
+      if (b) return json(b, 200, origin);
+    }
     const page = await fetchPage(url);
     if (!page) return json({ error: "No preview" }, 422, origin);
     const p = parse(page.html, page.url);
