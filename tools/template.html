@@ -832,7 +832,7 @@ if(SB&&SB.url&&SB.key){
  const applyAv=map=>{const prev=window.__XU_AVO||{},names=new Set([...Object.keys(map),...Object.keys(prev)]);
   names.forEach(n=>{const u=map[n]||ORIG[n]||null;if((D.photos[n]||null)!==u){if(u)D.photos[n]=u;else delete D.photos[n];swap(n);}});
   window.__XU_AVO=map;try{localStorage.setItem("xu-av",JSON.stringify(map))}catch(_){}};
- const loadAv=()=>fetch(`${SB.url}/rest/v1/player_avatars?select=player,url`,{headers:{apikey:SB.key,Authorization:`Bearer ${SB.key}`}})
+ const loadAv=()=>fetch(`${SB.url}/rest/v1/player_avatars?select=player,url`,{headers:{apikey:SB.key}})
   .then(r=>r.ok?r.json():[]).then(rows=>{const m={};(rows||[]).forEach(r=>{if(P.some(p=>p.name===r.player))m[r.player]=r.url});applyAv(m);}).catch(()=>{});
  window.__XU_AVO=(()=>{try{return JSON.parse(localStorage.getItem("xu-av")||"{}")}catch(_){return {}}})();
  loadAv();

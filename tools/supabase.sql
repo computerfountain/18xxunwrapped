@@ -121,6 +121,8 @@ grant select on public.player_avatars to anon;
 grant select, insert, update, delete on public.claims, public.player_avatars, public.posts to authenticated;
 grant select on public.admins to authenticated;
 grant usage on all sequences in schema public to authenticated;
+revoke execute on function public.is_admin(), public.my_player(), public.taken_players(), public.posts_stamp() from public, anon;
+revoke execute on function public.posts_stamp() from authenticated;
 grant execute on function public.is_admin(), public.my_player(), public.taken_players() to authenticated;
 
 -- ---------- photo storage ----------
