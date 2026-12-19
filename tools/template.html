@@ -384,6 +384,10 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .lpc:hover{border-color:var(--mute)}.lpc:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .lpi{display:block;aspect-ratio:1.91/1;background:#0b0a10}.lpi img{display:block;width:100%;height:100%;object-fit:cover}
 .lpb{display:grid;gap:4px;padding:12px 14px}
+.lpc.tall{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center}
+.lpc.tall .lpi{aspect-ratio:auto;height:100%;min-height:132px;background:#0b0a10;display:grid;place-items:center;padding:8px}
+.lpc.tall .lpi img{width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:4px}
+.lpc.tall .lpb{align-content:center}
 .lpb small{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 .lpb small img{width:14px;height:14px;border-radius:3px}
 .lpb b{font-size:16px;line-height:1.3}
@@ -989,7 +993,7 @@ if(SB&&SB.url&&SB.key){
    return {url:ok(d.url)||u,title:String(d.title||"").slice(0,200),description:String(d.description||"").slice(0,300),image:ok(d.image),site:String(d.site||"").slice(0,80),icon:ok(d.icon)};}catch(_){return null}};
  const card=pv=>{if(!pv||typeof pv!=="object")return "";const ok=x=>typeof x==="string"&&/^https?:\/\//.test(x);if(!ok(pv.url)||!(pv.title||pv.image))return "";
   let host="";try{host=new URL(pv.url).hostname.replace(/^www\./,"")}catch(_){}
-  return `<a class="lpc" href="${esc(pv.url)}" target="_blank" rel="noopener noreferrer">${ok(pv.image)?`<span class="lpi"><img src="${esc(pv.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`:""}<span class="lpb"><small>${ok(pv.icon)?`<img src="${esc(pv.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${esc(pv.site||host)}</small>${pv.title?`<b>${esc(pv.title)}</b>`:""}${pv.description?`<span>${esc(pv.description)}</span>`:""}</span></a>`;};
+  return `<a class="lpc" href="${esc(pv.url)}" target="_blank" rel="noopener noreferrer">${ok(pv.image)?`<span class="lpi"><img src="${esc(pv.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.naturalHeight>this.naturalWidth*.9)this.closest('.lpc').classList.add('tall')" onerror="this.parentNode.remove()"></span>`:""}<span class="lpb"><small>${ok(pv.icon)?`<img src="${esc(pv.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${esc(pv.site||host)}</small>${pv.title?`<b>${esc(pv.title)}</b>`:""}${pv.description?`<span>${esc(pv.description)}</span>`:""}</span></a>`;};
  const body=t=>esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g,"<br>");
  let page=0;
  window.__XU_SUB.board={title:"Bulletin board",render(){
