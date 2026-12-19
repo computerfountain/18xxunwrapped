@@ -86,9 +86,12 @@ def site_data(path):
     wb = openpyxl.load_workbook(path, data_only=True)
     G, R, L, A = wb["Games"], wb["Results"], wb["Leaderboard"], wb["Achievements"]
     SH0 = wb["Start Here"]
-    division = {SH0.cell(r, 1).value: (SH0.cell(r, 2).value or "") for r in range(11, 31) if SH0.cell(r, 1).value}
+    # A player can be in several divisions: "Strathern Team; Norwich Ave Team" (separated by ; or ,)
+    divlist = {SH0.cell(r, 1).value: [d.strip() for d in re.split(r"[;,]", str(SH0.cell(r, 2).value or "")) if d.strip()]
+               for r in range(11, 31) if SH0.cell(r, 1).value}
+    division = {n: " & ".join(ds) for n, ds in divlist.items()}
     EXCLUDE.clear()
-    EXCLUDE.update(n for n, d in division.items() if d in HIDE_DIVISIONS)
+    EXCLUDE.update(n for n, ds in divlist.items() if ds and all(d in HIDE_DIVISIONS for d in ds))
     # Results columns are found by header so column inserts don't break the build.
     hdr = {str(R.cell(4, c).value).strip(): c for c in range(1, R.max_column + 1) if R.cell(4, c).value}
     col = lambda name: hdr[name]
@@ -121,7 +124,7 @@ def site_data(path):
         if n in EXCLUDE:
             continue
         v = lambda c: L.cell(r, c).value
-        players.append(dict(name=n, division=division.get(n, ""), elo=v(3), peak=v(4), low=v(5), games=v(6), wins=v(7), winrate=v(8), mostwon=v(9),
+        players.append(dict(name=n, division=division.get(n, ""), divisions=[d for d in divlist.get(n, []) if d not in HIDE_DIVISIONS], elo=v(3), peak=v(4), low=v(5), games=v(6), wins=v(7), winrate=v(8), mostwon=v(9),
                             lifetime=v(10), avgworth=v(11), avgplace=v(12), avgpct=v(13), avggrowth=v(14)))
     players = [p for p in players if p["games"]]
     players.sort(key=lambda p: -p["elo"])
@@ -153,7 +156,7 @@ def site_data(path):
     roster = [SH.cell(r, 1).value for r in range(11, 31) if SH.cell(r, 1).value and SH.cell(r, 1).value not in EXCLUDE]
     next_id = max([int(m.group(1)) for i in games for m in [re.match(r"G-(\d+)$", str(i))] if m] or [0]) + 1
     today = datetime.date.today()
-    shown_divs = sorted({p["division"] for p in players if p["division"]})
+    shown_divs = sorted({d for p in players for d in p["divisions"]})
     return dict(titles=titles, roster=roster, divisions=shown_divs, nextId=f"G-{next_id:03d}", players=players, games=G2, achievements=ach, nAch=len(ach),
                 totalPts=sum(a["points"] or 0 for a in ach), updated=f"{today:%Y-%m-%d}")
 

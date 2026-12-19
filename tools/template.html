@@ -602,13 +602,13 @@ const top=P[0];
 const allRes=G.flatMap(g=>g.results.map(r=>({...r,title:g.title})));
 const best=allRes.reduce((a,b)=>b.growth>a.growth?b:a);
 const rich=[...P].sort((a,b)=>b.achPts-a.achPts)[0];
-const DIVOF=Object.fromEntries(P.map(p=>[p.name,p.division||""]));
+const DIVOF=Object.fromEntries(P.map(p=>[p.name,p.divisions||(p.division?[p.division]:[])]));
 const sKey=g=>(g.season===null||g.season===undefined||g.season==="")?"none":String(g.season);
 const sLbl=k=>k==="none"?"No season":"Season "+k;
 const FS={div:"all",season:"all",game:"all"};
 function drawTiles(){
  const games=G.filter(g=>(FS.season==="all"||sKey(g)===FS.season)&&(FS.game==="all"||g.title===FS.game)).sort((a,b)=>a.date.localeCompare(b.date));
- const rows=games.flatMap(g=>g.results.filter(r=>FS.div==="all"?true:DIVOF[r.player]===FS.div).map(r=>({...r,title:g.title,date:g.date})));
+ const rows=games.flatMap(g=>g.results.filter(r=>FS.div==="all"?true:(DIVOF[r.player]||[]).includes(FS.div)).map(r=>({...r,title:g.title,date:g.date})));
  const ng=new Set(rows.map(r=>r.title+"|"+r.date)).size,np=new Set(rows.map(r=>r.player)).size,pl=(n,w)=>n+" "+(n===1?w:w+"s");
  if(!rows.length){$("hl").innerHTML=`<div class="tile t4" style="grid-column:1/-1"><small>No games match</small><big>—</big><span>Try a different division, season or title.</span></div>`;return;}
  const best=rows.reduce((a,b)=>b.growth>a.growth?b:a);
@@ -631,7 +631,7 @@ function fillGames(){
  $("f-game").innerHTML=`<option value="all">All titles</option>`+ts.map(k=>`<option value="${esc(k)}"${k===FS.game?" selected":""}>${esc(k)} (${cnt[k]})</option>`).join("");
 }
 {
- const divs=[...new Set(P.map(p=>p.division).filter(Boolean))].sort();
+ const divs=[...new Set(P.flatMap(p=>p.divisions||[]))].sort();
  $("f-div").innerHTML=`<option value="all">All divisions</option>`+divs.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join("");
  const ss=[...new Set(G.map(sKey))].sort((a,b)=>a==="none"?1:b==="none"?-1:(+a)-(+b));
  $("f-season").innerHTML=`<option value="all">All seasons</option>`+ss.map(k=>`<option value="${esc(k)}">${esc(sLbl(k))}</option>`).join("");
@@ -1175,7 +1175,7 @@ function render(p){
   return `<div class="tro${on?"":" off"}"><div class="ic" aria-hidden="true">${esc(a.icon)}</div><div><b>${esc(a.name)}</b><small>${on?`${esc(a.tier)} · ${a.points} pts · ${rar}% have it${UD[a.name]?` · unlocked ${fd(UD[a.name].date)}`:""}`:esc(a.desc)}</small></div></div>`}).join("");
  $("prof").innerHTML=`<header class="ph" style="background:${col}"><div class="wrap">
  <a class="back" href="#players" id="back">← All players</a>
- <div class="ph-grid"><div><span class="tag">Rank #${p.rank}</span>${p.division?`<span class="tag">${esc(p.division)}</span>`:""}
+ <div class="ph-grid"><div><span class="tag">Rank #${p.rank}</span>${(p.divisions||[]).map(d=>`<span class="tag">${esc(d)}</span>`).join("")}
  <h1>${esc(p.name)}</h1><p class="lead">${p.wins} ${p.wins===1?"win":"wins"} from ${p.games} ${p.games===1?"game":"games"}, ${(+p.avggrowth).toFixed(1)}x average growth and an Elo of ${n0(p.elo)}.</p>${window.__XU_FORM&&s.rows.length?`<div class="pfm"><b>Form</b>${window.__XU_FORM.dots(p.name,true)}${window.__XU_FORM.badge(p.name)}</div>`:""}</div>
  <div>${card}<div class="flip">Tap the card to flip it</div><div class="shrw"><button type="button" class="shr" id="shr-p">Share card</button></div></div></div></div></header>
  <section class="sheet" id="sheet"><div class="wrap"><div class="shh"><h2>${esc(p.name)}'s stat sheet</h2><div class="cseg big" role="group" aria-label="Stats by"><button type="button" data-mode="games" aria-pressed="true">Games</button><button type="button" data-mode="seasons" aria-pressed="false">Seasons</button></div></div><div class="scroll" id="stab"></div></div></section>
