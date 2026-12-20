@@ -23,6 +23,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 ITER = 600000
 # Divisions (Start Here roster, column B) left out of the Stylized view. The Excel view shows everything.
 HIDE_DIVISIONS = {"Imaginary Team"}
+# Games left off the site for now (they stay in the workbook). Remove an ID here and rebuild to show it again.
+HIDE_GAMES = {"G-006"}
 EXCLUDE = set()  # filled from the workbook's Division column at build time
 ASSETS = os.path.join(HERE, "assets.enc")
 
@@ -156,7 +158,11 @@ def site_data(path):
     roster = [SH.cell(r, 1).value for r in range(11, 31) if SH.cell(r, 1).value and SH.cell(r, 1).value not in EXCLUDE]
     next_id = max([int(m.group(1)) for i in games for m in [re.match(r"G-(\d+)$", str(i))] if m] or [0]) + 1
     today = datetime.date.today()
-    shown_divs = sorted({d for p in players for d in p["divisions"]})
+    own = {p["divisions"][0] for p in players if len(p["divisions"]) == 1}
+    shown_divs = sorted({d for p in players for d in p["divisions"]} & own)
+    for p in players:  # a division with only shared members (e.g. while its games are hidden) stays off the site
+        p["divisions"] = [d for d in p["divisions"] if d in shown_divs]
+        p["division"] = " & ".join(p["divisions"])
     return dict(titles=titles, roster=roster, divisions=shown_divs, nextId=f"G-{next_id:03d}", players=players, games=G2, achievements=ach, nAch=len(ach),
                 totalPts=sum(a["points"] or 0 for a in ach), updated=f"{today:%Y-%m-%d}")
 
@@ -197,8 +203,20 @@ def night_css(css):
 
 def build_site(xlsx):
     password = pw()
-    import xl2html
+    import xl2html, tempfile, shutil, openpyxl
+    G = openpyxl.load_workbook(xlsx, data_only=True)["Games"]
+    all_ids = [str(G.cell(r, 3).value) for r in range(5, 205) if G.cell(r, 3).value]
+    hidden = sorted(HIDE_GAMES & set(all_ids))
+    tmpdir = None
+    if hidden:  # build from a recalculated copy without those games, so Elo, records and achievements match
+        from add_game import without_games
+        tmpdir = tempfile.mkdtemp()
+        copy = os.path.join(tmpdir, "site.xlsx")
+        without_games(xlsx, set(hidden), copy)
+        xlsx = copy
     data = site_data(xlsx)
+    nums = [int(m.group(1)) for i in all_ids for m in [re.match(r"G-(\d+)$", i)] if m]
+    data["nextId"] = f"G-{(max(nums) + 1 if nums else 1):03d}"
     from ach_history import unlocks  # dated achievement unlocks (cached in tools/ach_history.json, not committed)
     shown = {g["id"] for g in data["games"]}
     data["unlocks"] = [u for u in unlocks(xlsx) if u["player"] not in EXCLUDE and u["game"] in shown]
@@ -221,7 +239,9 @@ def build_site(xlsx):
     open(os.path.join(ROOT, "index.html"), "w").write(gate)
     # round-trip check
     assert dec(salt, iv, ct, password).decode() == page
-    print(f"built index.html: {len(gate):,} bytes | players {len(data['players'])} | games {len(data['games'])} | "
+    if tmpdir:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    print(f"built index.html{' (hidden: ' + ', '.join(hidden) + ')' if hidden else ''}: {len(gate):,} bytes | players {len(data['players'])} | games {len(data['games'])} | "
           f"achievements {len(data['achievements'])} | sheets {len(sheets)} | photos {sorted(imgs)}")
 
 

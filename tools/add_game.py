@@ -79,6 +79,81 @@ def date_serial(s):
     return (d - datetime.date(1899, 12, 30)).days
 
 
+def recalc_write(data, infos, parts, out):
+    """Recalculate edited sheet XML in LibreOffice and write the workbook with every formula's cached value."""
+    import openpyxl
+    patched = 0
+    tmp = tempfile.mkdtemp()
+    pre = os.path.join(tmp, "pre.xlsx")
+    with zipfile.ZipFile(pre, "w", zipfile.ZIP_DEFLATED) as zo:
+        for i in infos: zo.writestr(i, data[i.filename])
+    # recalc a scratch copy in LibreOffice
+    scratch = os.path.join(tmp, "scratch.xlsx"); shutil.copy(pre, scratch)
+    rc = [os.environ["XLSX_RECALC"]] if os.environ.get("XLSX_RECALC") else []
+    if not rc:
+        raise SystemExit("Set XLSX_RECALC to the path of a LibreOffice recalc script (recalc.py)")
+    subprocess.run([sys.executable, rc[0], scratch, "180"], check=True, capture_output=True)
+    vals = openpyxl.load_workbook(scratch, data_only=True)
+    for name, part in parts.items():
+        root = etree.fromstring(data[part]); ws = vals[name]; changed = False
+        for c in root.iter(Q("c")):
+            if c.find(Q("f")) is None:
+                continue
+            v = ws[c.get("r")].value
+            old = c.find(Q("v"))
+            if old is not None: c.remove(old)
+            for a in ("t",):
+                if a in c.attrib: del c.attrib[a]
+            ve = etree.SubElement(c, Q("v"))
+            if isinstance(v, bool):
+                c.set("t", "b"); ve.text = "1" if v else "0"
+            elif isinstance(v, (int, float)):
+                ve.text = repr(float(v)) if isinstance(v, float) else str(v)
+            elif isinstance(v, (datetime.datetime, datetime.date)):
+                d = v.date() if isinstance(v, datetime.datetime) else v
+                ve.text = str((d - datetime.date(1899, 12, 30)).days)
+            elif isinstance(v, str) and v.startswith("#") and v.upper() == v and (v.endswith("!") or v.endswith("?") or v == "#N/A"):
+                c.set("t", "e"); ve.text = v
+            else:
+                c.set("t", "str"); ve.text = "" if v is None else str(v)
+            changed = True; patched += 1
+        if changed:
+            data[part] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+    wbx = data["xl/workbook.xml"].decode()
+    if "fullCalcOnLoad" not in wbx:
+        wbx = re.sub(r"<calcPr([^>]*)/>", r'<calcPr\1 fullCalcOnLoad="1"/>', wbx, count=1)
+        data["xl/workbook.xml"] = wbx.encode()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zo:
+        for i in infos: zo.writestr(i, data[i.filename])
+    shutil.rmtree(tmp, ignore_errors=True)
+    return patched
+
+
+def without_games(inp, ids, out):
+    """Write a copy of the workbook with the given games' input cells blanked and everything recalculated,
+    so the site can be built as if those games had not been played yet. The original is not changed."""
+    import openpyxl
+    wbv = openpyxl.load_workbook(inp, data_only=True)
+    G, R = wbv["Games"], wbv["Results"]
+    grows = [r for r in range(5, 205) if G.cell(r, 3).value in ids]
+    rrows = [r for r in range(5, 1000) if R.cell(r, 1).value in ids]
+    z = zipfile.ZipFile(inp)
+    parts = sheet_parts(z)
+    data = {i.filename: z.read(i.filename) for i in z.infolist()}
+    infos = z.infolist()
+    trees = {n: etree.fromstring(data[parts[n]]) for n in ("Games", "Results")}
+    for r in grows:
+        for col in "BCDEFO":
+            set_cell(trees["Games"], f"{col}{r}", None)
+    for r in rrows:
+        for col in "AEFGHI":
+            set_cell(trees["Results"], f"{col}{r}", None)
+    for n, t in trees.items():
+        data[parts[n]] = etree.tostring(t, xml_declaration=True, encoding="UTF-8", standalone=True)
+    recalc_write(data, infos, parts, out)
+    return len(grows), len(rrows)
+
+
 def main(inp, spec_path, out):
     import openpyxl
     spec = json.load(open(spec_path))
@@ -138,50 +213,7 @@ def main(inp, spec_path, out):
                 next(c for c in sh_root.iter(Q("c")) if c.get("r") == f"B{r}").set("s", roster_style)
     for n, t in trees.items():
         data[parts[n]] = etree.tostring(t, xml_declaration=True, encoding="UTF-8", standalone=True)
-    tmp = tempfile.mkdtemp()
-    pre = os.path.join(tmp, "pre.xlsx")
-    with zipfile.ZipFile(pre, "w", zipfile.ZIP_DEFLATED) as zo:
-        for i in infos: zo.writestr(i, data[i.filename])
-    # recalc a scratch copy in LibreOffice
-    scratch = os.path.join(tmp, "scratch.xlsx"); shutil.copy(pre, scratch)
-    rc = [os.environ["XLSX_RECALC"]] if os.environ.get("XLSX_RECALC") else []
-    if not rc:
-        raise SystemExit("Set XLSX_RECALC to the path of a LibreOffice recalc script (recalc.py)")
-    subprocess.run([sys.executable, rc[0], scratch, "180"], check=True, capture_output=True)
-    vals = openpyxl.load_workbook(scratch, data_only=True)
-    patched = 0
-    for name, part in parts.items():
-        root = etree.fromstring(data[part]); ws = vals[name]; changed = False
-        for c in root.iter(Q("c")):
-            if c.find(Q("f")) is None:
-                continue
-            v = ws[c.get("r")].value
-            old = c.find(Q("v"))
-            if old is not None: c.remove(old)
-            for a in ("t",):
-                if a in c.attrib: del c.attrib[a]
-            ve = etree.SubElement(c, Q("v"))
-            if isinstance(v, bool):
-                c.set("t", "b"); ve.text = "1" if v else "0"
-            elif isinstance(v, (int, float)):
-                ve.text = repr(float(v)) if isinstance(v, float) else str(v)
-            elif isinstance(v, (datetime.datetime, datetime.date)):
-                d = v.date() if isinstance(v, datetime.datetime) else v
-                ve.text = str((d - datetime.date(1899, 12, 30)).days)
-            elif isinstance(v, str) and v.startswith("#") and v.upper() == v and (v.endswith("!") or v.endswith("?") or v == "#N/A"):
-                c.set("t", "e"); ve.text = v
-            else:
-                c.set("t", "str"); ve.text = "" if v is None else str(v)
-            changed = True; patched += 1
-        if changed:
-            data[part] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
-    wbx = data["xl/workbook.xml"].decode()
-    if "fullCalcOnLoad" not in wbx:
-        wbx = re.sub(r"<calcPr([^>]*)/>", r'<calcPr\1 fullCalcOnLoad="1"/>', wbx, count=1)
-        data["xl/workbook.xml"] = wbx.encode()
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zo:
-        for i in infos: zo.writestr(i, data[i.filename])
-    shutil.rmtree(tmp, ignore_errors=True)
+    patched = recalc_write(data, infos, parts, out)
     chk = openpyxl.load_workbook(out, data_only=True)
     L = chk["Leaderboard"]
     print(f"added {gid} ({spec['title']}, {spec['date']}) in Games row {grow}, Results rows {first}-{first + len(res) - 1}; "
