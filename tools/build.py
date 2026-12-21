@@ -24,7 +24,7 @@ ITER = 600000
 # Divisions (Start Here roster, column B) left out of the Stylized view. The Excel view shows everything.
 HIDE_DIVISIONS = {"Imaginary Team"}
 # Games left off the site for now (they stay in the workbook). Remove an ID here and rebuild to show it again.
-HIDE_GAMES = {"G-006"}
+HIDE_GAMES = set()
 EXCLUDE = set()  # filled from the workbook's Division column at build time
 ASSETS = os.path.join(HERE, "assets.enc")
 
