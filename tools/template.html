@@ -1136,7 +1136,7 @@ function slides(p,s,col){
  s.beaten.size?add("#ffb4a2","Left in your smoke",String(s.beaten.size),`${pl(s.beaten.size,"player")} finished behind you at least once.`)
   :ph("Left in your smoke","Nobody yet","Your first overtake is coming.");
  add(s.climb>=0?"var(--mint)":"var(--coral)","Elo journey",(s.climb>=0?"+":"−")+Math.abs(s.climb).toFixed(0),`From 1,500 to ${n0(p.elo)}. Peak: ${n0(p.peak)}.`);
- add("#f4f1ea","Trophy shelf",`${s.earned.length}/${A.length}`,`${p.achPts} achievement points.${p.rarest?" Rarest: "+esc(p.rarest)+".":""}`);
+ add("#f4f1ea","Achievements",`${s.earned.length}/${A.length}`,`${p.achPts} achievement points.${p.rarest?" Rarest: "+esc(p.rarest)+".":""}`);
  return S.map((x,k)=>`<article class="slide${x.ph?" ph":""}" style="${x.ph?"":"background:"+x.c+";"}animation-delay:${(.22+k*.05).toFixed(2)}s"><div class="sh"><small>${x.a}</small>${x.w?window.__XU_AV(x.w,48):""}</div><big>${x.b}</big><p>${x.d}</p></article>`).join("");
 }
 
@@ -1185,7 +1185,7 @@ function render(p){
  <section class="ps"><div class="wrap"><h2>Elo journey</h2><p class="lede">Rating after each game. Yellow dots are wins; the dashed line is the 1,500 start.</p><div class="chart"><svg id="elo-svg" role="img" aria-label="Elo rating after each game"></svg></div></div></section>
  <section class="ps"><div class="wrap"><h2>Head to head</h2><p class="lede">Record against everyone you've shared a table with, by final net worth.</p><div class="h2h">${h2h}</div></div></section>
  <section class="ps"><div class="wrap"><h2>Game log</h2><div class="scroll"><table class="glog stack"><thead><tr><th>Place</th><th>Game</th><th class="n">Net worth</th><th class="n">Growth</th><th class="n">Elo</th></tr></thead><tbody>${log}</tbody></table></div></div></section>
- <section class="ps"><div class="wrap"><h2>Trophy shelf</h2><p class="lede">${s.earned.length} of ${A.length} unlocked · ${p.achPts} points.</p><div class="shelf">${shelf}</div></div></section>`;
+ <section class="ps"><div class="wrap"><h2>Achievements</h2><p class="lede">${s.earned.length} of ${A.length} unlocked · ${p.achPts} points.</p><div class="shelf">${shelf}</div></div></section>`;
  $("back").addEventListener("click",e=>{if(history.state&&history.state.xuFromList){e.preventDefault();history.back();}});
  const tc=$("tc"),flipc=()=>tc.setAttribute("aria-pressed",String(tc.getAttribute("aria-pressed")!=="true"));
  tc.addEventListener("click",e=>{if(e.target.closest("button"))return;flipc();});
