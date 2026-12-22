@@ -1227,7 +1227,7 @@ function slides(p,s,col){
   :ph("Money multiplier","—","Needs a game with a known starting capital.");
  if(s.fav){const sub=s.fav[0].split(":").slice(1).join(":").trim();add("var(--sky)","Your top title",esc(short(s.fav[0])),`${sub?esc(sub)+". ":""}Played ${s.fav[1]} ${pl(s.fav[1],"time")}.`);}
  else ph("Your top title","—","Your favorite map is still to be found.");
- s.bigwin?add("var(--sun)","Statement win","+"+usd(s.bigwin.margin),`Your winning margin in ${esc(short(s.bigwin.g.title))}. The table never caught up.`)
+ s.bigwin?add("var(--sun)","Statement win","+"+usd(s.bigwin.margin),`Your winning margin in ${esc(short(s.bigwin.g.title))}.`)
   :ph("Statement win","No wins yet","The first one is out there on the timetable.");
  s.closest?add("#ffd8a8","So close",usd(-s.closest.margin),`Your nearest miss: that far behind the winner in ${esc(short(s.closest.g.title))}.`)
   :ph("So close","Never beaten","You've won every game you've played. Nobody has come close.");
