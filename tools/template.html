@@ -430,9 +430,9 @@ body.gpg:not([data-sub=records]):not([data-sub=account]):not([data-sub=board]) n
 .gh h1{font-size:clamp(52px,10vw,112px);letter-spacing:-.02em;margin:6px 0 4px}
 .gh .full{font-weight:800;font-size:20px;margin:0}
 .gh-g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
-.bggb{display:flex;align-items:center;gap:16px;min-width:240px;max-width:380px;padding:18px 22px;border-radius:20px;background:#14121a;color:#f4f1ea;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.18);transition:transform .15s}
+.bggb{display:flex;align-items:center;gap:18px;min-width:240px;max-width:420px;padding:14px 22px 14px 14px;border-radius:20px;background:#14121a;color:#f4f1ea;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.18);transition:transform .15s}
 .bggt{display:grid;gap:4px}
-.bggb img{width:84px;height:84px;object-fit:contain;border-radius:10px;background:#f4f1ea;padding:4px;flex:none}
+.bggb img{width:128px;height:128px;object-fit:contain;border-radius:10px;background:#f4f1ea;padding:4px;flex:none}
 .bggb small{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sun)}
 .bggb b{font:400 26px/1.1 "Archivo Black",Archivo,sans-serif}
 .bggt>span{font-size:14px;font-weight:600;color:#bdb6c9}
@@ -1436,7 +1436,7 @@ const hdrL=(bg,back,tags,h1,full,lead,extra="",side="")=>{const main=`<div>${tag
  return `<header class="gh" style="background:${bg}"><div class="wrap">${back}${side?`<div class="gh-g"><div>${main}</div><aside class="gh-side">${side}</aside></div>`:main}</div></header>`;};
 const bggL=t=>{const u=(D.bgg||{})[t]||"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q="+encodeURIComponent(short(t));
  const art=(D.bggArt||{})[t];
- return `<a class="bggb${art?" art":""}" href="${esc(u)}" target="_blank" rel="noopener">${art?`<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="bggt"><small>BoardGameGeek</small><b>View on BGG <span aria-hidden="true">↗</span></b><span>Ratings, rules and files for ${esc(short(t))}</span><span class="vh"> (opens in a new tab)</span></span></a>`;};
+ return `<a class="bggb${art?" art":""}" href="${esc(u)}" target="_blank" rel="noopener">${art?`<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="bggt"><small>BoardGameGeek</small><b>View on BGG <span aria-hidden="true">↗</span></b><span class="vh"> (opens in a new tab)</span></span></a>`;};
 const tagL=s=>`<span class="tag">${s}</span>`;
 const backL=(label,id)=>`<a class="back" href="#${id}" data-back="${id}">← ${label}</a>`;
 const secL=(h,body,lede="")=>`<section class="ps"><div class="wrap"><h2>${h}</h2>${lede?`<p class="lede">${lede}</p>`:""}${body}</div></section>`;
