@@ -98,7 +98,7 @@ img.av{object-fit:cover;padding:0}
 <h1>18xx<br>Unwrapped</h1>
 <div class="tiles" id="hl"></div>
 <button type="button" class="ftog" id="ftog" aria-expanded="false" aria-controls="hfilt"><span class="fl">Filters</span><span class="fs" id="fsum"></span><span class="ch" aria-hidden="true">▾</span></button>
-<div class="filt" id="hfilt" role="group" aria-label="Filter the highlights" hidden><label>Division<select id="f-div"></select></label><label>Season<select id="f-season"></select></label><label>Title<select id="f-game"></select></label><button type="button" id="f-reset" hidden>Reset</button></div>
+<div class="filt" id="hfilt" role="group" aria-label="Filter the page" hidden><label>Division<select id="f-div"></select></label><label>Season<select id="f-season"></select></label><label>Title<select id="f-game"></select></label><button type="button" id="f-reset" hidden>Reset</button></div>
 </div></header>
 
 <style>
@@ -151,6 +151,9 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 .hub{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
 .gb .k a{color:inherit;font-weight:800}
 #players{background:var(--bg)}
+.fvn{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-6px 0 18px;font-weight:600;font-size:15px}.fvn[hidden]{display:none}
+.fvx{font:800 14px Archivo,sans-serif;color:inherit;background:none;border:2px solid currentColor;border-radius:99px;padding:6px 14px;min-height:44px;cursor:pointer}
+.fvx:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
 .pc header{display:flex;gap:16px;align-items:center;padding:20px;color:#14121a}
@@ -172,6 +175,7 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 </style>
 <section id="players"><div class="wrap">
 <h2>The players</h2>
+<p class="fvn" data-fvn hidden></p>
 <div class="cards" id="pcs"></div>
 </div></section>
 
@@ -190,6 +194,7 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 </style>
 <section id="leaderboard"><div class="wrap">
 <h2>Elo leaderboard</h2>
+<p class="fvn" data-fvn hidden></p><p class="lede" id="lb-note" hidden>Rating after each player's last game in this view.</p>
 <div class="lb" id="lb"></div>
 </div></section>
 
@@ -217,6 +222,7 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 </style>
 <section id="achievements"><div class="wrap">
 <div class="ahd"><h2>Achievements</h2><div class="seg avsw" role="group" aria-label="Achievements view"><button type="button" data-av="list" aria-pressed="true">Trophies</button><button type="button" data-av="timeline" aria-pressed="false">Timeline</button></div></div>
+<p class="fvn" data-fvn hidden></p>
 <div id="av-list">
 <div class="filt" id="filt"></div>
 <div class="al" id="al"></div></div>
@@ -245,6 +251,7 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 </style>
 <section id="games"><div class="wrap">
 <h2>Game log</h2>
+<p class="fvn" data-fvn hidden></p>
 <div class="hub" id="hub"></div>
 <div id="gl"></div>
 </div></section>
@@ -606,6 +613,18 @@ const DIVOF=Object.fromEntries(P.map(p=>[p.name,p.divisions||(p.division?[p.divi
 const sKey=g=>(g.season===null||g.season===undefined||g.season==="")?"none":String(g.season);
 const sLbl=k=>k==="none"?"No season":"Season "+k;
 const FS={div:"all",season:"all",game:"all"};
+/* what the hero filters select, used by every home section */
+const inDiv=n=>FS.div==="all"||(DIVOF[n]||[]).includes(FS.div);
+function VIEW(){
+ const games=G.filter(g=>(FS.season==="all"||sKey(g)===FS.season)&&(FS.game==="all"||g.title===FS.game)&&(FS.div==="all"||g.results.some(r=>inDiv(r.player))));
+ const rows=games.flatMap(g=>g.results.filter(r=>inDiv(r.player)).map(r=>({...r,title:g.title,date:g.date,gid:g.id})));
+ const all=FS.div==="all"&&FS.season==="all"&&FS.game==="all";
+ return {games,ids:new Set(games.map(g=>g.id)),rows,names:new Set(rows.map(r=>r.player).filter(n=>P.some(p=>p.name===n))),all,timed:FS.season!=="all"||FS.game!=="all"};
+}
+const REDRAW=[];
+const fLabel=()=>[FS.div!=="all"?FS.div:"",FS.season!=="all"?sLbl(FS.season):"",FS.game!=="all"?String(FS.game).split(":")[0]:""].filter(Boolean).join(" · ");
+REDRAW.push(()=>{const l=fLabel();document.querySelectorAll("[data-fvn]").forEach(el=>{el.hidden=!l;el.innerHTML=l?`Filtered: <b>${esc(l)}</b> <button type="button" class="fvx">Clear filters</button>`:"";});});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".fvx"))$("f-reset").click();});
 function drawTiles(){
  const games=G.filter(g=>(FS.season==="all"||sKey(g)===FS.season)&&(FS.game==="all"||g.title===FS.game)).sort((a,b)=>a.date.localeCompare(b.date));
  const rows=games.flatMap(g=>g.results.filter(r=>FS.div==="all"?true:(DIVOF[r.player]||[]).includes(FS.div)).map(r=>({...r,title:g.title,date:g.date})));
@@ -637,7 +656,7 @@ function fillGames(){
  $("f-season").innerHTML=`<option value="all">All seasons</option>`+ss.map(k=>`<option value="${esc(k)}">${esc(sLbl(k))}</option>`).join("");
  fillGames();
  const on=()=>{FS.div=$("f-div").value;FS.season=$("f-season").value;FS.game=$("f-game").value;fillGames();FS.game=$("f-game").value;
-  $("f-reset").hidden=FS.div==="all"&&FS.season==="all"&&FS.game==="all";drawTiles();fsum();};
+  $("f-reset").hidden=FS.div==="all"&&FS.season==="all"&&FS.game==="all";drawTiles();fsum();REDRAW.forEach(f=>f());};
  const fsum=()=>{const n=[FS.div,FS.season,FS.game].filter(v=>v!=="all").length;$("fsum").textContent=n?`· ${n} on`:"";};
  const setF=o=>{$("hfilt").hidden=!o;$("ftog").setAttribute("aria-expanded",String(o));try{localStorage.setItem("xu-filters",o?"1":"0")}catch(_){}};
  try{if(localStorage.getItem("xu-filters")==="1")setF(true);}catch(_){}
@@ -652,8 +671,8 @@ function fillGames(){
 /* form & streaks */
 const shortT=t=>String(t||"").split(":")[0];
 const ordT=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
-const FORM=name=>{
- const xs=G.filter(g=>g.results.some(r=>r.player===name)).sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)))
+const FORM=(name,gs=G)=>{
+ const xs=gs.filter(g=>g.results.some(r=>r.player===name)).sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)))
   .map(g=>({g,place:g.results.find(r=>r.player===name).place,seats:g.results.length}));
  const run=f=>{let n=0;for(let i=xs.length-1;i>=0&&f(xs[i]);i--)n++;return n};
  const top=x=>x.place<=Math.ceil(x.seats/2);
@@ -666,9 +685,9 @@ const FORM=name=>{
  else if(nw>=4)badge={k:"cold",t:`${nw} games without a win`};
  return {xs,last5:xs.slice(-5),badge};
 };
-const formDots=(name,big)=>{const f=FORM(name);if(!f.xs.length)return "";
+const formDots=(name,big,gs)=>{const f=FORM(name,gs);if(!f.xs.length)return "";
  return `<span class="form${big?" big":""}" role="img" aria-label="Last ${f.last5.length===1?"result":f.last5.length+" results"}, oldest first: ${f.last5.map(x=>ordT(x.place)).join(", ")}">${f.last5.map(x=>`<i class="fdot p${Math.min(x.place,4)}" title="${ordT(x.place)} of ${x.seats} · ${esc(shortT(x.g.title))} · ${fd(x.g.date)}">${x.place}</i>`).join("")}</span>`;};
-const formBadge=name=>{const b=FORM(name).badge;return b?`<span class="fb ${b.k}">${b.k==="hot"?"▲ ":b.k==="cold"?"▼ ":""}${esc(b.t)}</span>`:""};
+const formBadge=(name,gs)=>{const b=FORM(name,gs).badge;return b?`<span class="fb ${b.k}">${b.k==="hot"?"▲ ":b.k==="cold"?"▼ ":""}${esc(b.t)}</span>`:""};
 window.__XU_FORM={dots:formDots,badge:formBadge,form:FORM};
 
 /* new this week */
@@ -704,36 +723,65 @@ window.__XU_FORM={dots:formDots,badge:formBadge,form:FORM};
   +ts.map(t=>`<a class="hubp gm-link" href="#title-${slug(t)}">${esc(shortT(t))}</a>`).join("");
 }
 
-/* player cards */
-$("pcs").innerHTML=P.map((p,i)=>{
- const mine=A.filter(a=>a.earners.includes(p.name));
- const last=G.filter(g=>g.results.some(r=>r.player===p.name)).sort((a,b)=>b.date.localeCompare(a.date))[0];
+/* player cards (follow the hero filters) */
+const statsIn=(name,V)=>{
+ const rs=V.rows.filter(r=>r.player===name);
+ return {games:rs.length,wins:rs.filter(r=>r.place===1).length,avgplace:rs.reduce((s,r)=>s+r.place,0)/rs.length,avggrowth:rs.reduce((s,r)=>s+(+r.growth||0),0)/rs.length,
+  peak:Math.max(...rs.map(r=>+r.after||0)),lifetime:rs.reduce((s,r)=>s+(+r.worth||0),0)};
+};
+const unlocksIn=(name,V)=>(D.unlocks||[]).filter(u=>u.player===name&&V.ids.has(u.game));
+function drawPC(){
+ const V=VIEW(),list=V.all?P:P.filter(p=>V.names.has(p.name));
+ if(!list.length){$("pcs").innerHTML=`<p class="lede">No players match these filters.</p>`;return;}
+ $("pcs").innerHTML=list.map(p=>{
+ const i=P.indexOf(p),s=V.all?p:statsIn(p.name,V),gs=V.all?G:V.games;
+ const mine=V.timed?[...new Set(unlocksIn(p.name,V).map(u=>u.ach))].map(n=>A.find(a=>a.name===n)).filter(Boolean):A.filter(a=>a.earners.includes(p.name));
+ const pts=mine.reduce((x,a)=>x+(+a.points||0),0);
+ const last=gs.filter(g=>g.results.some(r=>r.player===p.name)).sort((a,b)=>b.date.localeCompare(a.date))[0];
  return `<article class="pc"><header style="background:${colors[i%colors.length]}">
  <a class="pl-link avl" href="#player-${slug(p.name)}" aria-label="${esc(p.name)}'s profile">${PH[p.name]?`<img class="av" data-av="${esc(p.name)}" src="${PH[p.name]}" alt="">`:`<div class="av" data-av="${esc(p.name)}">${esc(p.name[0])}</div>`}</a><div><h3><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a></h3><p>Rank ${p.rank} · Elo ${n0(p.elo)}</p>${p.division?`<p class="div">${esc(p.division)}</p>`:""}</div></header>
- <div class="pform"><small>Form</small>${formDots(p.name)||'<span style="color:var(--mute)">No games yet</span>'}${formBadge(p.name)}</div>
+ <div class="pform"><small>Form</small>${formDots(p.name,false,gs)||'<span style="color:var(--mute)">No games yet</span>'}${formBadge(p.name,gs)}</div>
  <div class="stats">
- <div><small>Games</small><b>${p.games}</b></div><div><small>Wins</small><b>${p.wins}</b></div><div><small>Avg place</small><b>${(+p.avgplace).toFixed(1)}</b></div>
- <div><small>Avg growth</small><b>${(+p.avggrowth).toFixed(1)}x</b></div><div><small>Peak Elo</small><b>${n0(p.peak)}</b></div><div><small>Net worth</small><b>${usd(p.lifetime)}</b></div>
+ <div><small>Games</small><b>${s.games}</b></div><div><small>Wins</small><b>${s.wins}</b></div><div><small>Avg place</small><b>${(+s.avgplace).toFixed(1)}</b></div>
+ <div><small>Avg growth</small><b>${(+s.avggrowth).toFixed(1)}x</b></div><div><small>Peak Elo</small><b>${n0(s.peak)}</b></div><div><small>Net worth</small><b>${usd(s.lifetime)}</b></div>
  </div><footer>
- <small style="color:var(--mute)">${p.achCount} of ${A.length} achievements · ${p.achPts} pts</small>
- <div class="xp"><i style="width:${(p.achCount/A.length*100).toFixed(1)}%"></i></div>
+ <small style="color:var(--mute)">${mine.length} of ${A.length} achievements${V.timed?" unlocked in these games":""} · ${pts} pts</small>
+ <div class="xp"><i style="width:${(mine.length/A.length*100).toFixed(1)}%"></i></div>
  <div class="badges">${mine.map(a=>`<span class="bd ${a.tier}">${esc(a.name)}</span>`).join("")}</div>
- <p class="meta">Rarest: ${esc(p.rarest||"none yet")}${last?" · Last played "+fd(last.date):""}</p>
+ <p class="meta">${V.timed?"":`Rarest: ${esc(p.rarest||"none yet")}`}${last?(V.timed?"":" · ")+"Last played "+fd(last.date):""}</p>
  </footer></article>`}).join("");
+}
+REDRAW.push(drawPC);drawPC();
 
-/* leaderboard */
-const lo=Math.min(...P.map(p=>p.elo)), hi=Math.max(...P.map(p=>p.elo));
-$("lb").innerHTML=P.map(p=>`<div class="row"><span class="rk">${p.rank}</span><span class="nm"><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a><small>${p.wins} win${p.wins==1?"":"s"} in ${p.games}</small>${formDots(p.name)}</span>
+/* leaderboard (filtered: rating after each player's last game in view) */
+function drawLB(){
+ const V=VIEW();
+ let L=P;
+ if(!V.all){
+  const rs=[...V.rows].sort((a,b)=>a.date.localeCompare(b.date)||String(a.gid).localeCompare(String(b.gid)));
+  L=[...V.names].map(n=>{const m=rs.filter(r=>r.player===n);return {name:n,elo:+m[m.length-1].after,peak:Math.max(...m.map(r=>+r.after)),wins:m.filter(r=>r.place===1).length,games:m.length};})
+   .sort((a,b)=>b.elo-a.elo).map((x,i)=>({...x,rank:i+1}));
+ }
+ $("lb-note").hidden=V.all;
+ if(!L.length){$("lb").innerHTML=`<p class="lede">No players match these filters.</p>`;return;}
+ const lo=Math.min(...L.map(p=>p.elo)), hi=Math.max(...L.map(p=>p.elo)),gs=V.all?G:V.games;
+ $("lb").innerHTML=L.map(p=>`<div class="row"><span class="rk">${p.rank}</span><span class="nm"><a class="pl-link" href="#player-${slug(p.name)}">${esc(p.name)}</a><small>${p.wins} win${p.wins==1?"":"s"} in ${p.games}</small>${formDots(p.name,false,gs)}</span>
 <div class="bar"><i style="width:${(8+92*(p.elo-lo)/((hi-lo)||1)).toFixed(1)}%"></i></div><span class="el">${n0(p.elo)}<small>peak ${n0(p.peak)}</small></span></div>`).join("");
+}
+REDRAW.push(drawLB);drawLB();
 
 /* achievements */
 const N=P.length;
 let mode="all";
 const order={Gold:0,Silver:1,Bronze:2};
+const whoIn=(a,V)=>V.all?a.earners:V.timed?[...new Set((D.unlocks||[]).filter(u=>u.ach===a.name&&V.ids.has(u.game)&&V.names.has(u.player)).map(u=>u.player))]:a.earners.filter(n=>V.names.has(n));
 function drawA(){
- const list=A.filter(a=>mode==="all"||(mode==="earned"?a.earners.length:!a.earners.length))
+ const V=VIEW(),NV=V.all?N:(V.names.size||1),AV=A.map(a=>({...a,earners:whoIn(a,V)}));
+ const got=AV.filter(a=>a.earners.length).length;
+ [["all","All "+A.length],["earned",(V.timed?"Unlocked here ":"Unlocked ")+got],["locked","Still open "+(A.length-got)]].forEach(([k,l])=>{const b=$("f-"+k);if(b)b.textContent=l;});
+ const list=AV.filter(a=>mode==="all"||(mode==="earned"?a.earners.length:!a.earners.length))
   .sort((a,b)=>b.earners.length-a.earners.length||order[a.tier]-order[b.tier]);
- $("al").innerHTML=list.map(a=>{const r=a.earners.length/N;return `<div class="ac${a.earners.length?"":" locked"}">
+ $("al").innerHTML=list.map(a=>{const r=a.earners.length/NV;return `<div class="ac${a.earners.length?"":" locked"}">
  <div class="ic" aria-hidden="true">${esc(a.icon)}</div>
  <div><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p>
  <div class="who">${a.earners.length?esc(a.earners.join(", ")):"Nobody yet"}</div>
@@ -745,7 +793,7 @@ $("filt").innerHTML=[["all","All "+A.length],["earned","Unlocked "+earned],["loc
  .map(([k,l])=>`<button type="button" id="f-${k}" data-k="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
 $("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.k;
  for(const x of $("filt").children)x.setAttribute("aria-pressed",x===b);drawA()});
-drawA();
+REDRAW.push(drawA);drawA();
 
 /* achievements: Trophies | Timeline view switch */
 {
@@ -756,24 +804,29 @@ drawA();
 }
 /* unlock timeline */
 {
- const U=(D.unlocks||[]).filter(u=>P.some(p=>p.name===u.player)),AB=Object.fromEntries(A.map(a=>[a.name,a]));
- const groups=[];U.forEach(u=>{let g=groups.find(x=>x.game===u.game);if(!g)groups.push(g={game:u.game,date:u.date,title:u.title,items:[]});g.items.push(u);});
- groups.sort((a,b)=>b.date.localeCompare(a.date)||b.game.localeCompare(a.game));
+ const U0=(D.unlocks||[]).filter(u=>P.some(p=>p.name===u.player)),AB=Object.fromEntries(A.map(a=>[a.name,a]));
+ let groups=[];
+ const regroup=()=>{const V=VIEW();groups=[];U0.filter(u=>V.all||(V.ids.has(u.game)&&V.names.has(u.player))).forEach(u=>{let g=groups.find(x=>x.game===u.game);if(!g)groups.push(g={game:u.game,date:u.date,title:u.title,items:[]});g.items.push(u);});
+  groups.sort((a,b)=>b.date.localeCompare(a.date)||b.game.localeCompare(a.game));};
  const tord={Gold:0,Silver:1,Bronze:2};
  let all=false;
  const draw=()=>{
-  if(!groups.length){$("tl").innerHTML=`<p class="lede">Nothing unlocked yet.</p>`;return;}
+  regroup();
+  if(!groups.length){$("tl").innerHTML=`<p class="lede">${VIEW().all?"Nothing unlocked yet.":"No unlocks match these filters."}</p>`;return;}
   $("tl").innerHTML=(all?groups:groups.slice(0,2)).map(g=>`<div class="tlg"><div class="tld"><b>${fd(g.date)}</b><a class="gm-link" href="#game-${slug(g.game)}">${esc(shortT(g.title))}</a><small>${g.items.length} unlock${g.items.length===1?"":"s"}</small></div>
   <ul>${[...g.items].sort((x,y)=>(tord[(AB[x.ach]||{}).tier]??3)-(tord[(AB[y.ach]||{}).tier]??3)).map(u=>{const a=AB[u.ach]||{},rare=(a.earners||[]).length===1;
    return `<li class="${rare?"rare":""}"><span class="ic" aria-hidden="true">${esc(a.icon||"")}</span>${window.__XU_AV(u.player,30)}<span><b><a class="pl-link" href="#player-${slug(u.player)}">${esc(u.player)}</a></b> unlocked <b>${esc(u.ach)}</b>${a.tier?`<span class="bd ${a.tier}">${esc(a.tier)}</span>`:""}${rare?`<span class="rr">Rare · only holder</span>`:""}<small>${esc(a.desc||"")}</small></span></li>`}).join("")}</ul></div>`).join("")
   +(groups.length>2?`<button type="button" class="tlmore" id="tlmore" aria-expanded="${all}">${all?"Show less":`Show all ${groups.length} game nights`}</button>`:"");
  };
  $("tl").addEventListener("click",e=>{if(e.target.closest("#tlmore")){all=!all;draw();$("tlmore").focus();}});
- draw();
+ REDRAW.push(draw);draw();
 }
 
-/* games */
-$("gl").innerHTML=[...G].sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
+/* games (follow the hero filters) */
+function drawGL(){
+const V=VIEW();
+if(!V.games.length){$("gl").innerHTML=`<p class="lede">No games match these filters.</p>`;return;}
+$("gl").innerHTML=[...V.games].sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
  const mx=Math.max(...g.results.map(r=>r.worth));
  return `<article class="gm">${IMG[g.id]?`<a class="gm-link gm-img" href="#game-${slug(g.id)}" tabindex="-1" aria-hidden="true"><img src="${IMG[g.id]}" alt="End-of-game board for ${esc(g.title)}" loading="lazy"></a>`:""}
  <div class="gb"><h3><a class="gm-link" href="#game-${slug(g.id)}">${esc(g.title)}</a></h3><p class="sub">${fd(g.date)} · Season ${esc(g.season)} · ${g.results.length} players · $${g.capital} starting capital</p>
@@ -781,6 +834,8 @@ $("gl").innerHTML=[...G].sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
  <div class="bar"><i style="width:${(r.worth/mx*100).toFixed(1)}%"></i></div><span class="v">${usd(r.worth)}</span>
  <span class="${r.change>=0?"up":"dn"}">${r.change>=0?"+":""}${r.change.toFixed(1)}</span></div>`).join("")}</div>
  <div class="k"><span>Winning growth: ${g.results[0].growth.toFixed(1)}x</span><span>Last column: Elo change</span><a class="gm-link" href="#title-${slug(g.title)}">All ${esc(shortT(g.title))} plays →</a></div></div></article>`}).join("");
+}
+REDRAW.push(drawGL);drawGL();
 
 $("upd").textContent=fd(D.updated);
 }

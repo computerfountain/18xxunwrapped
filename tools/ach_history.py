@@ -49,7 +49,8 @@ def _games(wb):
 def _earners(path):
     A = openpyxl.load_workbook(path, data_only=True)["Achievements"]
     out = {}
-    for r in range(22, 200):
+    first = next(r for r in range(1, 200) if A.cell(r, 1).value == "Icon" and A.cell(r, 2).value == "Achievement") + 1
+    for r in range(first, 300):
         nm = A.cell(r, 2).value
         if not nm:
             break

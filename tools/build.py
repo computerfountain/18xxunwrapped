@@ -135,7 +135,8 @@ def site_data(path):
         for k in ("elo", "peak", "low", "avggrowth", "avgpct", "avgplace", "winrate"):
             p[k] = round(p[k], 3) if isinstance(p[k], (int, float)) else p[k]
     ach = []
-    for r in range(22, 200):
+    first = next(r for r in range(1, 200) if A.cell(r, 1).value == "Icon" and A.cell(r, 2).value == "Achievement") + 1
+    for r in range(first, 300):
         nm = A.cell(r, 2).value
         if not nm:
             break
