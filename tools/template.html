@@ -1179,7 +1179,7 @@ function render(p){
  <h1>${esc(p.name)}</h1><p class="lead">${p.wins} ${p.wins===1?"win":"wins"} from ${p.games} ${p.games===1?"game":"games"}, ${(+p.avggrowth).toFixed(1)}x average growth and an Elo of ${n0(p.elo)}.</p>${window.__XU_FORM&&s.rows.length?`<div class="pfm"><b>Form</b>${window.__XU_FORM.dots(p.name,true)}${window.__XU_FORM.badge(p.name)}</div>`:""}</div>
  <div>${card}<div class="flip">Tap the card to flip it</div><div class="shrw"><button type="button" class="shr" id="shr-p">Share card</button></div></div></div></div></header>
  <section class="sheet" id="sheet"><div class="wrap"><div class="shh"><h2>${esc(p.name)}'s stat sheet</h2><div class="cseg big" role="group" aria-label="Stats by"><button type="button" data-mode="games" aria-pressed="true">Games</button><button type="button" data-mode="seasons" aria-pressed="false">Seasons</button></div></div><div class="scroll" id="stab"></div></div></section>
- <section class="wr"><div class="wrap"><h2>Results, unwrapped</h2><p class="lede">The highlights of your rail career so far.</p>
+ <section class="wr"><div class="wrap"><h2>Results, unwrapped</h2><p class="lede">The highlights of your game scores so far.</p>
  <div class="slides" id="slides">${slides(p,s,col)}</div></div></section>
  ${passport(p,s,col)}
  <section class="ps"><div class="wrap"><h2>Elo journey</h2><p class="lede">Rating after each game. Yellow dots are wins; the dashed line is the 1,500 start.</p><div class="chart"><svg id="elo-svg" role="img" aria-label="Elo rating after each game"></svg></div></div></section>
