@@ -73,3 +73,12 @@ Access rules live in the database (row-level security), not in the page: approve
 ## Link previews on the bulletin board
 
 `functions/link-preview/` is a Supabase Edge Function (deployed as `link-preview`). When a member posts, the page sends the first non-YouTube link to it; it fetches that page's title, description and image (Open Graph tags) and the preview is saved with the post (`posts.preview`). It only answers signed-in members and refuses private or internal addresses. Some sites block automated fetches, so their links post without a card. BoardGameGeek is one, so BGG game links (`/boardgame/<id>`, `/boardgameexpansion/<id>`) are handled by `bgg.js` through BGG's official XML API2 instead. That needs a free BGG application token stored as the function secret `BGG_TOKEN`; without it, BGG links post without a card. BGG's API terms: non-commercial use, credit BoardGameGeek (the card says BoardGameGeek), don't alter the data. Redeploy with the Supabase connector's deploy_edge_function, or `supabase functions deploy link-preview`.
+
+
+## Display names
+
+Players with an approved claim can set a display name on their Account page (table `player_names` in
+`supabase.sql`). The website shows it everywhere in place of the roster name; the workbook and the league
+records keep the roster name, and links using the roster name still open the profile. The admin can reset a
+display name from the Account page. The database refuses a name that belongs to another player, using the
+private `roster` table. Add new players' roster names to it when they join (they are not stored in this repo).

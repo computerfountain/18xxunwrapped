@@ -116,7 +116,7 @@ async function open(pw){
  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u(D.v)},key,u(D.c));
  return new TextDecoder().decode(pt);
 }
-function show(html){document.open();document.write(html);document.close();}
+function show(html){window.__XU_HTML=html;document.open();document.write(html);document.close();}
 const msg=document.getElementById("msg");
 document.getElementById("f").addEventListener("submit",async e=>{
  e.preventDefault();const pw=document.getElementById("pw").value;msg.textContent="Unlocking…";

@@ -7,6 +7,7 @@
 --   * Avatars can be read by anyone who has the site's (passcode-protected) Supabase key.
 --   * Board posts and photos can only be read by approved players and the admin.
 --   * Authors can delete their own posts; the admin can delete any post.
+--   * A player with an approved claim can choose a display name; the admin can reset it.
 
 -- ---------- admins ----------
 create table if not exists public.admins (
@@ -124,6 +125,57 @@ grant usage on all sequences in schema public to authenticated;
 revoke execute on function public.is_admin(), public.my_player(), public.taken_players(), public.posts_stamp() from public, anon;
 revoke execute on function public.posts_stamp() from authenticated;
 grant execute on function public.is_admin(), public.my_player(), public.taken_players() to authenticated;
+
+-- ---------- display names ----------
+-- An approved player can choose the name the website shows for them. League records keep the original
+-- roster name (the "player" column), so stats never split. The admin can reset anyone's display name.
+create table if not exists public.player_names (
+  player text primary key,
+  display_name text not null check (char_length(display_name) between 2 and 24
+                                    and display_name ~ '^[[:alnum:]][[:alnum:] .''’_-]*$'),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists player_names_unique on public.player_names (lower(display_name));
+
+-- The league's roster names, used only by the check below. Nobody can read it through the API.
+-- It is filled from the workbook's roster (Start Here) when new players join; names are not kept in this file.
+create table if not exists public.roster (player text primary key);
+alter table public.roster enable row level security;
+revoke all on public.roster from anon, authenticated;
+
+-- Tidy the name, stamp who set it, and refuse a name that belongs to another player.
+create or replace function public.player_names_stamp() returns trigger
+  language plpgsql security definer set search_path = public
+  as $$ begin
+    new.display_name := btrim(regexp_replace(new.display_name, '\s+', ' ', 'g'));
+    new.user_id := auth.uid();
+    new.updated_at := now();
+    if exists (select 1 from roster where lower(player) = lower(new.display_name) and player <> new.player)
+       or exists (select 1 from claims where lower(player) = lower(new.display_name) and player <> new.player)
+       or exists (select 1 from player_names where lower(player) = lower(new.display_name) and player <> new.player) then
+      raise exception 'That name belongs to another player.' using errcode = '23505';
+    end if;
+    return new;
+  end $$;
+drop trigger if exists player_names_stamp on public.player_names;
+create trigger player_names_stamp before insert or update on public.player_names for each row execute function public.player_names_stamp();
+
+alter table public.player_names enable row level security;
+drop policy if exists "names: readable with the site key" on public.player_names;
+create policy "names: readable with the site key" on public.player_names for select to anon, authenticated using (true);
+drop policy if exists "names: owner sets" on public.player_names;
+create policy "names: owner sets" on public.player_names for insert to authenticated
+  with check (player = public.my_player());
+drop policy if exists "names: owner changes" on public.player_names;
+create policy "names: owner changes" on public.player_names for update to authenticated
+  using (player = public.my_player()) with check (player = public.my_player());
+drop policy if exists "names: owner or admin removes" on public.player_names;
+create policy "names: owner or admin removes" on public.player_names for delete to authenticated
+  using (player = public.my_player() or public.is_admin());
+grant select on public.player_names to anon;
+grant select, insert, update, delete on public.player_names to authenticated;
+revoke execute on function public.player_names_stamp() from public, anon, authenticated;
 
 -- ---------- photo storage ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values

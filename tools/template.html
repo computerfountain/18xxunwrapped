@@ -587,6 +587,23 @@ body.xl #xlv{display:block}body.xl #sty{display:none}body.xl{background:#15171e}
 {
 const D={"players":[],"games":[],"achievements":[]};
 Object.assign(D,__DATA__);window.__XU_D=D;
+/* display names: approved players can choose how the site shows them; the workbook keeps the roster name */
+{
+ let raw={};try{raw=JSON.parse(localStorage.getItem("xu-dn")||"{}")||{}}catch(_){}
+ window.__XU_DN0=raw;
+ const roster=new Set([...(D.players||[]).map(p=>p.name),...(D.roster||[])]),seen=new Set(),ok={};
+ Object.keys(raw).sort().forEach(c=>{const d=String(raw[c]||"").trim(),k=d.toLowerCase();
+  if(!roster.has(c)||!d||d===c||seen.has(k)||[...roster].some(n=>n!==c&&n.toLowerCase()===k))return;seen.add(k);ok[c]=d;});
+ const f=n=>ok[n]||n,canon={},disp={};
+ roster.forEach(n=>{disp[n]=f(n);canon[f(n)]=n;});
+ window.__XU_DISP=n=>disp[n]||n;window.__XU_CANON=n=>canon[n]||n;window.__XU_NAMES=ok;
+ (D.players||[]).forEach(p=>{p.name=f(p.name)});
+ (D.games||[]).forEach(g=>(g.results||[]).forEach(r=>{r.player=f(r.player)}));
+ (D.achievements||[]).forEach(a=>{a.earners=(a.earners||[]).map(f)});
+ (D.unlocks||[]).forEach(u=>{u.player=f(u.player)});
+ D.roster=(D.roster||[]).map(f);
+ const ph={};Object.keys(D.photos||{}).forEach(k=>{ph[f(k)]=D.photos[k]});D.photos=ph;
+}
 const IMG=__IMGS__;window.__XU_IMG=IMG;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -846,6 +863,7 @@ const D=window.__XU_D;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const T=D.titles||{};
+const CN=window.__XU_CANON||(n=>n);
 $("s-title").innerHTML='<option value="">Choose a title</option>'+Object.keys(T).map(t=>`<option>${esc(t)}</option>`).join("");
 $("names").innerHTML=(D.roster||[]).map(n=>`<option value="${esc(n)}">`).join("");
 $("s-id").value=D.nextId||"";
@@ -862,7 +880,7 @@ for(let k=0;k<3;k++)row();
 $("s-add").addEventListener("click",()=>{row();upd();});
 $("rows").addEventListener("click",e=>{const b=e.target.closest(".x");if(b&&$("rows").children.length>1){b.parentElement.remove();upd();}});
 function collect(){
- const res=[...$("rows").children].map(el=>{const i=el.dataset.i;return{player:$("p-n"+i).value.trim(),worth:$("p-w"+i).value===""?null:Number($("p-w"+i).value),
+ const res=[...$("rows").children].map(el=>{const i=el.dataset.i,nm=$("p-n"+i).value.trim(),hit=(D.roster||[]).find(x=>x.toLowerCase()===nm.toLowerCase());return{player:hit?CN(hit):nm,worth:$("p-w"+i).value===""?null:Number($("p-w"+i).value),
   company:$("p-c"+i).value.trim(),forced:$("p-f"+i).value===""?0:Number($("p-f"+i).value)}}).filter(r=>r.player||r.worth!==null);
  return{id:$("s-id").value,date:$("s-date").value,title:$("s-title").value,season:$("s-season").value===""?null:Number($("s-season").value),
   complete:$("s-done").checked,notes:$("s-notes").value.trim(),photo:$("s-photo").checked,results:res};}
@@ -874,7 +892,7 @@ function upd(){
  g.results.forEach((r,k)=>{if(!r.player)w.push(`Row ${k+1}: add a name.`);if(r.worth===null)w.push(`${r.player||"Row "+(k+1)}: add a final net worth.`);});
  const names=g.results.map(r=>r.player.toLowerCase()).filter(Boolean);
  if(new Set(names).size!==names.length)w.push("A player is listed twice.");
- const fresh=g.results.map(r=>r.player).filter(p=>p&&!(D.roster||[]).some(x=>x.toLowerCase()===p.toLowerCase()));
+ const fresh=g.results.map(r=>r.player).filter(p=>p&&!(D.roster||[]).some(x=>x.toLowerCase()===p.toLowerCase()||CN(x).toLowerCase()===p.toLowerCase()));
  if(g.title&&T[g.title]&&T[g.title].length&&g.results.length>=2&&!T[g.title].includes(g.results.length))w.push(`Game Setup has no ${g.results.length}-player row for ${g.title}, so starting capital and growth numbers won't fill in.`);
  const sorted=[...g.results].filter(r=>r.worth!==null).sort((a,b)=>b.worth-a.worth);
  const ties=sorted.length>1&&sorted[0].worth===sorted[1].worth;
@@ -913,7 +931,8 @@ const D=window.__XU_D,P=D.players||[],SB=D.sb;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const AV=(n,s,l)=>window.__XU_AV?window.__XU_AV(n,s,l):"";
+const DSP=n=>window.__XU_DISP?window.__XU_DISP(n):n,CAN=n=>window.__XU_CANON?window.__XU_CANON(n):n;
+const AV=(n,s,l)=>window.__XU_AV?window.__XU_AV(DSP(n),s,l):"";
 window.__XU_SUB=window.__XU_SUB||{};
 if(SB&&SB.url&&SB.key){
  const ORIG=window.__XU_ORIGPH||{};
@@ -925,9 +944,16 @@ if(SB&&SB.url&&SB.key){
   names.forEach(n=>{const u=map[n]||ORIG[n]||null;if((D.photos[n]||null)!==u){if(u)D.photos[n]=u;else delete D.photos[n];swap(n);}});
   window.__XU_AVO=map;try{localStorage.setItem("xu-av",JSON.stringify(map))}catch(_){}};
  const loadAv=()=>fetch(`${SB.url}/rest/v1/player_avatars?select=player,url`,{headers:{apikey:SB.key}})
-  .then(r=>r.ok?r.json():[]).then(rows=>{const m={};(rows||[]).forEach(r=>{if(P.some(p=>p.name===r.player))m[r.player]=r.url});applyAv(m);}).catch(()=>{});
+  .then(r=>r.ok?r.json():[]).then(rows=>{const m={};(rows||[]).forEach(r=>{const d=DSP(r.player);if(P.some(p=>p.name===d))m[d]=r.url});applyAv(m);}).catch(()=>{});
  window.__XU_AVO=(()=>{try{return JSON.parse(localStorage.getItem("xu-av")||"{}")}catch(_){return {}}})();
  loadAv();
+ /* display names: kept in this browser so the page draws with them straight away; refreshed here */
+ const sameMap=(a,b)=>JSON.stringify(Object.keys(a).sort().map(k=>[k,a[k]]))===JSON.stringify(Object.keys(b).sort().map(k=>[k,b[k]]));
+ const redraw=()=>{if(!window.__XU_HTML)return false;try{localStorage.removeItem("xu-av")}catch(_){}const h=window.__XU_HTML;document.open();document.write(h);document.close();return true;};
+ const saveNames=m=>{try{localStorage.setItem("xu-dn",JSON.stringify(m));return localStorage.getItem("xu-dn")===JSON.stringify(m)}catch(_){return false}};
+ window.__XU_SETNAMES=m=>{if(sameMap(m,window.__XU_DN0||{}))return false;return saveNames(m)&&redraw();};
+ fetch(`${SB.url}/rest/v1/player_names?select=player,display_name`,{headers:{apikey:SB.key}})
+  .then(r=>r.ok?r.json():null).then(rows=>{if(!rows)return;const m={};rows.forEach(r=>{m[r.player]=r.display_name});window.__XU_SETNAMES(m);}).catch(()=>{});
 
  /* the Supabase library loads only when needed */
  let cp=null;
@@ -949,8 +975,8 @@ if(SB&&SB.url&&SB.key){
  /* nav */
  const nav=()=>{const a=$("acct"),b=$("nboard");if(!a)return;a.hidden=false;
   if(!ST||!ST.session){a.textContent="Sign in";b.hidden=true;}
-  else{a.innerHTML=ST.player?`${AV(ST.player,24,false)}<span>${esc(ST.player)}</span>`:"Account";b.hidden=!(ST.player||ST.admin);}
-  const m=$("m-acct");if(m)m.textContent=ST&&ST.session?(ST.player?`Account · ${ST.player}`:"Account"):"Sign in";};
+  else{a.innerHTML=ST.player?`${AV(ST.player,24,false)}<span>${esc(DSP(ST.player))}</span>`:"Account";b.hidden=!(ST.player||ST.admin);}
+  const m=$("m-acct");if(m)m.textContent=ST&&ST.session?(ST.player?`Account · ${DSP(ST.player)}`:"Account"):"Sign in";};
  nav();
  const hasSession=()=>{try{return !!localStorage.getItem("xu-auth")}catch(_){return false}};
  const fromEmail=/[?&]code=/.test(location.search)||/[?&]error_description=/.test(location.search);
@@ -987,22 +1013,23 @@ if(SB&&SB.url&&SB.key){
      const {error}=await st.c.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
      b.disabled=false;$("acc-msg").innerHTML=error?`<span class="acc-err">${esc(error.message)}</span>`:`Check your inbox at <b>${esc(em)}</b>. The link signs you in on this device.`;});
     return;}
-   const opts=P.map(p=>p.name).filter(n=>!st.taken.some(t=>t.player===n));
+   const opts=P.map(p=>p.name).filter(n=>!st.taken.some(t=>t.player===CAN(n)));
    const cl=st.claim;let me="";
    if(st.player){
-    const has=!!(window.__XU_AVO||{})[st.player];
-    me=`<div class="accme">${AV(st.player,96,false)}<div><h2>${esc(st.player)}</h2><p>This is your profile. <a class="gm-link" href="#player-${slug(st.player)}">Open it</a> · <a href="#board">Bulletin board</a></p></div></div>
+    const has=!!(window.__XU_AVO||{})[DSP(st.player)],dn=DSP(st.player),renamed=dn!==st.player;
+    me=`<div class="accme">${AV(st.player,96,false)}<div><h2>${esc(dn)}</h2><p>This is your profile. <a class="gm-link" href="#player-${slug(dn)}">Open it</a> · <a href="#board">Bulletin board</a></p></div></div>
+    <form class="accf" id="acc-dn"><label for="acc-dnin">Display name</label><p class="acc-note">How the site shows you everywhere. Your results stay filed under <b>${esc(st.player)}</b> in the league records.</p><div class="accrow"><input id="acc-dnin" maxlength="24" autocomplete="nickname" value="${esc(dn)}" required><button type="submit">Save</button>${renamed?`<button type="button" class="ghost" id="acc-dnreset">Use ${esc(st.player)}</button>`:""}</div><p class="acc-note" id="acc-dnmsg" aria-live="polite"></p></form>
     <form class="accf" id="acc-av"><label for="acc-file">New avatar</label><p class="acc-note">Square photos work best. Anything else is cropped to the middle.</p><div class="accrow"><input id="acc-file" type="file" accept="image/*" required><button type="submit">Upload</button>${has?`<button type="button" class="ghost" id="acc-rm">Use the default</button>`:""}</div><p id="acc-avmsg" role="status"></p></form>`;
    }else if(cl&&cl.status==="pending"){
-    me=`<div class="accbox"><h2>Waiting for approval</h2><p>You've asked to claim <b>${esc(cl.player)}</b>. The league admin will approve it soon.</p><button type="button" class="ghost" id="acc-wd">Withdraw the request</button></div>`;
+    me=`<div class="accbox"><h2>Waiting for approval</h2><p>You've asked to claim <b>${esc(DSP(cl.player))}</b>. The league admin will approve it soon.</p><button type="button" class="ghost" id="acc-wd">Withdraw the request</button></div>`;
    }else{
-    me=`<form class="accf" id="acc-claim">${cl&&cl.status==="declined"?`<p class="acc-err">Your request for ${esc(cl.player)} was declined.</p>`:""}<label for="acc-pl">Which player are you?</label><div class="accrow"><select id="acc-pl" required><option value="">Choose your name</option>${opts.map(n=>`<option>${esc(n)}</option>`).join("")}</select><button type="submit">Claim this profile</button></div><p class="acc-note">The league admin approves each claim before you can post or change an avatar.${opts.length?"":" Every profile has already been claimed."}</p></form>`;
+    me=`<form class="accf" id="acc-claim">${cl&&cl.status==="declined"?`<p class="acc-err">Your request for ${esc(DSP(cl.player))} was declined.</p>`:""}<label for="acc-pl">Which player are you?</label><div class="accrow"><select id="acc-pl" required><option value="">Choose your name</option>${opts.map(n=>`<option>${esc(n)}</option>`).join("")}</select><button type="submit">Claim this profile</button></div><p class="acc-note">The league admin approves each claim before you can post or change an avatar.${opts.length?"":" Every profile has already been claimed."}</p></form>`;
    }
    el.innerHTML=`<p class="acc-who">Signed in as <b>${esc(st.email)}</b> · <button type="button" class="linkb" id="acc-out">Sign out</button></p>${me}${st.admin?`<div id="acc-admin" class="accadm"><h2>Admin: profile claims</h2><p class="lede">Loading…</p></div>`:""}`;
    $("acc-out").addEventListener("click",async()=>{await st.c.auth.signOut();ST=null;nav();window.__XU_SUB.account.render();});
    if($("acc-wd"))$("acc-wd").addEventListener("click",async()=>{const {error}=await st.c.from("claims").delete().eq("id",cl.id);if(error)return fail(el,error);window.__XU_SUB.account.render();});
    if($("acc-claim"))$("acc-claim").addEventListener("submit",async e=>{e.preventDefault();const n=$("acc-pl").value;if(!n)return;
-    const {error}=await st.c.from("claims").insert({player:n});if(error)return fail(el,error.code==="23505"?"That profile has just been claimed, or you already have a request open.":error);window.__XU_SUB.account.render();});
+    const {error}=await st.c.from("claims").insert({player:CAN(n)});if(error)return fail(el,error.code==="23505"?"That profile has just been claimed, or you already have a request open.":error);window.__XU_SUB.account.render();});
    if($("acc-av")){
     $("acc-av").addEventListener("submit",async e=>{e.preventDefault();const f=$("acc-file").files[0],msg=$("acc-avmsg");if(!f)return;msg.textContent="Uploading…";
      try{const blob=await img2blob(f,512,true),path=`${st.uid}/${Date.now()}.jpg`;
@@ -1017,12 +1044,33 @@ if(SB&&SB.url&&SB.key){
      const {error}=await st.c.from("player_avatars").delete().eq("player",st.player);if(error)return fail(el,error);
      if(old.data&&old.data.path)st.c.storage.from("avatars").remove([old.data.path]);await loadAv();window.__XU_SUB.account.render();});
    }
+   if($("acc-dn")){
+    const msg=$("acc-dnmsg"),others=new Set();
+    P.forEach(p=>{if(CAN(p.name)!==st.player){others.add(p.name.toLowerCase());others.add(CAN(p.name).toLowerCase());}});(D.roster||[]).forEach(n=>{if(CAN(n)!==st.player){others.add(n.toLowerCase());others.add(CAN(n).toLowerCase());}});
+    const apply=async v=>{msg.textContent="Saving…";
+     const r=v===st.player?await st.c.from("player_names").delete().eq("player",st.player)
+      :await st.c.from("player_names").upsert({player:st.player,display_name:v},{onConflict:"player"});
+     if(r.error){msg.innerHTML=`<span class="acc-err">${esc(r.error.code==="23505"?"That name is already taken.":r.error.code==="23514"?"Use 2 to 24 letters, numbers, spaces, or . ' - _":r.error.message)}</span>`;return;}
+     const {data}=await st.c.from("player_names").select("player,display_name");const m={};(data||[]).forEach(x=>{m[x.player]=x.display_name});
+     try{localStorage.setItem("xu-after","#account")}catch(_){}
+     if(!(window.__XU_SETNAMES&&window.__XU_SETNAMES(m)))msg.textContent="Saved. Reload the page to see your new name everywhere.";};
+    $("acc-dn").addEventListener("submit",e=>{e.preventDefault();const v=$("acc-dnin").value.replace(/\s+/g," ").trim();
+     if(v.length<2||v.length>24||!/^[\p{L}\p{N}][\p{L}\p{N} .'’_-]*$/u.test(v)){msg.innerHTML=`<span class="acc-err">Use 2 to 24 letters, numbers, spaces, or . ' - _</span>`;return;}
+     if(others.has(v.toLowerCase())){msg.innerHTML=`<span class="acc-err">That's another player's name.</span>`;return;}
+     if(v===DSP(st.player)){msg.textContent="That's already your name.";return;}
+     apply(v);});
+    if($("acc-dnreset"))$("acc-dnreset").addEventListener("click",()=>apply(st.player));
+   }
    if(st.admin){
     st.c.from("claims").select("id,player,email,status,created_at").in("status",["pending","approved"]).order("created_at").then(({data,error})=>{const box=$("acc-admin");if(!box)return;if(error)return fail(box,error);
      const pend=data.filter(x=>x.status==="pending"),ok=data.filter(x=>x.status==="approved");
-     box.innerHTML=`<h2>Admin: profile claims</h2>${pend.length?`<ul class="accl">${pend.map(x=>`<li><span><b>${esc(x.player)}</b><small>${esc(x.email||"")} · asked ${new Date(x.created_at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small></span><span><button type="button" data-ok="${x.id}">Approve</button><button type="button" class="ghost" data-no="${x.id}">Decline</button></span></li>`).join("")}</ul>`:`<p class="acc-note">No requests waiting.</p>`}
-     <h3>Claimed profiles</h3>${ok.length?`<ul class="accl">${ok.map(x=>`<li><span><b>${esc(x.player)}</b><small>${esc(x.email||"")}</small></span><span><button type="button" class="ghost" data-no="${x.id}">Revoke</button></span></li>`).join("")}</ul>`:`<p class="acc-note">None yet.</p>`}`;
-     box.onclick=async e=>{const b=e.target.closest("button[data-ok],button[data-no]");if(!b)return;b.disabled=true;
+     box.innerHTML=`<h2>Admin: profile claims</h2>${pend.length?`<ul class="accl">${pend.map(x=>`<li><span><b>${esc(DSP(x.player))}${DSP(x.player)!==x.player?` (${esc(x.player)})`:""}</b><small>${esc(x.email||"")} · asked ${new Date(x.created_at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small></span><span><button type="button" data-ok="${x.id}">Approve</button><button type="button" class="ghost" data-no="${x.id}">Decline</button></span></li>`).join("")}</ul>`:`<p class="acc-note">No requests waiting.</p>`}
+     <h3>Claimed profiles</h3>${ok.length?`<ul class="accl">${ok.map(x=>`<li><span><b>${esc(DSP(x.player))}${DSP(x.player)!==x.player?` (${esc(x.player)})`:""}</b><small>${esc(x.email||"")}</small></span><span>${DSP(x.player)!==x.player?`<button type="button" class="ghost" data-dn="${esc(x.player)}">Reset name</button>`:""}<button type="button" class="ghost" data-no="${x.id}">Revoke</button></span></li>`).join("")}</ul>`:`<p class="acc-note">None yet.</p>`}`;
+     box.onclick=async e=>{const r=e.target.closest("button[data-dn]");
+      if(r){r.disabled=true;const {error}=await st.c.from("player_names").delete().eq("player",r.dataset.dn);if(error){r.disabled=false;return fail(box,error);}
+       const {data}=await st.c.from("player_names").select("player,display_name");const m={};(data||[]).forEach(x=>{m[x.player]=x.display_name});
+       try{localStorage.setItem("xu-after","#account")}catch(_){}if(!(window.__XU_SETNAMES&&window.__XU_SETNAMES(m)))window.__XU_SUB.account.render();return;}
+      const b=e.target.closest("button[data-ok],button[data-no]");if(!b)return;b.disabled=true;
       const {error}=await st.c.from("claims").update({status:b.dataset.ok?"approved":"declined",decided_at:new Date().toISOString()}).eq("id",b.dataset.ok||b.dataset.no);
       if(error){b.disabled=false;return fail(box,error.code==="23505"?"Someone else already holds that profile. Revoke theirs first.":error);}window.__XU_SUB.account.render();};});
    }
@@ -1056,7 +1104,7 @@ if(SB&&SB.url&&SB.key){
   const el=$("bb");page=0;
   state(true).then(st=>{if(!still("#board"))return;nav();
    if(!st.session){el.innerHTML=`<div class="accbox"><h2>Members only</h2><p>Sign in and claim your player profile to read and post.</p><a class="btnl" href="#account">Sign in</a></div>`;return;}
-   if(!st.player&&!st.admin){el.innerHTML=`<div class="accbox"><h2>Claim your profile first</h2><p>${st.claim&&st.claim.status==="pending"?`Your claim for ${esc(st.claim.player)} is waiting for approval.`:"Once the admin approves your claim you can read and post here."}</p><a class="btnl" href="#account">Go to your account</a></div>`;return;}
+   if(!st.player&&!st.admin){el.innerHTML=`<div class="accbox"><h2>Claim your profile first</h2><p>${st.claim&&st.claim.status==="pending"?`Your claim for ${esc(DSP(st.claim.player))} is waiting for approval.`:"Once the admin approves your claim you can read and post here."}</p><a class="btnl" href="#account">Go to your account</a></div>`;return;}
    el.innerHTML=`${st.player?`<form class="bbnew" id="bb-new"><div class="bbh">${AV(st.player,40,false)}<label for="bb-text" class="vh">Write a post</label><textarea id="bb-text" maxlength="4000" rows="3" placeholder="Post to the league…"></textarea></div>
     <div class="bbbar"><label class="bbph"><input type="file" id="bb-file" accept="image/*"><span>Add a photo</span></label><span id="bb-prev"></span><button type="submit">Post</button></div><p id="bb-msg" role="status"></p></form>`:`<p class="acc-note">You're signed in as the admin without a claimed profile, so you can read and moderate but not post.</p>`}
     <div class="bbtop"><button type="button" class="ghost" id="bb-ref">Refresh</button></div><div id="bb-feed"><p class="lede">Loading posts…</p></div>`;
@@ -1084,8 +1132,8 @@ if(SB&&SB.url&&SB.key){
   const paths=[...top,...(reps||[])].map(p=>p.image_path).filter(Boolean);const urls={};
   if(paths.length){const {data}=await st.c.storage.from("board").createSignedUrls(paths,3600);(data||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl});}
   const mine=p=>p.user_id===st.uid||st.admin;
-  const one=(p,reply)=>`<article class="bp${reply?" rp":""}" id="post-${p.id}"><header>${AV(p.player||"?",reply?30:40)}<div><b>${P.some(x=>x.name===p.player)?`<a class="pl-link" href="#player-${slug(p.player)}">${esc(p.player)}</a>`:esc(p.player||"Former member")}</b><time datetime="${esc(p.created_at)}" title="${esc(new Date(p.created_at).toLocaleString())}">${rel(p.created_at)}</time></div>${mine(p)?`<button type="button" class="linkb bpdel" data-del="${p.id}">Delete</button>`:""}</header>
-   ${p.body?`<p>${body(p.body)}</p>${ytEmbeds(p.body)}${card(p.preview)}`:""}${p.image_path&&urls[p.image_path]?`<a href="${esc(urls[p.image_path])}" target="_blank" rel="noopener"><img class="bpimg" src="${esc(urls[p.image_path])}" alt="Photo posted by ${esc(p.player)}" loading="lazy"></a>`:""}</article>`;
+  const one=(p,reply)=>`<article class="bp${reply?" rp":""}" id="post-${p.id}"><header>${AV(p.player||"?",reply?30:40)}<div><b>${P.some(x=>x.name===DSP(p.player))?`<a class="pl-link" href="#player-${slug(DSP(p.player))}">${esc(DSP(p.player))}</a>`:esc(p.player?DSP(p.player):"Former member")}</b><time datetime="${esc(p.created_at)}" title="${esc(new Date(p.created_at).toLocaleString())}">${rel(p.created_at)}</time></div>${mine(p)?`<button type="button" class="linkb bpdel" data-del="${p.id}">Delete</button>`:""}</header>
+   ${p.body?`<p>${body(p.body)}</p>${ytEmbeds(p.body)}${card(p.preview)}`:""}${p.image_path&&urls[p.image_path]?`<a href="${esc(urls[p.image_path])}" target="_blank" rel="noopener"><img class="bpimg" src="${esc(urls[p.image_path])}" alt="Photo posted by ${esc(DSP(p.player))}" loading="lazy"></a>`:""}</article>`;
   box.innerHTML=top.length?top.map(p=>`<div class="bthread">${one(p)}${(reps||[]).filter(r=>r.parent_id===p.id).map(r=>one(r,true)).join("")}
    ${st.player?`<form class="bbrep" data-parent="${p.id}"><label class="vh" for="rep-${p.id}">Reply</label><input id="rep-${p.id}" maxlength="4000" placeholder="Reply…" autocomplete="off"><button type="submit">Reply</button></form>`:""}</div>`).join("")
    +(top.length>=(page+1)*N?`<button type="button" class="ghost" id="bb-more">Show older posts</button>`:""):`<p class="lede">No posts yet. Be the first.</p>`;
@@ -1601,7 +1649,7 @@ document.getElementById("v-xl").addEventListener("click",()=>{if(B.classList.con
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(/^[a-z]+$/.test(h)&&h!=="submit"){const el=document.getElementById(h);if(el)setTimeout(()=>{if(!B.classList.contains("prof")&&!B.classList.contains("gpg"))el.scrollIntoView();},30);}});
 function route(){
  if(groute()){if(cur){cur=null;}return;}
- const m=location.hash.match(/^#player-([a-z0-9-]+)$/),p=m&&P.find(x=>slug(x.name)===m[1]);
+ const m=location.hash.match(/^#player-([a-z0-9-]+)$/),CN=window.__XU_CANON||(n=>n),p=m&&(P.find(x=>slug(x.name)===m[1])||P.find(x=>slug(CN(x.name))===m[1]));
  busy=busy.then(async()=>{
   try{
    if(p&&p!==cur){const was=cur;cur=p;if(was&&!origin){show(p);return;}await enter(p);}
