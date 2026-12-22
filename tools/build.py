@@ -4,6 +4,7 @@ Usage (from the repo root):
   XU_PASS=... python3 tools/build.py site  path/to/18xx_Score_Tracker_NN.xlsx
   XU_PASS=... python3 tools/build.py photo G-003 path/to/board.jpg   # add/replace a board photo
   XU_PASS=... python3 tools/build.py player-photo Jake face.jpg       # add/replace a player's profile photo
+  XU_PASS=... python3 tools/build.py thumb G-003 crop.jpg             # optional tighter crop for the game log card
   XU_PASS=... python3 tools/build.py photos                           # list stored photo keys
   XU_PASS=... python3 tools/build.py supabase https://xyz.supabase.co PUBLIC_KEY   # switch on accounts and the board
 
@@ -149,9 +150,9 @@ def site_data(path):
         p["achCount"] = len(mine)
         p["rarest"] = min(mine, key=lambda a: len(a["earners"]))["name"] if mine else None
     GS, SH = wb["Game Setup"], wb["Start Here"]
-    titles, bgg = {}, {}
+    titles, bgg, bggart = {}, {}, {}
     hdr = {str(GS.cell(4, c).value or "").strip().lower(): c for c in range(1, 20)}
-    bcol = hdr.get("boardgamegeek link")
+    bcol, acol = hdr.get("boardgamegeek link"), hdr.get("boardgamegeek box art")
     for r in range(5, 400):
         t, n = GS.cell(r, 1).value, GS.cell(r, 2).value
         if t:
@@ -159,6 +160,9 @@ def site_data(path):
             u = str(GS.cell(r, bcol).value or "").strip() if bcol else ""
             if u.startswith("https://boardgamegeek.com/") and t not in bgg:
                 bgg[t] = u
+            art = str(GS.cell(r, acol).value or "").strip() if acol else ""
+            if art.startswith("https://cf.geekdo-images.com/") and t not in bggart:
+                bggart[t] = art
             if isinstance(n, (int, float)):
                 titles[t].append(int(n))
     roster = [SH.cell(r, 1).value for r in range(11, 31) if SH.cell(r, 1).value and SH.cell(r, 1).value not in EXCLUDE]
@@ -169,7 +173,7 @@ def site_data(path):
     for p in players:  # a division with only shared members (e.g. while its games are hidden) stays off the site
         p["divisions"] = [d for d in p["divisions"] if d in shown_divs]
         p["division"] = " & ".join(p["divisions"])
-    return dict(titles=titles, bgg=bgg, roster=roster, divisions=shown_divs, nextId=f"G-{next_id:03d}", players=players, games=G2, achievements=ach, nAch=len(ach),
+    return dict(titles=titles, bgg=bgg, bggArt=bggart, roster=roster, divisions=shown_divs, nextId=f"G-{next_id:03d}", players=players, games=G2, achievements=ach, nAch=len(ach),
                 totalPts=sum(a["points"] or 0 for a in ach), updated=f"{today:%Y-%m-%d}")
 
 
@@ -229,13 +233,14 @@ def build_site(xlsx):
     sheets, css = xl2html.convert(xlsx)
     assets = load_assets(password)
     imgs = {g["id"]: assets[g["id"]] for g in data["games"] if g["id"] in assets}
+    thumbs = {g["id"]: assets["thumb:" + g["id"]] for g in data["games"] if "thumb:" + g["id"] in assets}
     data["world"] = json.load(open(os.path.join(HERE, "world.json")))
     data["photos"] = {k[7:]: v for k, v in assets.items() if k.startswith("player:") and k[7:] in {p["name"] for p in data["players"]}}
     if assets.get("config:supabase"):  # project address and public key, kept inside the encrypted page
         data["sb"] = json.loads(assets["config:supabase"])
     t = open(os.path.join(HERE, "template.html")).read()
     page = (t.replace("__DATA__", json.dumps(data, ensure_ascii=False, default=str))
-             .replace("__IMGS__", json.dumps(imgs))
+             .replace("__IMGS__", json.dumps(imgs)).replace("__THUMBS__", json.dumps(thumbs))
              .replace("__XLCSS__", night_css(css))
              .replace("__XLDATA__", json.dumps([{"n": x["name"], "t": x["tab"], "h": x["html"]} for x in sheets]).replace("</", "<\\/")))
     assert page.startswith("<!DOCTYPE html>") and "__" not in re.sub(r"__[a-z]", "", page[:0])
@@ -258,6 +263,9 @@ if __name__ == "__main__":
     elif a[:1] == ["photo"] and len(a) == 3:
         p = pw(); assets = load_assets(p); assets[a[1]] = photo_uri(a[2]); save_assets(assets, p)
         print("stored photo for", a[1], "| now:", sorted(assets))
+    elif a[:1] == ["thumb"] and len(a) == 3:
+        p = pw(); assets = load_assets(p); assets["thumb:" + a[1]] = photo_uri(a[2], 900); save_assets(assets, p)
+        print("stored game log thumbnail for", a[1])
     elif a[:1] == ["player-photo"] and len(a) == 3:
         p = pw(); assets = load_assets(p); assets["player:" + a[1]] = avatar_uri(a[2]); save_assets(assets, p)
         print("stored profile photo for", a[1])

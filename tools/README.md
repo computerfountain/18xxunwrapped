@@ -82,3 +82,12 @@ Players with an approved claim can set a display name on their Account page (tab
 records keep the roster name, and links using the roster name still open the profile. The admin can reset a
 display name from the Account page. The database refuses a name that belongs to another player, using the
 private `roster` table. Add new players' roster names to it when they join (they are not stored in this repo).
+
+## BoardGameGeek links and box art
+
+Game Setup columns G ("BoardGameGeek link") and H ("BoardGameGeek box art") feed the "View on BGG" button on
+title pages (hidden on phones). Box art URLs come from the `bgg-art` Edge Function (tools/functions/bgg-art),
+which reads BGG's official XML API with the `BGG_TOKEN` secret: `GET /functions/v1/bgg-art?ids=421,17405`
+returns each game's small thumbnail and full image. Use the thumbnail URL in column H.
+
+Game log cards can use a tighter crop than the game page: `build.py thumb G-00N crop.jpg`.

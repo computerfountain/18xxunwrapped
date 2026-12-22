@@ -430,12 +430,14 @@ body.gpg:not([data-sub=records]):not([data-sub=account]):not([data-sub=board]) n
 .gh h1{font-size:clamp(52px,10vw,112px);letter-spacing:-.02em;margin:6px 0 4px}
 .gh .full{font-weight:800;font-size:20px;margin:0}
 .gh-g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
-.bggb{display:grid;gap:4px;min-width:240px;max-width:300px;padding:18px 22px;border-radius:20px;background:#14121a;color:#f4f1ea;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.18);transition:transform .15s}
+.bggb{display:flex;align-items:center;gap:16px;min-width:240px;max-width:380px;padding:18px 22px;border-radius:20px;background:#14121a;color:#f4f1ea;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.18);transition:transform .15s}
+.bggt{display:grid;gap:4px}
+.bggb img{width:84px;height:84px;object-fit:contain;border-radius:10px;background:#f4f1ea;padding:4px;flex:none}
 .bggb small{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sun)}
 .bggb b{font:400 26px/1.1 "Archivo Black",Archivo,sans-serif}
-.bggb span{font-size:14px;font-weight:600;color:#bdb6c9}
+.bggt>span{font-size:14px;font-weight:600;color:#bdb6c9}
 .bggb:hover{transform:translateY(-2px)}.bggb:focus-visible{outline:3px solid #14121a;outline-offset:3px}
-@media(max-width:760px){.gh-g{grid-template-columns:1fr;gap:20px}.bggb{max-width:none}}
+@media(max-width:760px){.gh-g{grid-template-columns:1fr}.gh-side{display:none}}
 @media(prefers-reduced-motion:reduce){.bggb{transition:none}.bggb:hover{transform:none}}
 .gh .lead{font-size:19px;font-weight:600;max-width:52ch;margin:16px 0 0}
 .gh .lead .pl-link{border-bottom-color:rgba(20,18,26,.35)}
@@ -615,7 +617,7 @@ Object.assign(D,__DATA__);window.__XU_D=D;
  D.roster=(D.roster||[]).map(f);
  const ph={};Object.keys(D.photos||{}).forEach(k=>{ph[f(k)]=D.photos[k]});D.photos=ph;
 }
-const IMG=__IMGS__;window.__XU_IMG=IMG;
+const IMG=__IMGS__;window.__XU_IMG=IMG;const THUMB=__THUMBS__;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -856,7 +858,7 @@ const V=VIEW();
 if(!V.games.length){$("gl").innerHTML=`<p class="lede">No games match these filters.</p>`;return;}
 $("gl").innerHTML=[...V.games].sort((a,b)=>b.date.localeCompare(a.date)).map(g=>{
  const mx=Math.max(...g.results.map(r=>r.worth));
- return `<article class="gm">${IMG[g.id]?`<a class="gm-link gm-img" href="#game-${slug(g.id)}" tabindex="-1" aria-hidden="true"><img src="${IMG[g.id]}" alt="End-of-game board for ${esc(g.title)}" loading="lazy"></a>`:""}
+ return `<article class="gm">${IMG[g.id]?`<a class="gm-link gm-img" href="#game-${slug(g.id)}" tabindex="-1" aria-hidden="true"><img src="${THUMB[g.id]||IMG[g.id]}" alt="End-of-game board for ${esc(g.title)}" loading="lazy"></a>`:""}
  <div class="gb"><h3><a class="gm-link" href="#game-${slug(g.id)}">${esc(g.title)}</a></h3><p class="sub">${fd(g.date)} · Season ${esc(g.season)} · ${g.results.length} players · $${g.capital} starting capital</p>
  <div class="res">${g.results.map(r=>`<div class="rr${r.place==1?" w":""}"><span class="p">${r.place}</span><span class="n">${P.some(x=>x.name===r.player)?`<a class="pl-link" href="#player-${slug(r.player)}">${esc(r.player)}</a>`:esc(r.player)}</span>
  <div class="bar"><i style="width:${(r.worth/mx*100).toFixed(1)}%"></i></div><span class="v">${usd(r.worth)}</span>
@@ -1433,7 +1435,8 @@ function agg(games){
 const hdrL=(bg,back,tags,h1,full,lead,extra="",side="")=>{const main=`<div>${tags.join("")}</div><h1>${h1}</h1>${full?`<p class="full">${full}</p>`:""}${lead?`<p class="lead">${lead}</p>`:""}${extra}`;
  return `<header class="gh" style="background:${bg}"><div class="wrap">${back}${side?`<div class="gh-g"><div>${main}</div><aside class="gh-side">${side}</aside></div>`:main}</div></header>`;};
 const bggL=t=>{const u=(D.bgg||{})[t]||"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q="+encodeURIComponent(short(t));
- return `<a class="bggb" href="${esc(u)}" target="_blank" rel="noopener"><small>BoardGameGeek</small><b>View on BGG <span aria-hidden="true">↗</span></b><span>Ratings, rules and files for ${esc(short(t))}</span></a>`;};
+ const art=(D.bggArt||{})[t];
+ return `<a class="bggb${art?" art":""}" href="${esc(u)}" target="_blank" rel="noopener">${art?`<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<span class="bggt"><small>BoardGameGeek</small><b>View on BGG <span aria-hidden="true">↗</span></b><span>Ratings, rules and files for ${esc(short(t))}</span><span class="vh"> (opens in a new tab)</span></span></a>`;};
 const tagL=s=>`<span class="tag">${s}</span>`;
 const backL=(label,id)=>`<a class="back" href="#${id}" data-back="${id}">← ${label}</a>`;
 const secL=(h,body,lede="")=>`<section class="ps"><div class="wrap"><h2>${h}</h2>${lede?`<p class="lede">${lede}</p>`:""}${body}</div></section>`;
