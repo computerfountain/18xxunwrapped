@@ -1401,7 +1401,7 @@ function grender(g){
  const navl=(x,cls,lbl)=>x?`<a class="gm-link ${cls}" href="#game-${slug(x.id)}"><small>${lbl}</small>${esc(short(x.title))} · ${fd(x.date)}</a>`:"";
  const img=IMGS[g.id];
  const RH=recHistory(),fresh=REC_SINGLE.flatMap(d=>{const h=RH[d.k]||[],i=h.findIndex(e=>e.hold[0].g===g);if(i<1)return[];const e=h[i],pv=h[i-1],w2=e.hold[0].who;
-  return [`<div class="nrec"><small>New record</small><b>${esc(d.label)}</b><span>${d.fmt(e.v)}${w2.length?" · "+w2.map(whoL).join(" & "):""}</span><em>Beat ${d.fmt(pv.v)}</em></div>`]});
+  return [`<div class="nrec"><small>New record</small><b>${esc(d.label)}</b><span>${d.fmt(e.v)}${w2.length?" · "+w2.map(whoL).join(" & "):""}</span><em>Beat ${d.fmt(pv.v)}${(()=>{const o=pv.hold[0];if(!o)return "";const w=(o.who||[]).map(whoL).join(" & ");return " · "+(w?w+" in ":"")+gameA(o.g);})()}</em></div>`]});
  $("gpg").innerHTML=`<header class="gh"><div class="wrap">
  <a class="back" href="#games" id="gback">← Game log</a>
  <div><span class="tag">${esc(g.id)}</span><span class="tag">${fd(g.date)}</span>${g.season!==null&&g.season!==undefined&&g.season!==""?`<a class="tag gm-link" href="#season-${slug(String(g.season))}">Season ${esc(g.season)} recap</a>`:""}<span class="tag">${seats} players</span>${g.capital?`<span class="tag">$${n0(g.capital)} starting capital</span>`:""}</div>
