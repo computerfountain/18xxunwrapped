@@ -1131,7 +1131,7 @@ function slides(p,s,col){
   :ph("Podium finishes","0","No top-three finish yet. The podium has a spot with your name on it.");
  s.rival?add("#c9b6ff","Your rival",who(s.rival.name),`You've shared ${s.rival.n} ${pl(s.rival.n,"table")}. Head to head you're ${s.rival.w}–${s.rival.l}${s.rival.t?"–"+s.rival.t:""}.`,s.rival.name)
   :ph("Your rival","—","Share a table to find your rival.");
- s.nemesis?add("var(--coral)","Your nemesis",who(s.nemesis.name),`They've finished ahead of you ${s.nemesis.l} ${pl(s.nemesis.l,"time")} in ${s.nemesis.n}. Revenge is on the timetable.`,s.nemesis.name)
+ s.nemesis?add("var(--coral)","Your nemesis",who(s.nemesis.name),`They've finished ahead of you ${s.nemesis.l} ${pl(s.nemesis.l,"time")} in ${s.nemesis.n}.`,s.nemesis.name)
   :ph("Your nemesis","None yet","Nobody has the edge on you head to head.");
  s.beaten.size?add("#ffb4a2","Left in your smoke",String(s.beaten.size),`${pl(s.beaten.size,"player")} finished behind you at least once.`)
   :ph("Left in your smoke","Nobody yet","Your first overtake is coming.");
