@@ -149,11 +149,16 @@ def site_data(path):
         p["achCount"] = len(mine)
         p["rarest"] = min(mine, key=lambda a: len(a["earners"]))["name"] if mine else None
     GS, SH = wb["Game Setup"], wb["Start Here"]
-    titles = {}
+    titles, bgg = {}, {}
+    hdr = {str(GS.cell(4, c).value or "").strip().lower(): c for c in range(1, 20)}
+    bcol = hdr.get("boardgamegeek link")
     for r in range(5, 400):
         t, n = GS.cell(r, 1).value, GS.cell(r, 2).value
         if t:
             titles.setdefault(t, [])
+            u = str(GS.cell(r, bcol).value or "").strip() if bcol else ""
+            if u.startswith("https://boardgamegeek.com/") and t not in bgg:
+                bgg[t] = u
             if isinstance(n, (int, float)):
                 titles[t].append(int(n))
     roster = [SH.cell(r, 1).value for r in range(11, 31) if SH.cell(r, 1).value and SH.cell(r, 1).value not in EXCLUDE]
@@ -164,7 +169,7 @@ def site_data(path):
     for p in players:  # a division with only shared members (e.g. while its games are hidden) stays off the site
         p["divisions"] = [d for d in p["divisions"] if d in shown_divs]
         p["division"] = " & ".join(p["divisions"])
-    return dict(titles=titles, roster=roster, divisions=shown_divs, nextId=f"G-{next_id:03d}", players=players, games=G2, achievements=ach, nAch=len(ach),
+    return dict(titles=titles, bgg=bgg, roster=roster, divisions=shown_divs, nextId=f"G-{next_id:03d}", players=players, games=G2, achievements=ach, nAch=len(ach),
                 totalPts=sum(a["points"] or 0 for a in ach), updated=f"{today:%Y-%m-%d}")
 
 

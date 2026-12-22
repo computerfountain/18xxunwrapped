@@ -429,6 +429,14 @@ body.gpg:not([data-sub=records]):not([data-sub=account]):not([data-sub=board]) n
 .gh .tag{display:inline-block;font-weight:800;font-size:14px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.14);margin:0 6px 6px 0}
 .gh h1{font-size:clamp(52px,10vw,112px);letter-spacing:-.02em;margin:6px 0 4px}
 .gh .full{font-weight:800;font-size:20px;margin:0}
+.gh-g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.bggb{display:grid;gap:4px;min-width:240px;max-width:300px;padding:18px 22px;border-radius:20px;background:#14121a;color:#f4f1ea;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.18);transition:transform .15s}
+.bggb small{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sun)}
+.bggb b{font:400 26px/1.1 "Archivo Black",Archivo,sans-serif}
+.bggb span{font-size:14px;font-weight:600;color:#bdb6c9}
+.bggb:hover{transform:translateY(-2px)}.bggb:focus-visible{outline:3px solid #14121a;outline-offset:3px}
+@media(max-width:760px){.gh-g{grid-template-columns:1fr;gap:20px}.bggb{max-width:none}}
+@media(prefers-reduced-motion:reduce){.bggb{transition:none}.bggb:hover{transform:none}}
 .gh .lead{font-size:19px;font-weight:600;max-width:52ch;margin:16px 0 0}
 .gh .lead .pl-link{border-bottom-color:rgba(20,18,26,.35)}
 .gboard{display:block;width:100%;max-height:560px;object-fit:cover;border-radius:20px;border:1px solid var(--line)}
@@ -1422,7 +1430,10 @@ function agg(games){
   o.g++;if(r.place===1)o.w++;o.place+=r.place;o.growth+=+r.growth||0;o.worth+=+r.worth||0;o.best=Math.max(o.best,+r.worth||0);o.elo+=+r.change||0;}));
  return Object.values(m).sort((a,b)=>b.w-a.w||a.place/a.g-b.place/b.g||b.elo-a.elo);
 }
-const hdrL=(bg,back,tags,h1,full,lead,extra="")=>`<header class="gh" style="background:${bg}"><div class="wrap">${back}<div>${tags.join("")}</div><h1>${h1}</h1>${full?`<p class="full">${full}</p>`:""}${lead?`<p class="lead">${lead}</p>`:""}${extra}</div></header>`;
+const hdrL=(bg,back,tags,h1,full,lead,extra="",side="")=>{const main=`<div>${tags.join("")}</div><h1>${h1}</h1>${full?`<p class="full">${full}</p>`:""}${lead?`<p class="lead">${lead}</p>`:""}${extra}`;
+ return `<header class="gh" style="background:${bg}"><div class="wrap">${back}${side?`<div class="gh-g"><div>${main}</div><aside class="gh-side">${side}</aside></div>`:main}</div></header>`;};
+const bggL=t=>{const u=(D.bgg||{})[t]||"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q="+encodeURIComponent(short(t));
+ return `<a class="bggb" href="${esc(u)}" target="_blank" rel="noopener"><small>BoardGameGeek</small><b>View on BGG <span aria-hidden="true">↗</span></b><span>Ratings, rules and files for ${esc(short(t))}</span></a>`;};
 const tagL=s=>`<span class="tag">${s}</span>`;
 const backL=(label,id)=>`<a class="back" href="#${id}" data-back="${id}">← ${label}</a>`;
 const secL=(h,body,lede="")=>`<section class="ps"><div class="wrap"><h2>${h}</h2>${lede?`<p class="lede">${lede}</p>`:""}${body}</div></section>`;
@@ -1449,7 +1460,7 @@ function trender(t){
  const seatRows=Object.entries(seats).map(([k,gg])=>`<tr><td>${k} players</td><td class="n">${gg.length}</td><td class="n">${usd(gg.reduce((s,g)=>s+g.results[0].worth,0)/gg.length)}</td><td class="n">${usd(gg.reduce((s,g)=>s+(margin(g)||0),0)/gg.length)}</td></tr>`).join("");
  const ti=TITLES.indexOf(t);
  $("gpg").innerHTML=hdrL("var(--mint)",backL("Game log","games"),[tagL(pl2(gs.length,"play","plays")),tagL("First played "+fd(gs[0].date))].concat(geo?[tagL(esc(geo[1]))]:[]),
-   esc(short(t)),String(t).includes(":")?esc(t):"",`${whoL(king.name)} leads here with ${pl2(king.w,"win","wins")}. The record is ${usd(bw.worth)}, set by ${whoL(bw.player)}.`)
+   esc(short(t)),String(t).includes(":")?esc(t):"",`${whoL(king.name)} leads here with ${pl2(king.w,"win","wins")}. The record is ${usd(bw.worth)}, set by ${whoL(bw.player)}.`,"",bggL(t))
   +secL("The title in numbers",`<div class="gtiles">${tiles}</div>`)
   +secL("Players on this title",aggTable(ag),"Ordered by wins, then average place.")
   +secL("By table size",`<div class="scroll"><table class="glog stack"><thead><tr><th>Table</th><th class="n">Plays</th><th class="n">Avg winning score</th><th class="n">Avg winning margin</th></tr></thead><tbody>${seatRows}</tbody></table></div>`)
