@@ -524,6 +524,7 @@ body.prof #prof{display:block}body.prof #sty{display:none}body.prof .links{displ
 .pmap path{fill:#2f2c3b;stroke:var(--bg);stroke-width:.5;transition:opacity .2s}
 .pmap path.on{stroke:#14121a;stroke-width:.8}
 .pmap path:hover{opacity:.8}
+.heat{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:var(--mute);flex-wrap:wrap}.heat span{margin-right:4px}.heat i{display:inline-block;width:18px;height:12px;border-radius:3px;border:1px solid #14121a}.heat b{margin-right:8px;font-weight:700}
 .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:20px}
 .stamp{border:3px dashed var(--c);border-radius:14px;padding:14px 16px;color:var(--ink);transform:rotate(var(--r));background:rgba(244,241,234,.03);display:grid;gap:4px}
 .stamp small{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
@@ -1179,16 +1180,20 @@ const geoOf=t=>GEO[short(t).trim()]||null;
 function passport(p,s,col){
  const W=D.world;if(!W||!W.c)return "";
  const byT={};s.rows.forEach(x=>{const k=x.g.title;(byT[k]=byT[k]||[]).push(x)});
- const visited={};Object.keys(byT).forEach(t=>{const g=geoOf(t);if(g)g[0].forEach(c=>{(visited[c]=visited[c]||[]).push(short(t))})});
+ const visited={},games={};Object.keys(byT).forEach(t=>{const g=geoOf(t);if(g)g[0].forEach(c=>{(visited[c]=visited[c]||[]).push(short(t));games[c]=(games[c]||0)+byT[t].length})});
+ /* heat: the more games played on a country's boards, the brighter it glows */
+ const HEAT=[0,.38,.6,.8,1],lvl=n=>HEAT[Math.min(n,4)],gw=n=>`${n} ${n===1?"game":"games"}`;
+ const many=Object.values(games).some(n=>n>1);
  const cn=c=>({USA:"United States",GBR:"United Kingdom",RUS:"Russia"})[c]||(W.c[c]&&W.c[c].n)||c;
- const paths=Object.entries(W.c).map(([k,v])=>`<path d="${v.d}" class="${visited[k]?"on":""}"${visited[k]?` style="fill:${col}"`:""}><title>${esc(v.n)}${visited[k]?" · "+esc(visited[k].join(", ")):""}</title></path>`).join("");
+ const paths=Object.entries(W.c).map(([k,v])=>`<path d="${v.d}" class="${visited[k]?"on":""}"${visited[k]?` style="fill:${col};fill-opacity:${lvl(games[k])}"`:""}><title>${esc(cn(k)===k?v.n:cn(k))}${visited[k]?" · "+gw(games[k])+" ("+esc(visited[k].join(", "))+")":""}</title></path>`).join("");
  const stamps=Object.entries(byT).map(([t,xs],i)=>{const g=geoOf(t),first=xs[0].g.date;
   return `<div class="stamp" style="--c:${col};--r:${[-3,2,-1.5,3,-2,1][i%6]}deg"><small>${g?esc(g[0].map(cn).join(" · ")):"Somewhere"}</small><b><a class="gm-link" href="#title-${slug(t)}">${esc(short(t))}</a></b><span>${g?esc(g[1]):"Not on the map yet"}</span><em>${xs.length} ${xs.length===1?"visit":"visits"} · since ${fd(first)}</em></div>`}).join("");
  const nC=Object.keys(visited).length,nT=Object.keys(byT).length;
  const todo=Object.keys(D.titles||{}).filter(t=>!byT[t]).map(t=>{const g=geoOf(t);return `<span class="todo">${esc(short(t))}${g?` · ${esc(g[0].map(cn).join(", "))}`:""}</span>`}).join("");
  return `<section class="ps pp"><div class="wrap"><h2>Passport</h2>
- <p class="lede">${nC?`${nC} ${nC===1?"country":"countries"} stamped across ${nT} ${nT===1?"title":"titles"}. Highlighted where your boards have been set.`:"No stamps yet. Play a game to get your first one."}</p>
- <div class="pmap"><svg viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="World map${nC?" highlighting "+esc(Object.keys(visited).map(cn).join(", ")):""}">${paths}</svg></div>
+ <p class="lede">${nC?`${nC} ${nC===1?"country":"countries"} stamped across ${nT} ${nT===1?"title":"titles"}. Highlighted where your boards have been set${many?", brighter where you've played more games":""}.`:"No stamps yet. Play a game to get your first one."}</p>
+ <div class="pmap"><svg viewBox="0 0 ${W.w} ${W.h}" role="img" aria-label="World map${nC?" highlighting "+esc(Object.keys(visited).map(c=>cn(c)+" ("+gw(games[c])+")").join(", ")):""}">${paths}</svg>
+ ${nC?`<div class="heat" aria-hidden="true"><span>Games played</span>${[1,2,3,4].map(n=>`<i style="background:${col};opacity:${lvl(n)}"></i><b>${n===4?"4+":n}</b>`).join("")}</div>`:""}</div>
  ${stamps?`<div class="stamps">${stamps}</div>`:""}
  ${todo?`<div class="todos"><small>Still to visit in the league's library</small>${todo}</div>`:""}</div></section>`;
 }
