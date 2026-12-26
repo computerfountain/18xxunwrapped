@@ -8,6 +8,7 @@
 --   * Board posts and photos can only be read by approved players and the admin.
 --   * Authors can delete their own posts; the admin can delete any post.
 --   * A player with an approved claim can choose a display name; the admin can reset it.
+--   * Approved players make invite links; an approved invited claim earns the inviter 100 points, spent in the store.
 
 -- ---------- admins ----------
 create table if not exists public.admins (
@@ -176,6 +177,196 @@ create policy "names: owner or admin removes" on public.player_names for delete 
 grant select on public.player_names to anon;
 grant select, insert, update, delete on public.player_names to authenticated;
 revoke execute on function public.player_names_stamp() from public, anon, authenticated;
+
+-- ---------- invites, points and the store ----------
+-- An approved player makes invite links. When someone claims a profile through one and the admin approves
+-- the claim, the inviter earns points (once per invite). Points buy cosmetic items: styles (only the buyer
+-- sees them), badges and card frames (shown to everyone). Prices, balances and ownership are all checked
+-- here; the website can't award points or skip a price.
+alter table public.claims add column if not exists invite_code text;
+
+create table if not exists public.invites (
+  code text primary key default substr(md5(gen_random_uuid()::text), 1, 10),
+  inviter text not null default public.my_player(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now(),
+  used_by uuid references auth.users on delete set null,
+  used_player text,
+  used_at timestamptz
+);
+
+create table if not exists public.points_ledger (
+  id bigint generated always as identity primary key,
+  player text not null,
+  delta integer not null,
+  reason text not null default '',
+  ref text unique,
+  created_at timestamptz not null default now()
+);
+create index if not exists points_by_player on public.points_ledger (player);
+
+create table if not exists public.store_items (
+  id text primary key,
+  kind text not null check (kind in ('style', 'badge', 'frame')),
+  name text not null,
+  blurb text not null default '',
+  price integer not null check (price >= 0),
+  active boolean not null default true,
+  sort integer not null default 0
+);
+
+create table if not exists public.purchases (
+  player text not null,
+  item_id text not null references public.store_items (id),
+  user_id uuid default auth.uid() references auth.users on delete set null,
+  created_at timestamptz not null default now(),
+  primary key (player, item_id)
+);
+
+create table if not exists public.player_cosmetics (
+  player text primary key,
+  style text references public.store_items (id),
+  badge text references public.store_items (id),
+  frame text references public.store_items (id),
+  updated_at timestamptz not null default now()
+);
+
+-- New invites: only approved players, at most 5 unused at a time.
+create or replace function public.invites_stamp() returns trigger
+  language plpgsql security definer set search_path = public
+  as $$ begin
+    new.inviter := public.my_player();
+    new.user_id := auth.uid();
+    new.used_by := null; new.used_player := null; new.used_at := null;
+    if new.inviter is null then raise exception 'Only approved players can invite people.'; end if;
+    if (select count(*) from invites where user_id = auth.uid() and used_at is null) >= 5 then
+      raise exception 'You already have 5 unused invites. Share those first.';
+    end if;
+    return new;
+  end $$;
+drop trigger if exists invites_stamp on public.invites;
+create trigger invites_stamp before insert on public.invites for each row execute function public.invites_stamp();
+
+-- A claim keeps its invite code only if the invite exists, is unused and isn't the claimer's own.
+create or replace function public.claims_invite_check() returns trigger
+  language plpgsql security definer set search_path = public
+  as $$ begin
+    if new.invite_code is not null and not exists (
+      select 1 from invites where code = new.invite_code and used_at is null and user_id <> new.user_id) then
+      new.invite_code := null;
+    end if;
+    return new;
+  end $$;
+drop trigger if exists claims_invite_check on public.claims;
+create trigger claims_invite_check before insert on public.claims for each row execute function public.claims_invite_check();
+
+-- When the admin approves an invited claim, the invite is used up and the inviter earns 100 points.
+create or replace function public.claims_invite_reward() returns trigger
+  language plpgsql security definer set search_path = public
+  as $$ declare who text; begin
+    if new.status = 'approved' and old.status is distinct from 'approved' and new.invite_code is not null then
+      update invites set used_by = new.user_id, used_player = new.player, used_at = now()
+        where code = new.invite_code and used_at is null and user_id <> new.user_id
+        returning inviter into who;
+      if who is not null and who <> new.player then
+        insert into points_ledger (player, delta, reason, ref)
+          values (who, 100, 'Invited ' || new.player, 'invite:' || new.invite_code)
+          on conflict (ref) do nothing;
+      end if;
+    end if;
+    return new;
+  end $$;
+drop trigger if exists claims_invite_reward on public.claims;
+create trigger claims_invite_reward after update on public.claims for each row execute function public.claims_invite_reward();
+
+-- Who sent an invite (for the welcome message). Only for unused invites.
+create or replace function public.invite_info(c text) returns text
+  language sql stable security definer set search_path = public
+  as $$ select inviter from invites where code = c and used_at is null $$;
+
+-- Buy an item: checks the price and the balance in one locked step, then records both.
+create or replace function public.buy_item(item text) returns integer
+  language plpgsql security definer set search_path = public
+  as $$ declare p text := public.my_player(); cost integer; label text; bal integer; begin
+    if p is null then raise exception 'Only approved players can shop.'; end if;
+    select price, name into cost, label from store_items where id = item and active;
+    if not found then raise exception 'That item isn''t for sale.'; end if;
+    perform pg_advisory_xact_lock(hashtext('points:' || p));
+    if exists (select 1 from purchases where player = p and item_id = item) then raise exception 'You already own that.'; end if;
+    select coalesce(sum(delta), 0) into bal from points_ledger where player = p;
+    if bal < cost then raise exception 'Not enough points.'; end if;
+    insert into purchases (player, item_id, user_id) values (p, item, auth.uid());
+    if cost > 0 then
+      insert into points_ledger (player, delta, reason, ref) values (p, -cost, 'Bought ' || label, 'buy:' || p || ':' || item);
+    end if;
+    return bal - cost;
+  end $$;
+
+-- Wear an owned item (or take one off with item = null).
+create or replace function public.equip_item(slot text, item text) returns void
+  language plpgsql security definer set search_path = public
+  as $$ declare p text := public.my_player(); begin
+    if p is null then raise exception 'Only approved players can do that.'; end if;
+    if slot not in ('style', 'badge', 'frame') then raise exception 'Unknown slot.'; end if;
+    if item is not null and not exists (
+      select 1 from purchases pu join store_items s on s.id = pu.item_id where pu.player = p and pu.item_id = item and s.kind = slot) then
+      raise exception 'You don''t own that.';
+    end if;
+    insert into player_cosmetics (player) values (p) on conflict (player) do nothing;
+    execute format('update player_cosmetics set %I = $1, updated_at = now() where player = $2', slot) using item, p;
+  end $$;
+
+alter table public.invites enable row level security;
+drop policy if exists "invites: own or admin reads" on public.invites;
+create policy "invites: own or admin reads" on public.invites for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "invites: approved players make" on public.invites;
+create policy "invites: approved players make" on public.invites for insert to authenticated with check (public.my_player() is not null);
+drop policy if exists "invites: cancel own unused, or admin" on public.invites;
+create policy "invites: cancel own unused, or admin" on public.invites for delete to authenticated
+  using ((user_id = auth.uid() and used_at is null) or public.is_admin());
+
+alter table public.points_ledger enable row level security;
+drop policy if exists "points: own or admin reads" on public.points_ledger;
+create policy "points: own or admin reads" on public.points_ledger for select to authenticated
+  using (player = public.my_player() or public.is_admin());
+drop policy if exists "points: admin grants" on public.points_ledger;
+create policy "points: admin grants" on public.points_ledger for insert to authenticated with check (public.is_admin());
+
+alter table public.store_items enable row level security;
+drop policy if exists "store: readable with the site key" on public.store_items;
+create policy "store: readable with the site key" on public.store_items for select to anon, authenticated using (true);
+
+alter table public.purchases enable row level security;
+drop policy if exists "purchases: own or admin reads" on public.purchases;
+create policy "purchases: own or admin reads" on public.purchases for select to authenticated
+  using (player = public.my_player() or public.is_admin());
+
+alter table public.player_cosmetics enable row level security;
+drop policy if exists "cosmetics: readable with the site key" on public.player_cosmetics;
+create policy "cosmetics: readable with the site key" on public.player_cosmetics for select to anon, authenticated using (true);
+
+grant select on public.store_items, public.player_cosmetics to anon;
+grant select, insert, delete on public.invites to authenticated;
+grant select, insert on public.points_ledger to authenticated;
+grant select on public.store_items, public.purchases, public.player_cosmetics to authenticated;
+revoke execute on function public.invites_stamp(), public.claims_invite_check(), public.claims_invite_reward() from public, anon, authenticated;
+revoke execute on function public.buy_item(text), public.equip_item(text, text), public.invite_info(text) from public, anon;
+grant execute on function public.buy_item(text), public.equip_item(text, text) to authenticated;
+grant execute on function public.invite_info(text) to anon, authenticated;
+
+-- The catalog. Change prices or add items here (or in the Supabase table editor).
+insert into public.store_items (id, kind, name, blurb, price, sort) values
+  ('style-wood',        'style', 'Wood Burned',       'Pyrography browns and a scorched edge.',        300, 10),
+  ('style-blueprint',   'style', 'Blueprint',         'Survey-office navy with drafting grid lines.',  250, 20),
+  ('style-certificate', 'style', 'Stock Certificate', 'Banknote green with gold engraving.',           250, 30),
+  ('badge-tilelayer',   'badge', 'Tile Layer',        'For the one who always has a yellow tile.',      50, 10),
+  ('badge-stationmaster','badge','Station Master',    'Tokens down, routes blocked.',                   75, 20),
+  ('badge-baron',       'badge', 'Robber Baron',      'Dumped a company and walked away smiling.',     100, 30),
+  ('badge-tycoon',      'badge', 'Rail Tycoon',       'Old money. Older trains.',                      150, 40),
+  ('frame-steel',       'frame', 'Steel Rail',        'Brushed steel edge for your trading card.',     100, 10),
+  ('frame-brass',       'frame', 'Brass Rivets',      'Locomotive brass, riveted on.',                 150, 20),
+  ('frame-gold',        'frame', 'Gold Leaf',         'Gilded like a first-edition share.',            200, 30)
+on conflict (id) do nothing;
 
 -- ---------- photo storage ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values

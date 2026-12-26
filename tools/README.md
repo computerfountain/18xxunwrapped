@@ -91,3 +91,14 @@ which reads BGG's official XML API with the `BGG_TOKEN` secret: `GET /functions/
 returns each game's small thumbnail and full image. Use the thumbnail URL in column H.
 
 Game log cards can use a tighter crop than the game page: `build.py thumb G-00N crop.jpg`.
+
+
+## Points, invites and the store
+
+Tables `invites`, `points_ledger`, `store_items`, `purchases` and `player_cosmetics` in `supabase.sql`.
+An approved player makes invite links (`#invite-<code>`, at most 5 unused) from the Points & store section of
+their own profile. When someone claims a profile through one and the admin approves the claim, the inviter
+earns 100 points (once per invite). Points buy styles (only the buyer sees them), badges and card frames
+(everyone sees them) through the `buy_item` and `equip_item` database functions, which check prices,
+balances and ownership. Change prices or add items in `store_items`; a new style also needs its CSS
+(`html[data-style=<name>]` in template.html). The admin can grant points with an insert into `points_ledger`.
