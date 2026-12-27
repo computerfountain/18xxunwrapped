@@ -434,7 +434,13 @@ insert into public.store_items (id, kind, name, blurb, price, sort) values
   ('badge-rapp-snitch-knishes', 'badge', 'Rapp Snitch Knishes', '', 1000, 510),
   ('badge-vomitspit', 'badge', 'Vomitspit', '', 1000, 520),
   ('badge-kookies', 'badge', 'Kookies', '', 1000, 530),
-  ('badge-vaudeville-villain', 'badge', 'Vaudeville Villain', '', 1000, 540)
+  ('badge-vaudeville-villain', 'badge', 'Vaudeville Villain', '', 1000, 540),
+  ('badge-rhymes-like-dimes', 'badge', 'Rhymes Like Dimes', '', 1000, 550),
+  ('badge-hud-dreem', 'badge', 'Hud Dreem', '', 1000, 560),
+  ('badge-why-lawd', 'badge', 'Why Lawd', '', 1000, 570),
+  ('badge-yes-lawd', 'badge', 'Yes Lawd', '', 1000, 580),
+  ('badge-lyk-dis', 'badge', 'Lyk Dis', '', 1000, 590),
+  ('badge-suede', 'badge', 'Suede', '', 1000, 600)
 on conflict (id) do update set name = excluded.name, price = excluded.price, sort = excluded.sort;
 
 -- ---------- photo storage ----------
