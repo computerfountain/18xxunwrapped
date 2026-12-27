@@ -69,6 +69,10 @@ body.xl .links{display:none}
 .hero h1{font-size:clamp(44px,9vw,104px);letter-spacing:-.02em;margin-bottom:clamp(24px,4vw,40px)}
 .hero p{font-size:19px;max-width:46ch;margin:14px 0 34px;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+#hl{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:960px){#hl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#hl{grid-template-columns:1fr}}
+.t5{background:var(--sky);color:#06202e}.t6{background:var(--bronze);color:#2a1406}
 .bub{display:inline-grid;place-items:center;border-radius:50%;font-family:"Archivo Black",sans-serif;color:#14121a;border:3px solid rgba(255,255,255,.9);object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25);line-height:1}
 a.avl{border:0;display:inline-flex;border-radius:50%;flex:none;transition:transform .15s}
 a.avl:hover{transform:scale(1.08)}
@@ -828,10 +832,13 @@ REDRAW.push(()=>{const l=fLabel();document.querySelectorAll("[data-fvn]").forEac
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".fvx"))$("f-reset").click();});
 function drawTiles(){
  const games=G.filter(g=>(FS.season==="all"||sKey(g)===FS.season)&&(FS.game==="all"||g.title===FS.game)).sort((a,b)=>a.date.localeCompare(b.date));
- const rows=games.flatMap(g=>g.results.filter(r=>FS.div==="all"?true:(DIVOF[r.player]||[]).includes(FS.div)).map(r=>({...r,title:g.title,date:g.date})));
+ const rows=games.flatMap(g=>g.results.filter(r=>FS.div==="all"?true:(DIVOF[r.player]||[]).includes(FS.div)).map(r=>({...r,title:g.title,date:g.date,capital:+g.capital||0})));
  const ng=new Set(rows.map(r=>r.title+"|"+r.date)).size,np=new Set(rows.map(r=>r.player)).size,pl=(n,w)=>n+" "+(n===1?w:w+"s");
  if(!rows.length){$("hl").innerHTML=`<div class="tile t4" style="grid-column:1/-1"><small>No games match</small><big>—</big><span>Try a different division, season or title.</span></div>`;return;}
  const ap={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player))return;const o=ap[r.player]=ap[r.player]||{s:0,n:0};o.s+=+r.pct||0;o.n++;});
+ const ag={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player)||!(+r.growth))return;const o=ag[r.player]=ag[r.player]||{s:0,n:0};o.s+=+r.growth;o.n++;});
+ const hg=Object.keys(ag).map(n=>({n,v:ag[n].s/ag[n].n,g:ag[n].n})).sort((a,b)=>b.v-a.v||b.g-a.g)[0];
+ const cap=rows.reduce((s,r)=>s+r.capital,0);
  const hp=Object.keys(ap).map(n=>({n,v:ap[n].s/ap[n].n,g:ap[n].n})).sort((a,b)=>b.v-a.v||b.g-a.g)[0];
  const last={},peak={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player))return;last[r.player]=r.after;peak[r.player]=Math.max(peak[r.player]||0,r.after);});
  const all=FS.div==="all"&&FS.season==="all"&&FS.game==="all";
@@ -840,8 +847,10 @@ function drawTiles(){
  else{const k=Object.keys(last).sort((a,b)=>last[b]-last[a])[0];lead=k?{n:k,e:last[k],pk:peak[k]}:null;}
  $("hl").innerHTML=[
   ["t1","Lifetime Earnings",usd(rows.reduce((s,r)=>s+(+r.worth||0),0)),"Net worth earned across "+pl(ng,"game")],
+  ["t5","Lifetime Starting Capital",usd(cap),"Starting cash across "+pl(rows.filter(r=>r.capital).length,"seat")],
   ["t2","Games played",ng,pl(np,"player")+" on the platform"],
   hp?["t3","Highest avg. % of winner",(hp.v*100).toFixed(1)+"%",esc(hp.n)+", across "+pl(hp.g,"game"),hp.n]:["t3","Highest avg. % of winner","—","No players in view"],
+  hg?["t6","Highest avg. growth",hg.v.toFixed(1)+"x",esc(hg.n)+", across "+pl(hg.g,"game"),hg.n]:["t6","Highest avg. growth","—","No players in view"],
   lead?["t4",all?"Elo leader":"Elo leader in view",n0(lead.e),esc(lead.n)+", peak "+n0(lead.pk),lead.n]:["t4","Elo leader","—","No rated players in view"]
  ].map(([c,s,b,t,w])=>`<div class="tile ${c}"><div class="th"><small>${s}</small>${w?window.__XU_AV(w,42):""}</div><big>${b}</big><span>${t}</span></div>`).join("");
 }
