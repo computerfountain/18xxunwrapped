@@ -280,17 +280,28 @@ create or replace function public.invite_info(c text) returns text
   language sql stable security definer set search_path = public
   as $$ select inviter from invites where code = c and used_at is null $$;
 
--- Buy an item: checks the price and the balance in one locked step, then records both.
+-- A badge can be worn by only one player at a time. While someone wears it, nobody else can buy or wear it.
+create unique index if not exists player_cosmetics_badge_once on public.player_cosmetics (badge) where badge is not null;
+
+create or replace function public.badge_holder(item text, me text) returns text
+  language sql stable security definer set search_path = public
+  as $$ select player from player_cosmetics where badge = item and player <> me limit 1 $$;
+
+-- Buy an item: checks the price, the balance and (for badges) that nobody else wears it, in one locked step.
 -- The admin has everything unlocked, so the admin never buys.
 create or replace function public.buy_item(item text) returns integer
   language plpgsql security definer set search_path = public
-  as $$ declare p text := public.my_player(); cost integer; label text; bal integer; begin
+  as $$ declare p text := public.my_player(); cost integer; label text; bal integer; k text; holder text; begin
     if p is null then raise exception 'Only approved players can shop.'; end if;
     if public.is_admin() then raise exception 'Everything in the store is already unlocked for you.'; end if;
-    select price, name into cost, label from store_items where id = item and active;
+    select price, name, kind into cost, label, k from store_items where id = item and active;
     if not found then raise exception 'That item isn''t for sale.'; end if;
     perform pg_advisory_xact_lock(hashtext('points:' || p));
     if exists (select 1 from purchases where player = p and item_id = item) then raise exception 'You already own that.'; end if;
+    if k = 'badge' then
+      holder := public.badge_holder(item, p);
+      if holder is not null then raise exception '% is wearing that badge right now.', holder; end if;
+    end if;
     select coalesce(sum(delta), 0) into bal from points_ledger where player = p;
     if bal < cost then raise exception 'Not enough Train Points.'; end if;
     insert into purchases (player, item_id, user_id) values (p, item, auth.uid());
@@ -301,9 +312,10 @@ create or replace function public.buy_item(item text) returns integer
   end $$;
 
 -- Wear an owned item (or take one off with item = null). The admin can wear any store item.
+-- A badge someone else is wearing can't be put on.
 create or replace function public.equip_item(slot text, item text) returns void
   language plpgsql security definer set search_path = public
-  as $$ declare p text := public.my_player(); begin
+  as $$ declare p text := public.my_player(); holder text; begin
     if p is null then raise exception 'Only approved players can do that.'; end if;
     if slot not in ('style', 'badge', 'frame') then raise exception 'Unknown slot.'; end if;
     if item is not null and not (
@@ -311,8 +323,16 @@ create or replace function public.equip_item(slot text, item text) returns void
       or exists (select 1 from purchases pu join store_items s on s.id = pu.item_id where pu.player = p and pu.item_id = item and s.kind = slot)) then
       raise exception 'You don''t own that.';
     end if;
+    if slot = 'badge' and item is not null then
+      holder := public.badge_holder(item, p);
+      if holder is not null then raise exception '% is wearing that badge right now.', holder; end if;
+    end if;
     insert into player_cosmetics (player) values (p) on conflict (player) do nothing;
-    execute format('update player_cosmetics set %I = $1, updated_at = now() where player = $2', slot) using item, p;
+    begin
+      execute format('update player_cosmetics set %I = $1, updated_at = now() where player = $2', slot) using item, p;
+    exception when unique_violation then
+      raise exception 'Someone just put that badge on. Pick another.';
+    end;
   end $$;
 
 alter table public.invites enable row level security;
@@ -348,7 +368,7 @@ grant select on public.store_items, public.player_cosmetics to anon;
 grant select, insert, delete on public.invites to authenticated;
 grant select, insert on public.points_ledger to authenticated;
 grant select on public.store_items, public.purchases, public.player_cosmetics to authenticated;
-revoke execute on function public.invites_stamp(), public.claims_invite_check(), public.claims_invite_reward() from public, anon, authenticated;
+revoke execute on function public.invites_stamp(), public.claims_invite_check(), public.claims_invite_reward(), public.badge_holder(text, text) from public, anon, authenticated;
 revoke execute on function public.buy_item(text), public.equip_item(text, text), public.invite_info(text) from public, anon;
 grant execute on function public.buy_item(text), public.equip_item(text, text) to authenticated;
 grant execute on function public.invite_info(text) to anon, authenticated;

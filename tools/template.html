@@ -382,6 +382,7 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .shopg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
 .shopi{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:14px}
 .shopi.on{box-shadow:inset 0 0 0 2px var(--sun)}
+.shopi.taken{opacity:.6}.shopi.taken .flair{filter:grayscale(1)}.pstore .shopi.taken button[disabled]{opacity:1}
 .shopi small{display:block;color:var(--mute);font-size:13px}
 .shopi button{grid-column:1/-1}
 .shopi.bdg{grid-template-columns:1fr;justify-items:start;gap:10px}.shopi.bdg button{width:100%}
@@ -1113,7 +1114,8 @@ if(SB&&SB.url&&SB.key){
  const prev=it=>it.kind==="style"?`<span class="sw ${esc(it.id)}" aria-hidden="true"></span>`:it.kind==="badge"?`<span class="flair${tierOf(it)}">${esc(it.name)}</span>`:`<span class="fr" data-frame="${esc(it.id.slice(6))}" aria-hidden="true"><i></i></span>`;
  window.__XU_PTS=()=>{const el=$("pts");if(!el||!hasSession())return;
   state().then(async st=>{if(!st.player||el.dataset.player!==st.player||!document.body.contains(el))return;
-   el.hidden=false;el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Loading…</p></div>`;
+   el.hidden=false;if(!el.querySelector(".ptsg"))el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Loading…</p></div>`;
+   await loadCos();
    const [L,B,I]=await Promise.all([st.c.from("points_ledger").select("delta,reason,created_at").eq("player",st.player).order("created_at",{ascending:false}),
     st.c.from("purchases").select("item_id").eq("player",st.player),st.c.from("invites").select("code,created_at,used_player,used_at").eq("user_id",st.uid).order("created_at",{ascending:false})]);
    if(L.error||B.error||I.error){el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">The store isn't open yet. Check back soon.</p></div>`;return;}
@@ -1122,7 +1124,9 @@ if(SB&&SB.url&&SB.key){
    const inv=(I.data||[]).map(x=>`<li><span><code>${esc(base+"#invite-"+x.code)}</code><small>${x.used_at?`Joined as <b>${esc(DSP(x.used_player||""))}</b> · ${fdt(x.used_at)}`:`Made ${fdt(x.created_at)} · not used yet`}</small></span>${x.used_at?"":`<span><button type="button" class="ghost" data-copy="${esc(base+"#invite-"+x.code)}">Copy</button><button type="button" class="ghost" data-cancel="${esc(x.code)}">Cancel</button></span>`}</li>`).join("");
    const shop=Object.keys(PT).map(k=>{const list=items.filter(i=>i.kind===k),car=k==="badge"&&list.length>10;
     if(k==="badge")list.sort((a,b)=>a.name.localeCompare(b.name,"en",{numeric:true,sensitivity:"base"}));
-    return `<div class="shopk"><div class="shoph"><div><h3>${PT[k]}${car?` <span class="cnt">${list.length}</span>`:""}</h3><p class="acc-note">${PTn[k]}</p></div>${car?`<div class="carnav"><button type="button" class="ghost" data-car="-1" aria-label="Previous badges">←</button><button type="button" class="ghost" data-car="1" aria-label="Next badges">→</button></div>`:""}</div><div class="shopg${car?" car":""}"${car?` tabindex="0" role="region" aria-label="${PT[k]}"`:""}>${list.map(i=>{const has=own.has(i.id),on=wear[k]===i.id;
+    return `<div class="shopk"><div class="shoph"><div><h3>${PT[k]}${car?` <span class="cnt">${list.length}</span>`:""}</h3><p class="acc-note">${PTn[k]}${k==="badge"?" One player at a time: while someone wears a badge, nobody else can buy or wear it.":""}</p></div>${car?`<div class="carnav"><button type="button" class="ghost" data-car="-1" aria-label="Previous badges">←</button><button type="button" class="ghost" data-car="1" aria-label="Next badges">→</button></div>`:""}</div><div class="shopg${car?" car":""}"${car?` tabindex="0" role="region" aria-label="${PT[k]}"`:""}>${list.map(i=>{const has=own.has(i.id),on=wear[k]===i.id;
+     const holder=k==="badge"&&!on?Object.keys(window.__XU_COS||{}).find(pl=>pl!==st.player&&(window.__XU_COS[pl]||{}).badge===i.id):null;
+     if(holder)return `<div class="shopi bdg taken">${prev(i)}<button type="button" class="ghost" disabled>Worn by ${esc(DSP(holder))}</button></div>`;
      return `<div class="shopi${on?" on":""}${k==="badge"?" bdg":""}">${prev(i)}${k==="badge"?"":`<div><b>${esc(i.name)}</b><small>${esc(i.blurb||"")}</small></div>`}${has?`<button type="button" class="${on?"":"ghost"}" data-wear="${esc(k)}" data-item="${on?"":esc(i.id)}" aria-pressed="${on}">${on?"Wearing · take off":"Wear it"}</button>`:`<button type="button" data-buy="${esc(i.id)}"${bal<i.price?" disabled":""}>${i.price.toLocaleString("en-US")} TP</button>`}</div>`}).join("")}</div></div>`}).join("");
    const hist=(L.data||[]).slice(0,8).map(x=>{const g=String(x.reason||"").match(/^(G-\d+) · (.+)$/);return `<li><span>${g?`<a class="gm-link" href="#game-${g[1].toLowerCase()}">${esc(g[2])}</a>, ${esc(g[1])}`:esc(x.reason||"Train Points")}<small>${fdt(x.created_at)}</small></span><b class="${x.delta>=0?"up":"dn"}">${x.delta>=0?"+":"−"}${Math.abs(x.delta).toLocaleString("en-US")} TP</b></li>`}).join("");
    el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Only you can see this section.</p>
