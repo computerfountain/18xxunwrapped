@@ -356,10 +356,10 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .flair{display:inline-block;font:800 13px Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:6px 12px;border-radius:99px;margin-right:6px;background:#14121a;color:var(--sun);vertical-align:middle}
 .flair.sm{font-size:11px;padding:3px 9px;margin:4px 0 0}
 .flair[hidden]{display:none}
-.flair.badge-tilelayer{background:#ffe27a;color:#3a2b00;box-shadow:inset 0 0 0 2px #c79a00}
-.flair.badge-stationmaster{background:#f4f1ea;color:#14121a;box-shadow:inset 0 0 0 2px #14121a}
-.flair.badge-baron{background:linear-gradient(135deg,#2a0f14,#5b1a24);color:#ffd9a0;box-shadow:inset 0 0 0 1px #b8864b}
-.flair.badge-tycoon{background:linear-gradient(135deg,#fff3b0,#d4a93a 45%,#fff0a8 60%,#a87a1f);color:#2b1c00;box-shadow:inset 0 0 0 1px #7a5512}
+.flair.tier-1{background:#ffe27a;color:#3a2b00;box-shadow:inset 0 0 0 2px #c79a00}
+.flair.tier-2{background:#f4f1ea;color:#14121a;box-shadow:inset 0 0 0 2px #14121a}
+.flair.tier-3{background:linear-gradient(135deg,#2a0f14,#5b1a24);color:#ffd9a0;box-shadow:inset 0 0 0 1px #b8864b}
+.flair.tier-4{background:linear-gradient(135deg,#fff3b0,#d4a93a 45%,#fff0a8 60%,#a87a1f);color:#2b1c00;box-shadow:inset 0 0 0 1px #7a5512}
 .tc[data-frame] .tc-f,.tc[data-frame] .tc-b{border-width:10px;border-style:solid}
 .tc[data-frame=steel] .tc-f,.tc[data-frame=steel] .tc-b,.fr[data-frame=steel] i{border-color:#aeb6c2;box-shadow:inset 0 0 0 2px #e9edf2,0 0 0 2px #5d6673,0 18px 40px rgba(0,0,0,.35)}
 .tc[data-frame=brass] .tc-f,.tc[data-frame=brass] .tc-b,.fr[data-frame=brass] i{border-color:#b98b3e;box-shadow:inset 0 0 0 2px #f0cf86,0 0 0 2px #6e4c17,0 18px 40px rgba(0,0,0,.35);
@@ -387,6 +387,8 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .shopi.on{box-shadow:inset 0 0 0 2px var(--sun)}
 .shopi small{display:block;color:var(--mute);font-size:13px}
 .shopi button{grid-column:1/-1}
+.shopi.bdg{grid-template-columns:1fr;justify-items:start;gap:10px}.shopi.bdg button{width:100%}
+.shopg:has(.bdg){grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .sw{width:56px;height:56px;border-radius:12px;display:block;border:1px solid var(--line)}
 .sw.style-wood{background:radial-gradient(circle at 50% 50%,transparent 45%,rgba(0,0,0,.55)),repeating-linear-gradient(100deg,#5a3720 0 3px,#6e4528 3px 7px,#4a2c18 7px 9px)}
 .sw.style-blueprint{background:linear-gradient(#ffffff22 1px,transparent 1px) 0 0/11px 11px,linear-gradient(90deg,#ffffff22 1px,transparent 1px) 0 0/11px 11px,#123a6b}
@@ -1072,9 +1074,10 @@ if(SB&&SB.url&&SB.key){
  window.__XU_STORE=rd("xu-store")||[];window.__XU_COS=rd("xu-cos")||{};
  const ITEM=id=>(window.__XU_STORE||[]).find(i=>i.id===id);
  const styleKey=id=>id&&id.startsWith("style-")?id.slice(6):"";
+ const tierOf=it=>!it?"":it.price>=800?" tier-4":it.price>=600?" tier-3":it.price>=450?" tier-2":" tier-1";
  const setStyle=k=>{const h=document.documentElement;if(k)h.dataset.style=k;else delete h.dataset.style;try{k?localStorage.setItem("xu-style",k):localStorage.removeItem("xu-style")}catch(_){}};
  window.__XU_COSAPPLY=()=>{const C=window.__XU_COS||{};
-  document.querySelectorAll("[data-flair]").forEach(el=>{const it=ITEM((C[el.dataset.flair]||{}).badge);el.hidden=!it;el.textContent=it?it.name:"";el.className="flair"+(el.classList.contains("sm")?" sm":"")+(it?" "+it.id:"");});
+  document.querySelectorAll("[data-flair]").forEach(el=>{const it=ITEM((C[el.dataset.flair]||{}).badge);el.hidden=!it;el.textContent=it?it.name:"";el.className="flair"+(el.classList.contains("sm")?" sm":"")+tierOf(it);});
   document.querySelectorAll("[data-frame-for]").forEach(el=>{const f=(C[el.dataset.frameFor]||{}).frame;if(f&&ITEM(f))el.dataset.frame=f.slice(6);else delete el.dataset.frame;});
   if(ST&&ST.session)setStyle(ST.player?styleKey((C[ST.player]||{}).style):"");};
  const loadCos=()=>Promise.all([
@@ -1103,7 +1106,7 @@ if(SB&&SB.url&&SB.key){
  /* ---------- points, invites and the store, on your own profile ---------- */
  const PT={style:"Styles",badge:"Badges",frame:"Card frames"},PTn={style:"Only you see it, on every device you sign in on.",badge:"Shown next to your name for everyone.",frame:"Wraps your trading card for everyone."};
  const fdt=s=>new Date(s).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
- const prev=it=>it.kind==="style"?`<span class="sw ${esc(it.id)}" aria-hidden="true"></span>`:it.kind==="badge"?`<span class="flair ${esc(it.id)}">${esc(it.name)}</span>`:`<span class="fr" data-frame="${esc(it.id.slice(6))}" aria-hidden="true"><i></i></span>`;
+ const prev=it=>it.kind==="style"?`<span class="sw ${esc(it.id)}" aria-hidden="true"></span>`:it.kind==="badge"?`<span class="flair${tierOf(it)}">${esc(it.name)}</span>`:`<span class="fr" data-frame="${esc(it.id.slice(6))}" aria-hidden="true"><i></i></span>`;
  window.__XU_PTS=()=>{const el=$("pts");if(!el||!hasSession())return;
   state().then(async st=>{if(!st.player||el.dataset.player!==st.player||!document.body.contains(el))return;
    el.hidden=false;el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Loading…</p></div>`;
@@ -1114,7 +1117,7 @@ if(SB&&SB.url&&SB.key){
    const items=(window.__XU_STORE||[]).filter(i=>i.active!==false),base=location.origin+location.pathname;
    const inv=(I.data||[]).map(x=>`<li><span><code>${esc(base+"#invite-"+x.code)}</code><small>${x.used_at?`Joined as <b>${esc(DSP(x.used_player||""))}</b> · ${fdt(x.used_at)}`:`Made ${fdt(x.created_at)} · not used yet`}</small></span>${x.used_at?"":`<span><button type="button" class="ghost" data-copy="${esc(base+"#invite-"+x.code)}">Copy</button><button type="button" class="ghost" data-cancel="${esc(x.code)}">Cancel</button></span>`}</li>`).join("");
    const shop=Object.keys(PT).map(k=>`<div class="shopk"><h3>${PT[k]}</h3><p class="acc-note">${PTn[k]}</p><div class="shopg">${items.filter(i=>i.kind===k).map(i=>{const has=own.has(i.id),on=wear[k]===i.id;
-     return `<div class="shopi${on?" on":""}">${prev(i)}<div><b>${esc(i.name)}</b><small>${esc(i.blurb||"")}</small></div>${has?`<button type="button" class="${on?"":"ghost"}" data-wear="${esc(k)}" data-item="${on?"":esc(i.id)}" aria-pressed="${on}">${on?"Wearing · take off":"Wear it"}</button>`:`<button type="button" data-buy="${esc(i.id)}"${bal<i.price?" disabled":""}>${i.price.toLocaleString("en-US")} TP</button>`}</div>`}).join("")}</div></div>`).join("");
+     return `<div class="shopi${on?" on":""}${k==="badge"?" bdg":""}">${prev(i)}${k==="badge"?"":`<div><b>${esc(i.name)}</b><small>${esc(i.blurb||"")}</small></div>`}${has?`<button type="button" class="${on?"":"ghost"}" data-wear="${esc(k)}" data-item="${on?"":esc(i.id)}" aria-pressed="${on}">${on?"Wearing · take off":"Wear it"}</button>`:`<button type="button" data-buy="${esc(i.id)}"${bal<i.price?" disabled":""}>${i.price.toLocaleString("en-US")} TP</button>`}</div>`}).join("")}</div></div>`).join("");
    const hist=(L.data||[]).slice(0,8).map(x=>{const g=String(x.reason||"").match(/^(G-\d+) · (.+)$/);return `<li><span>${g?`<a class="gm-link" href="#game-${g[1].toLowerCase()}">${esc(g[2])}</a>, ${esc(g[1])}`:esc(x.reason||"Train Points")}<small>${fdt(x.created_at)}</small></span><b class="${x.delta>=0?"up":"dn"}">${x.delta>=0?"+":"−"}${Math.abs(x.delta).toLocaleString("en-US")} TP</b></li>`}).join("");
    el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Only you can see this section.</p>
     <div class="ptsg"><div class="ptsbal"><small>Your Train Points</small><b>${bal.toLocaleString("en-US")} <span class="tpu">TP</span></b><span>Every game earns you 10% of your net worth in TP. Spend it on styles, badges and card frames.</span></div>
