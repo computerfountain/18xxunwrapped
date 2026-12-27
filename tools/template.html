@@ -360,6 +360,11 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .tc[data-frame] .tc-f,.tc[data-frame] .tc-b{border-width:10px;border-style:solid}
 .tc[data-frame=platinum] .tc-f,.tc[data-frame=platinum] .tc-b,.fr[data-frame=platinum] i{border-color:#dfe6ee;box-shadow:inset 0 0 0 2px #ffffff,0 0 0 3px #7d8a99,0 0 22px rgba(190,225,255,.55),0 18px 40px rgba(0,0,0,.35)}
 .tc[data-frame=rose] .tc-f,.tc[data-frame=rose] .tc-b,.fr[data-frame=rose] i{border-color:#e7a98f;box-shadow:inset 0 0 0 2px #ffe0d2,0 0 0 3px #8e4b3a,0 0 22px rgba(255,170,150,.5),0 18px 40px rgba(0,0,0,.35)}
+.tc[data-frame=holo] .tc-f{border-color:transparent;background:linear-gradient(var(--fc,#14121a),var(--fc,#14121a)) padding-box,linear-gradient(115deg,#ff6ad5,#ffd36a,#7dffb2,#6ad8ff,#b48cff,#ff6ad5,#ffd36a,#7dffb2) border-box!important;background-size:100% 100%,300% 300%!important;animation:holo 6s linear infinite;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 24px rgba(180,140,255,.55),0 18px 40px rgba(0,0,0,.35)}
+.tc[data-frame=holo] .tc-b{border-color:transparent;background:linear-gradient(#f4f1ea,#f4f1ea) padding-box,linear-gradient(115deg,#ff6ad5,#ffd36a,#7dffb2,#6ad8ff,#b48cff,#ff6ad5,#ffd36a,#7dffb2) border-box;background-size:100% 100%,300% 300%;animation:holo 6s linear infinite;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 0 24px rgba(180,140,255,.55),0 18px 40px rgba(0,0,0,.35)}
+.fr[data-frame=holo] i{border-color:transparent;background:linear-gradient(#f4f1ea,#f4f1ea) padding-box,linear-gradient(115deg,#ff6ad5,#ffd36a,#7dffb2,#6ad8ff,#b48cff,#ff6ad5,#ffd36a,#7dffb2) border-box;background-size:100% 100%,300% 300%;animation:holo 6s linear infinite;box-shadow:0 0 12px rgba(180,140,255,.6)}
+@keyframes holo{from{background-position:0 0,0% 50%}to{background-position:0 0,100% 50%}}
+@media(prefers-reduced-motion:reduce){.tc[data-frame=holo] .tc-f,.tc[data-frame=holo] .tc-b,.fr[data-frame=holo] i{animation:none}}
 .tc[data-frame=gold] .tc-f,.tc[data-frame=gold] .tc-b,.fr[data-frame=gold] i{border-color:#e2b53c;box-shadow:inset 0 0 0 2px #fff2b0,0 0 0 3px #8a5e17,0 0 22px rgba(255,210,63,.45),0 18px 40px rgba(0,0,0,.35)}
 .pstore{background:var(--bg)}
 .ptsg{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;margin-bottom:28px}
@@ -1519,7 +1524,7 @@ function render(p){
  PTS=[{y:1500,l:"Start"}].concat(s.rows.map(x=>({y:x.r.after,t:short(x.g.title),l:short(x.g.title)+" · "+fd(x.g.date),pl:x.r.place})));
  const seasonRows=Object.entries(s.seasons).map(([k,o])=>`<tr><td>${k==="—"?"—":"S"+esc(k)}</td><td>${o.g}</td><td>${o.w}</td><td>${(o.place/o.g).toFixed(1)}</td><td>${(o.growth/o.g).toFixed(1)}x</td><td>${usd(o.worth/o.g)}</td></tr>`).join("");
  const card=`<div class="tc" id="tc" data-frame-for="${esc((window.__XU_CANON||(n=>n))(p.name))}" role="button" tabindex="0" aria-pressed="false" aria-label="Trading card for ${esc(p.name)}. Press to flip.">
- <div class="tc-in"><div class="tc-f" style="background:${col}"><div class="top" style="background:${col}"><span>18XX UNWRAPPED</span><span>#${p.rank}</span></div>
+ <div class="tc-in"><div class="tc-f" style="background:${col};--fc:${col}"><div class="top" style="background:${col}"><span>18XX UNWRAPPED</span><span>#${p.rank}</span></div>
  ${(D.photos||{})[p.name]?`<div class="art" style="background:${col} center/cover url(${D.photos[p.name]})"></div>`:`<div class="art" style="background:${col}">${esc(p.name[0])}</div>`}<div class="nm"><b>${esc(p.name)}</b><span>${esc(p.division||"")}${p.division?" · ":""}Elo ${n0(p.elo)}</span></div></div>
  <div class="tc-b"><div class="bh"><h3>${esc(p.name)}</h3><div class="cseg" role="group" aria-label="Stats by"><button type="button" data-mode="games" aria-pressed="true">Games</button><button type="button" data-mode="seasons" aria-pressed="false">Seasons</button></div></div>
  <div class="ctab" id="ctab"></div>

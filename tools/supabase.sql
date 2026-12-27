@@ -386,6 +386,7 @@ insert into public.store_items (id, kind, name, blurb, price, sort) values
   ('frame-platinum',    'frame', 'Platinum Leaf',     'Bright platinum with an icy shine.', 1250, 10),
   ('frame-rose',        'frame', 'Rose Gold',         'Warm rose gold, polished to a glow.', 1250, 20),
   ('frame-gold',        'frame', 'Gold Leaf',         'Gilded like a first-edition share.', 1250, 30),
+  ('frame-holo',        'frame', 'Holo Foil',         'Rainbow foil that shimmers like a rare pull.', 1250, 40),
   ('badge-illest-villain', 'badge', 'Illest Villain', '', 1000, 10),
   ('badge-accordion', 'badge', 'Accordion', '', 1000, 20),
   ('badge-meat-grinder', 'badge', 'Meat Grinder', '', 1000, 30),
