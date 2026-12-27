@@ -375,9 +375,11 @@ grant execute on function public.invite_info(text) to anon, authenticated;
 
 -- The catalog, priced in TP. Change prices or add items here (or in the Supabase table editor).
 insert into public.store_items (id, kind, name, blurb, price, sort) values
-  ('style-wood',        'style', 'Wood Burned',       'Pyrography browns and a scorched edge.', 1250, 10),
-  ('style-blueprint',   'style', 'Blueprint',         'Survey-office navy with drafting grid lines.', 1250, 20),
-  ('style-certificate', 'style', 'Stock Certificate', 'Banknote green with gold engraving.', 1250, 30),
+  ('style-wood',        'style', 'Wood Burned',       'Scorched wood grain, burnt orange and Western wood-type headings.', 1250, 10),
+  ('style-blueprint',   'style', 'Blueprint',         'Drafting-paper blue with a white grid and monospace capitals.', 1250, 20),
+  ('style-certificate', 'style', 'Stock Certificate', 'Banknote green with gold engraving and engraved serif capitals.', 1250, 30),
+  ('style-neon',        'style', 'Neon Night',        'Black with hot pink, cyan and lime. Everything glows.', 1250, 40),
+  ('style-newsprint',   'style', 'Newsprint',         'Black ink on newspaper gray, with bold serif headlines.', 1250, 50),
   ('frame-platinum',    'frame', 'Platinum Leaf',     'Bright platinum with an icy shine.', 1250, 10),
   ('frame-rose',        'frame', 'Rose Gold',         'Warm rose gold, polished to a glow.', 1250, 20),
   ('frame-gold',        'frame', 'Gold Leaf',         'Gilded like a first-edition share.', 1250, 30),
