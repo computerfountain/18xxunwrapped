@@ -842,7 +842,7 @@ function drawTiles(){
   ["t1","Lifetime Earnings",usd(rows.reduce((s,r)=>s+(+r.worth||0),0)),"Net worth earned across "+pl(ng,"game")],
   ["t2","Games played",ng,pl(np,"player")+" on the platform"],
   hp?["t3","Highest avg. % of winner",(hp.v*100).toFixed(1)+"%",esc(hp.n)+", across "+pl(hp.g,"game"),hp.n]:["t3","Highest avg. % of winner","—","No players in view"],
-  lead?["t4",all?"Elo leader":"Elo leader in view",esc(lead.n),"Rating "+n0(lead.e)+" · peak "+n0(lead.pk),lead.n]:["t4","Elo leader","—","No rated players in view"]
+  lead?["t4",all?"Elo leader":"Elo leader in view",n0(lead.e),esc(lead.n)+", peak "+n0(lead.pk),lead.n]:["t4","Elo leader","—","No rated players in view"]
  ].map(([c,s,b,t,w])=>`<div class="tile ${c}"><div class="th"><small>${s}</small>${w?window.__XU_AV(w,42):""}</div><big>${b}</big><span>${t}</span></div>`).join("");
 }
 function fillGames(){
