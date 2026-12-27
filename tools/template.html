@@ -1676,8 +1676,7 @@ function rrender(){
   const was=pv?(pv.hold[0].who.length?`Broke ${pv.hold[0].who.map(esc).join(" & ")}'s ${d.fmt(pv.v)}`:`Broke the old mark of ${d.fmt(pv.v)}`)+(h.length>2?`. Changed hands ${h.length-1} times.`:"."):"Unbroken since it was set.";
   return `<article class="rec"><small>${esc(d.label)}</small><big>${d.fmt(e.v)}</big>${d.note?`<p class="rn">${esc(d.note)}</p>`:""}${holders}<p class="rp">${was}${e.hold.length>1?" Shared by a tie.":""}</p></article>`}).join("");
  const career=careerRecs().map(([l,b,f,note])=>`<article class="rec"><small>${esc(l)}</small><big>${f(b.v)}</big>${note?`<p class="rn">${esc(note)}</p>`:""}<div class="rh">${b.who.map(p=>avL(p.name,30)).join("")}<span>${b.who.map(p=>whoL(p.name)).join(", ")}</span></div></article>`).join("");
- $("gpg").innerHTML=hdrL("#c9b6ff",backL("Back to the stats",""),[tagL(pl2(gsort.length,"game","games")),tagL(pl2(P.length,"player","players"))],"Records book","",
-   "The league's all-time bests. A record changes hands only when it's beaten outright; a tie shares it.")
+ $("gpg").innerHTML=hdrL("#c9b6ff",backL("Back to the stats",""),[tagL(pl2(gsort.length,"game","games")),tagL(pl2(P.length,"player","players"))],"Records book","","")
   +secL("Single game",`<div class="recs">${single}</div>`)
   +secL("Career",`<div class="recs">${career}</div>`,"Across every game so far.");
 }
