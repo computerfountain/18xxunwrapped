@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>18xx Unwrapped</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&family=Rye&family=IBM+Plex+Mono:wght@700&family=Cinzel:wght@900&family=Orbitron:wght@900&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&family=Rye&family=IBM+Plex+Mono:wght@700&family=Cinzel:wght@900&family=Orbitron:wght@900&family=Playfair+Display:wght@900&family=Comic+Neue:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#131219;--card:#1d1b26;--line:#2c2938;--ink:#f4f1ea;--mute:#a7a2b5;--coral:#ff6b4a;--sun:#ffd23f;--mint:#3ee0a6;--sky:#5cc8ff;--bronze:#d99a6c;--silver:#cfd3dc;--gold:#ffd23f}
 *{box-sizing:border-box;min-width:0}
@@ -398,6 +398,9 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .sw.style-blueprint{background:linear-gradient(#ffffff33 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,#ffffff33 1px,transparent 1px) 0 0/10px 10px,#1659a8}
 .sw.style-certificate{background:repeating-radial-gradient(circle at 50% 50%,#1d5a3a 0 2px,#123b26 2px 4px);box-shadow:inset 0 0 0 3px #dcb453}
 .sw.style-neon{background:linear-gradient(135deg,#ff2bd6,#7a1bff 55%,#00f0ff);box-shadow:0 0 14px rgba(255,43,214,.6)}
+.sw.style-comic{background:radial-gradient(circle,rgba(0,0,0,.25) 2px,transparent 2.5px) 0 0/9px 9px,linear-gradient(135deg,#ff3b30 0 50%,#ffe600 50%);box-shadow:inset 0 0 0 3px #000}
+.sw.style-papyrus{background:repeating-linear-gradient(90deg,#d8c08a 0 6px,#c9ac6d 6px 7px),#d8c08a;box-shadow:inset 0 0 0 3px #6b4b22}
+.sw.style-morpheus{background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(0,255,65,.7) 7px 8px),linear-gradient(#000,#03260c);box-shadow:inset 0 0 0 2px #00ff41}
 .sw.style-newsprint{background:repeating-linear-gradient(0deg,#d9d6cf 0 5px,#bdb9b1 5px 6px);box-shadow:inset 0 0 0 3px #222}
 .fr{width:44px;height:56px;display:block}.fr i{display:block;width:100%;height:100%;border:6px solid;border-radius:8px;background:#f4f1ea;box-sizing:border-box}
 .ptsh ul{list-style:none;margin:10px 0 0;padding:0}
@@ -458,6 +461,42 @@ html[data-style=newsprint] img,html[data-style=newsprint] .gbz,html[data-style=n
 html[data-style=newsprint] h1,html[data-style=newsprint] h2,html[data-style=newsprint] h3,html[data-style=newsprint] .tile big{font-family:"Playfair Display",Georgia,serif;font-weight:900;letter-spacing:-.01em}
 html[data-style=newsprint] body{background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.025) 3px 4px),#131219}
 html[data-style=newsprint] .pc,html[data-style=newsprint] .gm,html[data-style=newsprint] .tile,html[data-style=newsprint] .shopk{border-top:3px double var(--ink)!important}
+
+/* Comic Sans: comic-book primaries, halftone dots, thick ink outlines, Comic Sans everywhere */
+html[data-style=comic]{--bg:#101a3d;--card:#182654;--line:#000;--ink:#ffffff;--mute:#cdd8ff;--coral:#ff3b30;--sun:#ffe600;--mint:#2ecc71;--sky:#36a9ff;--gold:#ffe600}
+html[data-style=comic] body,html[data-style=comic] h1,html[data-style=comic] h2,html[data-style=comic] h3,html[data-style=comic] button,html[data-style=comic] input,html[data-style=comic] select,html[data-style=comic] textarea,html[data-style=comic] nav b,html[data-style=comic] nav a,html[data-style=comic] .tile big,html[data-style=comic] .flair,html[data-style=comic] .bub{font-family:"Comic Sans MS","Comic Sans","Comic Neue",cursive!important;font-weight:700}
+html[data-style=comic] body{background:radial-gradient(circle,rgba(255,255,255,.09) 1.5px,transparent 2px) 0 0/14px 14px,#101a3d;background-attachment:fixed}
+html[data-style=comic] .hero{background:radial-gradient(circle,rgba(0,0,0,.18) 2px,transparent 2.5px) 0 0/12px 12px,#ff3b30;color:#fff}
+html[data-style=comic] .hero h1{color:#ffe600;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-shadow:6px 6px 0 #000}
+html[data-style=comic] #leaderboard,html[data-style=comic] .t3{background:radial-gradient(circle,rgba(0,0,0,.14) 2px,transparent 2.5px) 0 0/12px 12px,#2ecc71;color:#000}
+html[data-style=comic] .pc,html[data-style=comic] .gm,html[data-style=comic] .tile,html[data-style=comic] .shopk,html[data-style=comic] .ptsbal,html[data-style=comic] .ptsinv{border:3px solid #000!important;box-shadow:6px 6px 0 #000!important;border-radius:14px}
+html[data-style=comic] :is(.ph,.gh,.gt,.top,.art){filter:saturate(1.5) contrast(1.1)}
+html[data-style=comic] .gm,html[data-style=comic] .t1,html[data-style=comic] .hero .nw,html[data-style=comic] .hero .filt button,html[data-style=comic] #mmenu .sheet{background:#182654}
+html[data-style=comic] nav{background:#ffe600;border-bottom:3px solid #000}html[data-style=comic] nav a,html[data-style=comic] nav b,html[data-style=comic] nav a.brand{color:#000}
+/* Papyrus: sun-bleached parchment and brown ink (the page is inverted and toned; photos are turned back), Papyrus everywhere */
+html[data-style=papyrus]{filter:invert(.86) sepia(.75) saturate(1.4) hue-rotate(-8deg) contrast(1.02);background:#131219}
+html[data-style=papyrus] img,html[data-style=papyrus] .gbz,html[data-style=papyrus] video{filter:hue-rotate(8deg) saturate(.7) sepia(0) invert(1) contrast(.98)}
+html[data-style=papyrus] body,html[data-style=papyrus] h1,html[data-style=papyrus] h2,html[data-style=papyrus] h3,html[data-style=papyrus] button,html[data-style=papyrus] input,html[data-style=papyrus] select,html[data-style=papyrus] textarea,html[data-style=papyrus] nav b,html[data-style=papyrus] nav a,html[data-style=papyrus] .tile big,html[data-style=papyrus] .flair,html[data-style=papyrus] .bub{font-family:Papyrus,"Papyrus Condensed",fantasy!important}
+html[data-style=papyrus] h1,html[data-style=papyrus] h2,html[data-style=papyrus] h3,html[data-style=papyrus] .tile big{font-weight:700;letter-spacing:.02em}
+html[data-style=papyrus] body{background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.035) 22px 24px),repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.03) 5px 6px),#131219}
+html[data-style=papyrus] .pc,html[data-style=papyrus] .gm,html[data-style=papyrus] .tile,html[data-style=papyrus] .shopk{box-shadow:inset 0 0 30px rgba(255,255,255,.08)}
+/* Morpheus: falling green code behind the page, phosphor-green monospace text */
+html[data-style=morpheus]{--bg:rgba(0,8,2,.55);--card:rgba(0,22,6,.82);--line:#0f5a24;--ink:#c8ffd4;--mute:#5fd17a;--coral:rgba(0,40,10,.7);--sun:#00ff41;--mint:#00c832;--sky:#7dffa0;--gold:#00ff41;--bronze:#00a82c;--silver:#c8ffd4}
+html[data-style=morpheus] body{background:#000}
+html[data-style=morpheus] body,html[data-style=morpheus] h1,html[data-style=morpheus] h2,html[data-style=morpheus] h3,html[data-style=morpheus] button,html[data-style=morpheus] input,html[data-style=morpheus] select,html[data-style=morpheus] textarea,html[data-style=morpheus] nav b,html[data-style=morpheus] nav a,html[data-style=morpheus] .tile big,html[data-style=morpheus] .flair{font-family:"Share Tech Mono","Courier New",monospace!important}
+html[data-style=morpheus] h1,html[data-style=morpheus] h2,html[data-style=morpheus] h3,html[data-style=morpheus] .tile big{color:#00ff41;text-shadow:0 0 8px rgba(0,255,65,.8),0 0 22px rgba(0,255,65,.35);font-weight:400}
+html[data-style=morpheus] .hero{background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,30,8,.75));color:#c8ffd4}
+html[data-style=morpheus] #leaderboard,html[data-style=morpheus] .t2,html[data-style=morpheus] .t3{background:rgba(0,35,10,.8);color:#c8ffd4}
+html[data-style=morpheus] .t2 *,html[data-style=morpheus] .t3 *,html[data-style=morpheus] #leaderboard *{color:#c8ffd4}
+html[data-style=morpheus] :is(.ph,.gh,.gt,.top,.pc>header){background:linear-gradient(180deg,rgba(0,45,12,.8),rgba(0,12,3,.65))!important;color:#d8ffe0!important;border-bottom:1px solid #0f7a2e}
+html[data-style=morpheus] :is(.ph,.gh,.gt,.top,.pc>header) :is(p,span,a,small,b,h1,h3){color:#d8ffe0}
+html[data-style=morpheus] .art,html[data-style=morpheus] .tc{filter:grayscale(1) sepia(1) hue-rotate(75deg) saturate(2.6) brightness(.85)}
+html[data-style=morpheus] .sheet,html[data-style=morpheus] .wr{background:rgba(0,10,3,.6)}
+html[data-style=morpheus] .pc,html[data-style=morpheus] .gm,html[data-style=morpheus] .tile,html[data-style=morpheus] .shopk,html[data-style=morpheus] .ptsbal,html[data-style=morpheus] .ptsinv{border:1px solid #0f7a2e!important;box-shadow:0 0 14px rgba(0,255,65,.18)}
+html[data-style=morpheus] .gm,html[data-style=morpheus] .t1,html[data-style=morpheus] .hero .nw,html[data-style=morpheus] .hero .filt button,html[data-style=morpheus] #mmenu .sheet{background:rgba(0,18,5,.85)}
+html[data-style=morpheus] nav{background:rgba(0,0,0,.88);border-bottom:1px solid #0f7a2e}
+#mrain{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:none}
+html[data-style=morpheus] #mrain{display:block}
 .accf,.accbox,.accadm,.accme{max-width:720px}
 .accf label{display:block;font-weight:800;margin:0 0 8px}
 .accrow{display:flex;flex-wrap:wrap;gap:10px}
@@ -709,6 +748,24 @@ const D={"players":[],"games":[],"achievements":[]};
 Object.assign(D,__DATA__);window.__XU_D=D;
 /* a bought UI style shows straight away for the player who wears it (checked again once signed in) */
 try{const s=localStorage.getItem("xu-style");if(s&&/^[a-z]+$/.test(s))document.documentElement.dataset.style=s;}catch(_){}
+
+/* Morpheus style: falling green and white code behind the page */
+(()=>{let cv=null,raf=0,last=0,drops=[],fs=16,run=false;
+ const chars="ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789Z:.=*+-<>¦";
+ const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const size=()=>{const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);
+  const n=Math.ceil(innerWidth/fs);drops=Array.from({length:n},(_,i)=>drops[i]!==undefined?drops[i]:Math.random()*(innerHeight/fs)*1.2-8);x.fillStyle="#000";x.fillRect(0,0,innerWidth,innerHeight);if(still())frame(true);};
+ const frame=(all)=>{const x=cv.getContext("2d");x.fillStyle="rgba(0,0,0,.08)";x.fillRect(0,0,innerWidth,innerHeight);x.font=fs+"px 'Share Tech Mono',monospace";
+  for(let i=0;i<drops.length;i++){const y=drops[i]*fs;if(all){for(let k=0;k<innerHeight/fs;k+=1+Math.floor(Math.random()*3)){x.fillStyle=`rgba(0,255,65,${(.15+Math.random()*.35).toFixed(2)})`;x.fillText(chars[Math.random()*chars.length|0],i*fs,k*fs);}continue;}
+   x.fillStyle=Math.random()<.08?"#f2fff4":"#00ff41";x.fillText(chars[Math.random()*chars.length|0],i*fs,y);
+   if(y>innerHeight&&Math.random()>.975)drops[i]=0;else drops[i]+=1;}};
+ const loop=t=>{if(!run)return;raf=requestAnimationFrame(loop);if(document.hidden||t-last<50)return;last=t;frame(false);};
+ const sync=()=>{const on=document.documentElement.dataset.style==="morpheus";
+  if(on&&!cv){cv=document.createElement("canvas");cv.id="mrain";cv.setAttribute("aria-hidden","true");document.body.prepend(cv);addEventListener("resize",()=>cv&&run&&size());}
+  if(on&&!run){run=true;size();if(!still())raf=requestAnimationFrame(loop);}
+  if(!on&&run){run=false;cancelAnimationFrame(raf);}};
+ new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["data-style"]});
+ if(document.body)sync();else addEventListener("DOMContentLoaded",sync);})();
 /* display names: approved players can choose how the site shows them; the workbook keeps the roster name */
 {
  let raw={};try{raw=JSON.parse(localStorage.getItem("xu-dn")||"{}")||{}}catch(_){}
@@ -1148,7 +1205,7 @@ if(SB&&SB.url&&SB.key){
 
 
  /* ---------- points, invites and the store, on your own profile ---------- */
- const PT={style:"Styles",badge:"Badges",frame:"Card frames"},PTn={style:"Only you see it, on every device you sign in on.",badge:"Shown next to your name for everyone.",frame:"Wraps your trading card for everyone."};
+ const PT={badge:"Badges",style:"Styles",frame:"Card frames"},PTn={style:"Only you see it, on every device you sign in on.",badge:"Shown next to your name for everyone.",frame:"Wraps your trading card for everyone."};
  const fdt=s=>new Date(s).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
  const prev=it=>it.kind==="style"?`<span class="sw ${esc(it.id)}" aria-hidden="true"></span>`:it.kind==="badge"?`<span class="flair${tierOf(it)}">${esc(it.name)}</span>`:`<span class="fr" data-frame="${esc(it.id.slice(6))}" aria-hidden="true"><i></i></span>`;
  window.__XU_PTS=()=>{const el=$("pts");if(!el||!hasSession())return;
