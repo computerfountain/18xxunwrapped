@@ -1110,8 +1110,8 @@ if(SB&&SB.url&&SB.key){
    const [L,B,I]=await Promise.all([st.c.from("points_ledger").select("delta,reason,created_at").eq("player",st.player).order("created_at",{ascending:false}),
     st.c.from("purchases").select("item_id").eq("player",st.player),st.c.from("invites").select("code,created_at,used_player,used_at").eq("user_id",st.uid).order("created_at",{ascending:false})]);
    if(L.error||B.error||I.error){el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">The store isn't open yet. Check back soon.</p></div>`;return;}
-   const bal=(L.data||[]).reduce((s,x)=>s+x.delta,0),own=new Set((B.data||[]).map(x=>x.item_id)),wear=(window.__XU_COS||{})[st.player]||{};
    const items=(window.__XU_STORE||[]).filter(i=>i.active!==false),base=location.origin+location.pathname;
+   const bal=(L.data||[]).reduce((s,x)=>s+x.delta,0),own=new Set(st.admin?items.map(i=>i.id):(B.data||[]).map(x=>x.item_id)),wear=(window.__XU_COS||{})[st.player]||{};
    const inv=(I.data||[]).map(x=>`<li><span><code>${esc(base+"#invite-"+x.code)}</code><small>${x.used_at?`Joined as <b>${esc(DSP(x.used_player||""))}</b> · ${fdt(x.used_at)}`:`Made ${fdt(x.created_at)} · not used yet`}</small></span>${x.used_at?"":`<span><button type="button" class="ghost" data-copy="${esc(base+"#invite-"+x.code)}">Copy</button><button type="button" class="ghost" data-cancel="${esc(x.code)}">Cancel</button></span>`}</li>`).join("");
    const shop=Object.keys(PT).map(k=>`<div class="shopk"><h3>${PT[k]}</h3><p class="acc-note">${PTn[k]}</p><div class="shopg">${items.filter(i=>i.kind===k).map(i=>{const has=own.has(i.id),on=wear[k]===i.id;
      return `<div class="shopi${on?" on":""}${k==="badge"?" bdg":""}">${prev(i)}${k==="badge"?"":`<div><b>${esc(i.name)}</b><small>${esc(i.blurb||"")}</small></div>`}${has?`<button type="button" class="${on?"":"ghost"}" data-wear="${esc(k)}" data-item="${on?"":esc(i.id)}" aria-pressed="${on}">${on?"Wearing · take off":"Wear it"}</button>`:`<button type="button" data-buy="${esc(i.id)}"${bal<i.price?" disabled":""}>${i.price.toLocaleString("en-US")} TP</button>`}</div>`}).join("")}</div></div>`).join("");
@@ -1119,7 +1119,7 @@ if(SB&&SB.url&&SB.key){
    el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Only you can see this section.</p>
     <div class="ptsg"><div class="ptsbal"><small>Your Train Points</small><b>${bal.toLocaleString("en-US")} <span class="tpu">TP</span></b><span>Every game earns you 10% of your net worth in TP. Spend it on styles, badges and card frames.</span></div>
     <div class="ptsinv"><h3>Invite a friend</h3><p class="acc-note">Send them a link. They'll still need the site passcode from you.</p><button type="button" id="pts-new">New invite link</button><p class="acc-note" id="pts-msg" aria-live="polite"></p>${inv?`<ul class="invl">${inv}</ul>`:""}</div></div>
-    <div class="shop">${shop}</div>
+    ${st.admin?`<p class="acc-note adm-unl">As admin, everything in the store is unlocked for you. Your TP stays untouched.</p>`:""}<div class="shop">${shop}</div>
     ${hist?`<div class="ptsh"><h3>Train Points history</h3><ul>${hist}</ul></div>`:""}</div>`;
    const msg=$("pts-msg"),again=()=>{window.__XU_PTS();};
    el.onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;

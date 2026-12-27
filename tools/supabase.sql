@@ -281,10 +281,12 @@ create or replace function public.invite_info(c text) returns text
   as $$ select inviter from invites where code = c and used_at is null $$;
 
 -- Buy an item: checks the price and the balance in one locked step, then records both.
+-- The admin has everything unlocked, so the admin never buys.
 create or replace function public.buy_item(item text) returns integer
   language plpgsql security definer set search_path = public
   as $$ declare p text := public.my_player(); cost integer; label text; bal integer; begin
     if p is null then raise exception 'Only approved players can shop.'; end if;
+    if public.is_admin() then raise exception 'Everything in the store is already unlocked for you.'; end if;
     select price, name into cost, label from store_items where id = item and active;
     if not found then raise exception 'That item isn''t for sale.'; end if;
     perform pg_advisory_xact_lock(hashtext('points:' || p));
@@ -298,14 +300,15 @@ create or replace function public.buy_item(item text) returns integer
     return bal - cost;
   end $$;
 
--- Wear an owned item (or take one off with item = null).
+-- Wear an owned item (or take one off with item = null). The admin can wear any store item.
 create or replace function public.equip_item(slot text, item text) returns void
   language plpgsql security definer set search_path = public
   as $$ declare p text := public.my_player(); begin
     if p is null then raise exception 'Only approved players can do that.'; end if;
     if slot not in ('style', 'badge', 'frame') then raise exception 'Unknown slot.'; end if;
-    if item is not null and not exists (
-      select 1 from purchases pu join store_items s on s.id = pu.item_id where pu.player = p and pu.item_id = item and s.kind = slot) then
+    if item is not null and not (
+      (public.is_admin() and exists (select 1 from store_items where id = item and kind = slot))
+      or exists (select 1 from purchases pu join store_items s on s.id = pu.item_id where pu.player = p and pu.item_id = item and s.kind = slot)) then
       raise exception 'You don''t own that.';
     end if;
     insert into player_cosmetics (player) values (p) on conflict (player) do nothing;
