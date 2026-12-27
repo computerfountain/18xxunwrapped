@@ -179,7 +179,7 @@ grant select, insert, update, delete on public.player_names to authenticated;
 revoke execute on function public.player_names_stamp() from public, anon, authenticated;
 
 -- ---------- Train Points, the store and invite links ----------
--- Train Points (TP): every game result earns 10% of that player's net worth, rounded. The rows are written
+-- Train Points (TP): every player starts with 1,000 TP, and every game result earns 10% of that player's net worth, rounded. The rows are written
 -- to points_ledger from the workbook (`build.py tp-sql`) each time a game is logged, keyed by game and player,
 -- so a corrected result replaces its row instead of adding one. TP buys cosmetic items: styles (only the
 -- buyer sees them), badges and card frames (shown to everyone). Prices, balances and ownership are all
@@ -376,11 +376,11 @@ grant execute on function public.invite_info(text) to anon, authenticated;
 -- The catalog, priced in TP. Change prices or add items here (or in the Supabase table editor).
 insert into public.store_items (id, kind, name, blurb, price, sort) values
   ('style-wood',        'style', 'Wood Burned',       'Pyrography browns and a scorched edge.', 1250, 10),
-  ('style-blueprint',   'style', 'Blueprint',         'Survey-office navy with drafting grid lines.', 1000, 20),
-  ('style-certificate', 'style', 'Stock Certificate', 'Banknote green with gold engraving.', 1000, 30),
-  ('frame-steel',       'frame', 'Steel Rail',        'Brushed steel edge for your trading card.', 500, 10),
-  ('frame-brass',       'frame', 'Brass Rivets',      'Locomotive brass, riveted on.', 750, 20),
-  ('frame-gold',        'frame', 'Gold Leaf',         'Gilded like a first-edition share.', 1000, 30),
+  ('style-blueprint',   'style', 'Blueprint',         'Survey-office navy with drafting grid lines.', 1250, 20),
+  ('style-certificate', 'style', 'Stock Certificate', 'Banknote green with gold engraving.', 1250, 30),
+  ('frame-platinum',    'frame', 'Platinum Leaf',     'Bright platinum with an icy shine.', 1250, 10),
+  ('frame-rose',        'frame', 'Rose Gold',         'Warm rose gold, polished to a glow.', 1250, 20),
+  ('frame-gold',        'frame', 'Gold Leaf',         'Gilded like a first-edition share.', 1250, 30),
   ('badge-illest-villain', 'badge', 'Illest Villain', '', 1000, 10),
   ('badge-accordion', 'badge', 'Accordion', '', 1000, 20),
   ('badge-meat-grinder', 'badge', 'Meat Grinder', '', 1000, 30),

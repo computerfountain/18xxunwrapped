@@ -213,7 +213,8 @@ def night_css(css):
 
 
 def tp_sql(xlsx):
-    """SQL that writes every counted result's Train Points (10% of net worth, rounded) to points_ledger.
+    """SQL that writes every counted result's Train Points (10% of net worth, rounded) to points_ledger,
+    plus each player's one-time 1,000 TP starting bonus.
     Keyed by game and player, so running it again only changes rows whose result changed."""
     import openpyxl
     R = openpyxl.load_workbook(xlsx, data_only=True)["Results"]
@@ -226,6 +227,9 @@ def tp_sql(xlsx):
             rows.append(f"({q(p)}, {tp}, {q(str(g) + ' · ' + str(title).split(':')[0])}, {q('game:' + str(g) + ':' + str(p))})")
     if not rows:
         return "-- no counted results"
+    # every player starts with a 1,000 TP bonus (once each)
+    players = sorted({r.split("'")[1] for r in rows})
+    rows += [f"({q(p)}, 1000, 'Starting bonus', {q('start:' + p)})" for p in players]
     return ("insert into public.points_ledger (player, delta, reason, ref) values\n  " + ",\n  ".join(rows) +
             "\non conflict (ref) do update set delta = excluded.delta, reason = excluded.reason;")
 

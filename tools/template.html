@@ -358,9 +358,8 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .flair[hidden]{display:none}
 .flair.bdg-on{background:#14121a;color:var(--sun);box-shadow:inset 0 0 0 2px var(--sun)}
 .tc[data-frame] .tc-f,.tc[data-frame] .tc-b{border-width:10px;border-style:solid}
-.tc[data-frame=steel] .tc-f,.tc[data-frame=steel] .tc-b,.fr[data-frame=steel] i{border-color:#aeb6c2;box-shadow:inset 0 0 0 2px #e9edf2,0 0 0 2px #5d6673,0 18px 40px rgba(0,0,0,.35)}
-.tc[data-frame=brass] .tc-f,.tc[data-frame=brass] .tc-b,.fr[data-frame=brass] i{border-color:#b98b3e;box-shadow:inset 0 0 0 2px #f0cf86,0 0 0 2px #6e4c17,0 18px 40px rgba(0,0,0,.35);
- background-image:radial-gradient(circle at 10px 10px,#f6dca0 2px,transparent 3px),radial-gradient(circle at calc(100% - 10px) 10px,#f6dca0 2px,transparent 3px)}
+.tc[data-frame=platinum] .tc-f,.tc[data-frame=platinum] .tc-b,.fr[data-frame=platinum] i{border-color:#dfe6ee;box-shadow:inset 0 0 0 2px #ffffff,0 0 0 3px #7d8a99,0 0 22px rgba(190,225,255,.55),0 18px 40px rgba(0,0,0,.35)}
+.tc[data-frame=rose] .tc-f,.tc[data-frame=rose] .tc-b,.fr[data-frame=rose] i{border-color:#e7a98f;box-shadow:inset 0 0 0 2px #ffe0d2,0 0 0 3px #8e4b3a,0 0 22px rgba(255,170,150,.5),0 18px 40px rgba(0,0,0,.35)}
 .tc[data-frame=gold] .tc-f,.tc[data-frame=gold] .tc-b,.fr[data-frame=gold] i{border-color:#e2b53c;box-shadow:inset 0 0 0 2px #fff2b0,0 0 0 3px #8a5e17,0 0 22px rgba(255,210,63,.45),0 18px 40px rgba(0,0,0,.35)}
 .pstore{background:var(--bg)}
 .ptsg{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;margin-bottom:28px}
@@ -1130,7 +1129,7 @@ if(SB&&SB.url&&SB.key){
      return `<div class="shopi${on?" on":""}${k==="badge"?" bdg":""}">${prev(i)}${k==="badge"?"":`<div><b>${esc(i.name)}</b><small>${esc(i.blurb||"")}</small></div>`}${has?`<button type="button" class="${on?"":"ghost"}" data-wear="${esc(k)}" data-item="${on?"":esc(i.id)}" aria-pressed="${on}">${on?"Wearing · take off":"Wear it"}</button>`:`<button type="button" data-buy="${esc(i.id)}"${bal<i.price?" disabled":""}>${i.price.toLocaleString("en-US")} TP</button>`}</div>`}).join("")}</div></div>`}).join("");
    const hist=(L.data||[]).slice(0,8).map(x=>{const g=String(x.reason||"").match(/^(G-\d+) · (.+)$/);return `<li><span>${g?`<a class="gm-link" href="#game-${g[1].toLowerCase()}">${esc(g[2])}</a>, ${esc(g[1])}`:esc(x.reason||"Train Points")}<small>${fdt(x.created_at)}</small></span><b class="${x.delta>=0?"up":"dn"}">${x.delta>=0?"+":"−"}${Math.abs(x.delta).toLocaleString("en-US")} TP</b></li>`}).join("");
    el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Only you can see this section.</p>
-    <div class="ptsg"><div class="ptsbal"><small>Your Train Points</small><b>${bal.toLocaleString("en-US")} <span class="tpu">TP</span></b><span>Every game earns you 10% of your net worth in TP. Spend it on styles, badges and card frames.</span></div>
+    <div class="ptsg"><div class="ptsbal"><small>Your Train Points</small><b>${bal.toLocaleString("en-US")} <span class="tpu">TP</span></b><span>Everyone starts with 1,000 TP, and every game earns you 10% of your net worth in TP. Spend it on styles, badges and card frames.</span></div>
     <div class="ptsinv"><h3>Invite a friend</h3><p class="acc-note">Send them a link. They'll still need the site passcode from you.</p><button type="button" id="pts-new">New invite link</button><p class="acc-note" id="pts-msg" aria-live="polite"></p>${inv?`<ul class="invl">${inv}</ul>`:""}</div></div>
     ${st.admin?`<p class="acc-note adm-unl">As admin, everything in the store is unlocked for you. Your TP stays untouched.</p>`:""}<div class="shop">${shop}</div>
     ${hist?`<div class="ptsh"><h3>Train Points history</h3><ul>${hist}</ul></div>`:""}</div>`;
