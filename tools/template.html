@@ -386,6 +386,13 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .shopi button{grid-column:1/-1}
 .shopi.bdg{grid-template-columns:1fr;justify-items:start;gap:10px}.shopi.bdg button{width:100%}
 .shopg:has(.bdg){grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.shoph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.shoph .cnt{font:800 14px Archivo,sans-serif;color:var(--mute);margin-left:6px;vertical-align:middle}
+.carnav{display:flex;gap:8px;flex:none}.carnav button{width:48px;padding:0;font-size:20px}
+.shopg.car{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:200px;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 2px;padding-bottom:10px;overscroll-behavior-x:contain}
+.shopg.car>.shopi{scroll-snap-align:start}
+.shopg.car:focus-visible{outline:3px solid var(--sky);outline-offset:4px}
+@media(max-width:760px){.shopg.car{grid-auto-columns:170px}}
 .sw{width:56px;height:56px;border-radius:12px;display:block;border:1px solid var(--line)}
 .sw.style-wood{background:radial-gradient(circle at 50% 50%,transparent 45%,rgba(0,0,0,.55)),repeating-linear-gradient(100deg,#5a3720 0 3px,#6e4528 3px 7px,#4a2c18 7px 9px)}
 .sw.style-blueprint{background:linear-gradient(#ffffff22 1px,transparent 1px) 0 0/11px 11px,linear-gradient(90deg,#ffffff22 1px,transparent 1px) 0 0/11px 11px,#123a6b}
@@ -1113,16 +1120,19 @@ if(SB&&SB.url&&SB.key){
    const items=(window.__XU_STORE||[]).filter(i=>i.active!==false),base=location.origin+location.pathname;
    const bal=(L.data||[]).reduce((s,x)=>s+x.delta,0),own=new Set(st.admin?items.map(i=>i.id):(B.data||[]).map(x=>x.item_id)),wear=(window.__XU_COS||{})[st.player]||{};
    const inv=(I.data||[]).map(x=>`<li><span><code>${esc(base+"#invite-"+x.code)}</code><small>${x.used_at?`Joined as <b>${esc(DSP(x.used_player||""))}</b> · ${fdt(x.used_at)}`:`Made ${fdt(x.created_at)} · not used yet`}</small></span>${x.used_at?"":`<span><button type="button" class="ghost" data-copy="${esc(base+"#invite-"+x.code)}">Copy</button><button type="button" class="ghost" data-cancel="${esc(x.code)}">Cancel</button></span>`}</li>`).join("");
-   const shop=Object.keys(PT).map(k=>`<div class="shopk"><h3>${PT[k]}</h3><p class="acc-note">${PTn[k]}</p><div class="shopg">${items.filter(i=>i.kind===k).map(i=>{const has=own.has(i.id),on=wear[k]===i.id;
-     return `<div class="shopi${on?" on":""}${k==="badge"?" bdg":""}">${prev(i)}${k==="badge"?"":`<div><b>${esc(i.name)}</b><small>${esc(i.blurb||"")}</small></div>`}${has?`<button type="button" class="${on?"":"ghost"}" data-wear="${esc(k)}" data-item="${on?"":esc(i.id)}" aria-pressed="${on}">${on?"Wearing · take off":"Wear it"}</button>`:`<button type="button" data-buy="${esc(i.id)}"${bal<i.price?" disabled":""}>${i.price.toLocaleString("en-US")} TP</button>`}</div>`}).join("")}</div></div>`).join("");
+   const shop=Object.keys(PT).map(k=>{const list=items.filter(i=>i.kind===k),car=k==="badge"&&list.length>10;
+    return `<div class="shopk"><div class="shoph"><div><h3>${PT[k]}${car?` <span class="cnt">${list.length}</span>`:""}</h3><p class="acc-note">${PTn[k]}</p></div>${car?`<div class="carnav"><button type="button" class="ghost" data-car="-1" aria-label="Previous badges">←</button><button type="button" class="ghost" data-car="1" aria-label="Next badges">→</button></div>`:""}</div><div class="shopg${car?" car":""}"${car?` tabindex="0" role="region" aria-label="${PT[k]}"`:""}>${list.map(i=>{const has=own.has(i.id),on=wear[k]===i.id;
+     return `<div class="shopi${on?" on":""}${k==="badge"?" bdg":""}">${prev(i)}${k==="badge"?"":`<div><b>${esc(i.name)}</b><small>${esc(i.blurb||"")}</small></div>`}${has?`<button type="button" class="${on?"":"ghost"}" data-wear="${esc(k)}" data-item="${on?"":esc(i.id)}" aria-pressed="${on}">${on?"Wearing · take off":"Wear it"}</button>`:`<button type="button" data-buy="${esc(i.id)}"${bal<i.price?" disabled":""}>${i.price.toLocaleString("en-US")} TP</button>`}</div>`}).join("")}</div></div>`}).join("");
    const hist=(L.data||[]).slice(0,8).map(x=>{const g=String(x.reason||"").match(/^(G-\d+) · (.+)$/);return `<li><span>${g?`<a class="gm-link" href="#game-${g[1].toLowerCase()}">${esc(g[2])}</a>, ${esc(g[1])}`:esc(x.reason||"Train Points")}<small>${fdt(x.created_at)}</small></span><b class="${x.delta>=0?"up":"dn"}">${x.delta>=0?"+":"−"}${Math.abs(x.delta).toLocaleString("en-US")} TP</b></li>`}).join("");
    el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Only you can see this section.</p>
     <div class="ptsg"><div class="ptsbal"><small>Your Train Points</small><b>${bal.toLocaleString("en-US")} <span class="tpu">TP</span></b><span>Every game earns you 10% of your net worth in TP. Spend it on styles, badges and card frames.</span></div>
     <div class="ptsinv"><h3>Invite a friend</h3><p class="acc-note">Send them a link. They'll still need the site passcode from you.</p><button type="button" id="pts-new">New invite link</button><p class="acc-note" id="pts-msg" aria-live="polite"></p>${inv?`<ul class="invl">${inv}</ul>`:""}</div></div>
     ${st.admin?`<p class="acc-note adm-unl">As admin, everything in the store is unlocked for you. Your TP stays untouched.</p>`:""}<div class="shop">${shop}</div>
     ${hist?`<div class="ptsh"><h3>Train Points history</h3><ul>${hist}</ul></div>`:""}</div>`;
+   const car=el.querySelector(".shopg.car");if(car&&window.__XU_CARX)car.scrollLeft=window.__XU_CARX;if(car)car.addEventListener("scroll",()=>{window.__XU_CARX=car.scrollLeft;},{passive:true});
    const msg=$("pts-msg"),again=()=>{window.__XU_PTS();};
    el.onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+    if(b.dataset.car){const g=b.closest(".shopk").querySelector(".shopg.car");g.scrollBy({left:(+b.dataset.car)*g.clientWidth*.9,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return;}
     if(b.id==="pts-new"){b.disabled=true;const {error}=await st.c.from("invites").insert({});if(error){b.disabled=false;msg.innerHTML=`<span class="acc-err">${esc(error.message)}</span>`;return;}return again();}
     if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied";}catch(_){b.textContent="Select and copy";}return;}
     if(b.dataset.cancel){b.disabled=true;const {error}=await st.c.from("invites").delete().eq("code",b.dataset.cancel);if(error){b.disabled=false;msg.innerHTML=`<span class="acc-err">${esc(error.message)}</span>`;return;}return again();}

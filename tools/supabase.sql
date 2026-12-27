@@ -398,7 +398,22 @@ insert into public.store_items (id, kind, name, blurb, price, sort) values
   ('badge-phony-game', 'badge', 'Phony Game', '', 1000, 350),
   ('badge-astro-travellin', 'badge', 'Astro Travellin', '', 1000, 360),
   ('badge-blitz', 'badge', 'Blitz', '', 1000, 370),
-  ('badge-axe-puzzles', 'badge', 'Axe Puzzles', '', 1000, 380)
+  ('badge-axe-puzzles', 'badge', 'Axe Puzzles', '', 1000, 380),
+  ('badge-beef-rapp', 'badge', 'Beef Rapp', '', 1000, 390),
+  ('badge-hoe-cakes', 'badge', 'Hoe Cakes', '', 1000, 400),
+  ('badge-potholderz', 'badge', 'Potholderz', '', 1000, 410),
+  ('badge-one-beer', 'badge', 'One Beer', '', 1000, 420),
+  ('badge-deep-fried-frenz', 'badge', 'Deep Fried Frenz', '', 1000, 430),
+  ('badge-poo-putt-platter', 'badge', 'Poo-Putt Platter', '', 1000, 440),
+  ('badge-fillet-o-rapper', 'badge', 'Fillet-O-Rapper', '', 1000, 450),
+  ('badge-gumbo', 'badge', 'Gumbo', '', 1000, 460),
+  ('badge-fig-leaf-bi-carbonate', 'badge', 'Fig Leaf Bi-Carbonate', '', 1000, 470),
+  ('badge-kon-karne', 'badge', 'Kon Karne', '', 1000, 480),
+  ('badge-guinnessez', 'badge', 'Guinnessez', '', 1000, 490),
+  ('badge-kon-queso', 'badge', 'Kon Queso', '', 1000, 500),
+  ('badge-rapp-snitch-knishes', 'badge', 'Rapp Snitch Knishes', '', 1000, 510),
+  ('badge-vomitspit', 'badge', 'Vomitspit', '', 1000, 520),
+  ('badge-kookies', 'badge', 'Kookies', '', 1000, 530)
 on conflict (id) do update set name = excluded.name, price = excluded.price, sort = excluded.sort;
 
 -- ---------- photo storage ----------
