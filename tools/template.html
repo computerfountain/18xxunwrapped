@@ -72,7 +72,7 @@ body.xl .links{display:none}
 #hl{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:960px){#hl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#hl{grid-template-columns:1fr}}
-.t5{background:var(--sky);color:#06202e}.t6{background:var(--bronze);color:#2a1406}
+.t5{background:var(--sky);color:#06202e}.t6{background:var(--bronze);color:#2a1406}.t7{background:var(--silver);color:#14121a}.t8{background:#b9a4ff;color:#170d33}
 .bub{display:inline-grid;place-items:center;border-radius:50%;font-family:"Archivo Black",sans-serif;color:#14121a;border:3px solid rgba(255,255,255,.9);object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25);line-height:1}
 a.avl{border:0;display:inline-flex;border-radius:50%;flex:none;transition:transform .15s}
 a.avl:hover{transform:scale(1.08)}
@@ -839,6 +839,9 @@ function drawTiles(){
  const ag={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player)||!(+r.growth))return;const o=ag[r.player]=ag[r.player]||{s:0,n:0};o.s+=+r.growth;o.n++;});
  const hg=Object.keys(ag).map(n=>({n,v:ag[n].s/ag[n].n,g:ag[n].n})).sort((a,b)=>b.v-a.v||b.g-a.g)[0];
  const cap=rows.reduce((s,r)=>s+r.capital,0);
+ const nt=new Set(games.filter(g=>g.results.some(r=>FS.div==="all"||(DIVOF[r.player]||[]).includes(FS.div))).map(g=>g.title)).size,lib=Object.keys(D.titles||{}).length;
+ const wn={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player))return;const o=wn[r.player]=wn[r.player]||{w:0,g:0};o.g++;if(r.place===1)o.w++;});
+ const wl=Object.keys(wn).map(n=>({n,...wn[n]})).filter(x=>x.w>0).sort((a,b)=>b.w-a.w||a.g-b.g),wtop=wl.filter(x=>x.w===(wl[0]||{}).w);
  const hp=Object.keys(ap).map(n=>({n,v:ap[n].s/ap[n].n,g:ap[n].n})).sort((a,b)=>b.v-a.v||b.g-a.g)[0];
  const last={},peak={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player))return;last[r.player]=r.after;peak[r.player]=Math.max(peak[r.player]||0,r.after);});
  const all=FS.div==="all"&&FS.season==="all"&&FS.game==="all";
@@ -849,6 +852,8 @@ function drawTiles(){
   ["t1","Lifetime Earnings",usd(rows.reduce((s,r)=>s+(+r.worth||0),0)),"Net worth earned across "+pl(ng,"game")],
   ["t5","Lifetime Starting Capital",usd(cap),"Starting cash across "+pl(rows.filter(r=>r.capital).length,"seat")],
   ["t2","Games played",ng,pl(np,"player")+" on the platform"],
+  ["t7","Unique Titles",nt,lib?"of "+pl(lib,"title")+" in the library":"Different games logged"],
+  wl.length?["t8","Most Wins",wtop[0].w,(wtop.length>2?esc(wtop[0].n)+" and "+(wtop.length-1)+" others":wtop.map(x=>esc(x.n)).join(" & "))+(wtop.length===1?", in "+pl(wtop[0].g,"game"):", tied"),wtop[0].n]:["t8","Most Wins","—","No wins in view"],
   hp?["t3","Highest avg. % of winner",(hp.v*100).toFixed(1)+"%",esc(hp.n)+", across "+pl(hp.g,"game"),hp.n]:["t3","Highest avg. % of winner","—","No players in view"],
   hg?["t6","Highest avg. growth",hg.v.toFixed(1)+"x",esc(hg.n)+", across "+pl(hg.g,"game"),hg.n]:["t6","Highest avg. growth","—","No players in view"],
   lead?["t4",all?"Elo leader":"Elo leader in view",n0(lead.e),esc(lead.n)+", peak "+n0(lead.pk),lead.n]:["t4","Elo leader","—","No rated players in view"]
