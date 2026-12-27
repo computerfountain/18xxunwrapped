@@ -4,6 +4,7 @@ Usage (from the repo root):
   XU_PASS=... python3 tools/build.py site  path/to/18xx_Score_Tracker_NN.xlsx
   XU_PASS=... python3 tools/build.py photo G-003 path/to/board.jpg   # add/replace a board photo
   XU_PASS=... python3 tools/build.py player-photo Jake face.jpg       # add/replace a player's profile photo
+  python3 tools/build.py tp-sql <xlsx>                                # SQL for every result's Train Points
   XU_PASS=... python3 tools/build.py thumb G-003 crop.jpg             # optional tighter crop for the game log card
   XU_PASS=... python3 tools/build.py photos                           # list stored photo keys
   XU_PASS=... python3 tools/build.py supabase https://xyz.supabase.co PUBLIC_KEY   # switch on accounts and the board
@@ -211,6 +212,24 @@ def night_css(css):
     return "".join(out)
 
 
+def tp_sql(xlsx):
+    """SQL that writes every counted result's Train Points (10% of net worth, rounded) to points_ledger.
+    Keyed by game and player, so running it again only changes rows whose result changed."""
+    import openpyxl
+    R = openpyxl.load_workbook(xlsx, data_only=True)["Results"]
+    q = lambda s: "'" + str(s).replace("'", "''") + "'"
+    rows = []
+    for r in range(5, 1000):
+        g, title, p, w, ok = (R.cell(r, c).value for c in (1, 4, 5, 6, 16))
+        if g and p and w is not None and str(ok).strip().lower() == "yes":
+            tp = int(float(w) * 0.1 + 0.5)
+            rows.append(f"({q(p)}, {tp}, {q(str(g) + ' · ' + str(title).split(':')[0])}, {q('game:' + str(g) + ':' + str(p))})")
+    if not rows:
+        return "-- no counted results"
+    return ("insert into public.points_ledger (player, delta, reason, ref) values\n  " + ",\n  ".join(rows) +
+            "\non conflict (ref) do update set delta = excluded.delta, reason = excluded.reason;")
+
+
 def build_site(xlsx):
     password = pw()
     import xl2html, tempfile, shutil, openpyxl
@@ -263,6 +282,8 @@ if __name__ == "__main__":
     elif a[:1] == ["photo"] and len(a) == 3:
         p = pw(); assets = load_assets(p); assets[a[1]] = photo_uri(a[2]); save_assets(assets, p)
         print("stored photo for", a[1], "| now:", sorted(assets))
+    elif a[:1] == ["tp-sql"] and len(a) == 2:
+        print(tp_sql(a[1]))
     elif a[:1] == ["thumb"] and len(a) == 3:
         p = pw(); assets = load_assets(p); assets["thumb:" + a[1]] = photo_uri(a[2], 900); save_assets(assets, p)
         print("stored game log thumbnail for", a[1])

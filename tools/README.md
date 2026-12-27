@@ -93,12 +93,13 @@ returns each game's small thumbnail and full image. Use the thumbnail URL in col
 Game log cards can use a tighter crop than the game page: `build.py thumb G-00N crop.jpg`.
 
 
-## Points, invites and the store
+## Train Points and the store
 
-Tables `invites`, `points_ledger`, `store_items`, `purchases` and `player_cosmetics` in `supabase.sql`.
-An approved player makes invite links (`#invite-<code>`, at most 5 unused) from the Points & store section of
-their own profile. When someone claims a profile through one and the admin approves the claim, the inviter
-earns 100 points (once per invite). Points buy styles (only the buyer sees them), badges and card frames
-(everyone sees them) through the `buy_item` and `equip_item` database functions, which check prices,
-balances and ownership. Change prices or add items in `store_items`; a new style also needs its CSS
-(`html[data-style=<name>]` in template.html). The admin can grant points with an insert into `points_ledger`.
+Tables `points_ledger`, `store_items`, `purchases`, `player_cosmetics` (and `invites`) in `supabase.sql`.
+Every counted game result earns Train Points (TP): 10% of that player's net worth, rounded. After logging a
+game, run `python3 tools/build.py tp-sql <xlsx>` and execute the SQL it prints in Supabase; rows are keyed
+`game:<id>:<player>`, so re-running it only updates results that changed (if a game ID is renamed, delete the
+old rows). TP buys styles (only the buyer sees them), badges and card frames (everyone sees them) through the
+`buy_item` and `equip_item` database functions, which check prices, balances and ownership. Prices live in
+`store_items`; a new style also needs CSS (`html[data-style=<name>]` in template.html). Approved players can
+also make invite links (`#invite-<code>`, max 5 unused); they earn no TP.

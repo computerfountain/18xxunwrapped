@@ -370,7 +370,7 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .ptsbal,.ptsinv,.shopk,.ptsh{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
 .ptsbal small{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .ptsbal b{display:block;font:400 64px/1 "Archivo Black",Archivo,sans-serif;color:var(--sun);margin:6px 0 10px}
-.ptsbal span{font-size:15px;color:var(--mute)}
+.ptsbal>span{font-size:15px;color:var(--mute)}.ptsbal .tpu{font-size:28px;color:var(--mute)}
 .ptsinv h3,.shopk h3,.ptsh h3{margin:0 0 4px;font-size:20px}
 .pstore button{font:800 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--sun);color:#14121a;cursor:pointer}
 .pstore button.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
@@ -1106,21 +1106,21 @@ if(SB&&SB.url&&SB.key){
  const prev=it=>it.kind==="style"?`<span class="sw ${esc(it.id)}" aria-hidden="true"></span>`:it.kind==="badge"?`<span class="flair ${esc(it.id)}">${esc(it.name)}</span>`:`<span class="fr" data-frame="${esc(it.id.slice(6))}" aria-hidden="true"><i></i></span>`;
  window.__XU_PTS=()=>{const el=$("pts");if(!el||!hasSession())return;
   state().then(async st=>{if(!st.player||el.dataset.player!==st.player||!document.body.contains(el))return;
-   el.hidden=false;el.innerHTML=`<div class="wrap"><h2>Points &amp; store</h2><p class="lede">Loading…</p></div>`;
+   el.hidden=false;el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Loading…</p></div>`;
    const [L,B,I]=await Promise.all([st.c.from("points_ledger").select("delta,reason,created_at").eq("player",st.player).order("created_at",{ascending:false}),
     st.c.from("purchases").select("item_id").eq("player",st.player),st.c.from("invites").select("code,created_at,used_player,used_at").eq("user_id",st.uid).order("created_at",{ascending:false})]);
-   if(L.error||B.error||I.error){el.innerHTML=`<div class="wrap"><h2>Points &amp; store</h2><p class="lede">The store isn't open yet. Check back soon.</p></div>`;return;}
+   if(L.error||B.error||I.error){el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">The store isn't open yet. Check back soon.</p></div>`;return;}
    const bal=(L.data||[]).reduce((s,x)=>s+x.delta,0),own=new Set((B.data||[]).map(x=>x.item_id)),wear=(window.__XU_COS||{})[st.player]||{};
    const items=(window.__XU_STORE||[]).filter(i=>i.active!==false),base=location.origin+location.pathname;
-   const inv=(I.data||[]).map(x=>`<li><span><code>${esc(base+"#invite-"+x.code)}</code><small>${x.used_at?`Joined as <b>${esc(DSP(x.used_player||""))}</b> · ${fdt(x.used_at)} · +100 points`:`Made ${fdt(x.created_at)} · not used yet`}</small></span>${x.used_at?"":`<span><button type="button" class="ghost" data-copy="${esc(base+"#invite-"+x.code)}">Copy</button><button type="button" class="ghost" data-cancel="${esc(x.code)}">Cancel</button></span>`}</li>`).join("");
+   const inv=(I.data||[]).map(x=>`<li><span><code>${esc(base+"#invite-"+x.code)}</code><small>${x.used_at?`Joined as <b>${esc(DSP(x.used_player||""))}</b> · ${fdt(x.used_at)}`:`Made ${fdt(x.created_at)} · not used yet`}</small></span>${x.used_at?"":`<span><button type="button" class="ghost" data-copy="${esc(base+"#invite-"+x.code)}">Copy</button><button type="button" class="ghost" data-cancel="${esc(x.code)}">Cancel</button></span>`}</li>`).join("");
    const shop=Object.keys(PT).map(k=>`<div class="shopk"><h3>${PT[k]}</h3><p class="acc-note">${PTn[k]}</p><div class="shopg">${items.filter(i=>i.kind===k).map(i=>{const has=own.has(i.id),on=wear[k]===i.id;
-     return `<div class="shopi${on?" on":""}">${prev(i)}<div><b>${esc(i.name)}</b><small>${esc(i.blurb||"")}</small></div>${has?`<button type="button" class="${on?"":"ghost"}" data-wear="${esc(k)}" data-item="${on?"":esc(i.id)}" aria-pressed="${on}">${on?"Wearing · take off":"Wear it"}</button>`:`<button type="button" data-buy="${esc(i.id)}"${bal<i.price?" disabled":""}>${i.price} pts</button>`}</div>`}).join("")}</div></div>`).join("");
-   const hist=(L.data||[]).slice(0,8).map(x=>`<li><span>${esc(x.reason||"Points")}<small>${fdt(x.created_at)}</small></span><b class="${x.delta>=0?"up":"dn"}">${x.delta>=0?"+":"−"}${Math.abs(x.delta)}</b></li>`).join("");
-   el.innerHTML=`<div class="wrap"><h2>Points &amp; store</h2><p class="lede">Only you can see this section.</p>
-    <div class="ptsg"><div class="ptsbal"><small>Your points</small><b>${bal}</b><span>Earn 100 for every friend you invite whose profile the admin approves.</span></div>
+     return `<div class="shopi${on?" on":""}">${prev(i)}<div><b>${esc(i.name)}</b><small>${esc(i.blurb||"")}</small></div>${has?`<button type="button" class="${on?"":"ghost"}" data-wear="${esc(k)}" data-item="${on?"":esc(i.id)}" aria-pressed="${on}">${on?"Wearing · take off":"Wear it"}</button>`:`<button type="button" data-buy="${esc(i.id)}"${bal<i.price?" disabled":""}>${i.price.toLocaleString("en-US")} TP</button>`}</div>`}).join("")}</div></div>`).join("");
+   const hist=(L.data||[]).slice(0,8).map(x=>{const g=String(x.reason||"").match(/^(G-\d+) · (.+)$/);return `<li><span>${g?`<a class="gm-link" href="#game-${g[1].toLowerCase()}">${esc(g[2])}</a>, ${esc(g[1])}`:esc(x.reason||"Train Points")}<small>${fdt(x.created_at)}</small></span><b class="${x.delta>=0?"up":"dn"}">${x.delta>=0?"+":"−"}${Math.abs(x.delta).toLocaleString("en-US")} TP</b></li>`}).join("");
+   el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Only you can see this section.</p>
+    <div class="ptsg"><div class="ptsbal"><small>Your Train Points</small><b>${bal.toLocaleString("en-US")} <span class="tpu">TP</span></b><span>Every game earns you 10% of your net worth in TP. Spend it on styles, badges and card frames.</span></div>
     <div class="ptsinv"><h3>Invite a friend</h3><p class="acc-note">Send them a link. They'll still need the site passcode from you.</p><button type="button" id="pts-new">New invite link</button><p class="acc-note" id="pts-msg" aria-live="polite"></p>${inv?`<ul class="invl">${inv}</ul>`:""}</div></div>
     <div class="shop">${shop}</div>
-    ${hist?`<div class="ptsh"><h3>Points history</h3><ul>${hist}</ul></div>`:""}</div>`;
+    ${hist?`<div class="ptsh"><h3>Train Points history</h3><ul>${hist}</ul></div>`:""}</div>`;
    const msg=$("pts-msg"),again=()=>{window.__XU_PTS();};
    el.onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.id==="pts-new"){b.disabled=true;const {error}=await st.c.from("invites").insert({});if(error){b.disabled=false;msg.innerHTML=`<span class="acc-err">${esc(error.message)}</span>`;return;}return again();}
@@ -1133,7 +1133,7 @@ if(SB&&SB.url&&SB.key){
      if(error){b.disabled=false;msg.innerHTML=`<span class="acc-err">${esc(error.message)}</span>`;return;}await loadCos();return again();}};
   }).catch(()=>{});};
  /* buying takes two taps: the first asks, the second buys */
- const confirmBuy=(b,it)=>{if(b.dataset.sure)return true;b.dataset.sure="1";b.textContent=`Buy for ${it.price}?`;setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent=`${it.price} pts`;}},4000);return false;};
+ const confirmBuy=(b,it)=>{if(b.dataset.sure)return true;b.dataset.sure="1";b.textContent=`Buy for ${it.price.toLocaleString("en-US")} TP?`;setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent=`${it.price.toLocaleString("en-US")} TP`;}},4000);return false;};
  document.addEventListener("click",e=>{const a=e.target.closest("a[data-pts]");if(a)sessionStorage.setItem("xu-pts","1");});
  addEventListener("hashchange",()=>{if(/^#player-/.test(location.hash)&&sessionStorage.getItem("xu-pts")){sessionStorage.removeItem("xu-pts");setTimeout(()=>{const el=$("pts");if(el)el.scrollIntoView({block:"start"});},900);}});
  /* ---------- account page ---------- */
@@ -1157,7 +1157,7 @@ if(SB&&SB.url&&SB.key){
    const cl=st.claim;let me="";
    if(st.player){
     const has=!!(window.__XU_AVO||{})[DSP(st.player)],dn=DSP(st.player),renamed=dn!==st.player;
-    me=`<div class="accme">${AV(st.player,96,false)}<div><h2>${esc(dn)}</h2><p>This is your profile. <a class="gm-link" href="#player-${slug(dn)}">Open it</a> · <a class="gm-link" href="#player-${slug(dn)}" data-pts="1">Points &amp; store</a> · <a href="#board">Bulletin board</a></p></div></div>
+    me=`<div class="accme">${AV(st.player,96,false)}<div><h2>${esc(dn)}</h2><p>This is your profile. <a class="gm-link" href="#player-${slug(dn)}">Open it</a> · <a class="gm-link" href="#player-${slug(dn)}" data-pts="1">Train Points &amp; store</a> · <a href="#board">Bulletin board</a></p></div></div>
     <form class="accf" id="acc-dn"><label for="acc-dnin">Display name</label><p class="acc-note">How the site shows you everywhere. Your results stay filed under <b>${esc(st.player)}</b> in the league records.</p><div class="accrow"><input id="acc-dnin" maxlength="24" autocomplete="nickname" value="${esc(dn)}" required><button type="submit">Save</button>${renamed?`<button type="button" class="ghost" id="acc-dnreset">Use ${esc(st.player)}</button>`:""}</div><p class="acc-note" id="acc-dnmsg" aria-live="polite"></p></form>
     <form class="accf" id="acc-av"><label for="acc-file">New avatar</label><p class="acc-note">Square photos work best. Anything else is cropped to the middle.</p><div class="accrow"><input id="acc-file" type="file" accept="image/*" required><button type="submit">Upload</button>${has?`<button type="button" class="ghost" id="acc-rm">Use the default</button>`:""}</div><p id="acc-avmsg" role="status"></p></form>`;
    }else if(cl&&cl.status==="pending"){

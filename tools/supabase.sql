@@ -8,7 +8,7 @@
 --   * Board posts and photos can only be read by approved players and the admin.
 --   * Authors can delete their own posts; the admin can delete any post.
 --   * A player with an approved claim can choose a display name; the admin can reset it.
---   * Approved players make invite links; an approved invited claim earns the inviter 100 points, spent in the store.
+--   * Train Points (10% of net worth per game, written from the workbook) buy cosmetics in the store; players can make invite links.
 
 -- ---------- admins ----------
 create table if not exists public.admins (
@@ -178,11 +178,13 @@ grant select on public.player_names to anon;
 grant select, insert, update, delete on public.player_names to authenticated;
 revoke execute on function public.player_names_stamp() from public, anon, authenticated;
 
--- ---------- invites, points and the store ----------
--- An approved player makes invite links. When someone claims a profile through one and the admin approves
--- the claim, the inviter earns points (once per invite). Points buy cosmetic items: styles (only the buyer
--- sees them), badges and card frames (shown to everyone). Prices, balances and ownership are all checked
--- here; the website can't award points or skip a price.
+-- ---------- Train Points, the store and invite links ----------
+-- Train Points (TP): every game result earns 10% of that player's net worth, rounded. The rows are written
+-- to points_ledger from the workbook (`build.py tp-sql`) each time a game is logged, keyed by game and player,
+-- so a corrected result replaces its row instead of adding one. TP buys cosmetic items: styles (only the
+-- buyer sees them), badges and card frames (shown to everyone). Prices, balances and ownership are all
+-- checked here; the website can't award TP or skip a price. Approved players can also make invite links
+-- (no TP for those).
 alter table public.claims add column if not exists invite_code text;
 
 create table if not exists public.invites (
@@ -260,19 +262,13 @@ create or replace function public.claims_invite_check() returns trigger
 drop trigger if exists claims_invite_check on public.claims;
 create trigger claims_invite_check before insert on public.claims for each row execute function public.claims_invite_check();
 
--- When the admin approves an invited claim, the invite is used up and the inviter earns 100 points.
+-- When the admin approves an invited claim, the invite is marked used (it earns no TP).
 create or replace function public.claims_invite_reward() returns trigger
   language plpgsql security definer set search_path = public
-  as $$ declare who text; begin
+  as $$ begin
     if new.status = 'approved' and old.status is distinct from 'approved' and new.invite_code is not null then
       update invites set used_by = new.user_id, used_player = new.player, used_at = now()
-        where code = new.invite_code and used_at is null and user_id <> new.user_id
-        returning inviter into who;
-      if who is not null and who <> new.player then
-        insert into points_ledger (player, delta, reason, ref)
-          values (who, 100, 'Invited ' || new.player, 'invite:' || new.invite_code)
-          on conflict (ref) do nothing;
-      end if;
+        where code = new.invite_code and used_at is null and user_id <> new.user_id;
     end if;
     return new;
   end $$;
@@ -294,7 +290,7 @@ create or replace function public.buy_item(item text) returns integer
     perform pg_advisory_xact_lock(hashtext('points:' || p));
     if exists (select 1 from purchases where player = p and item_id = item) then raise exception 'You already own that.'; end if;
     select coalesce(sum(delta), 0) into bal from points_ledger where player = p;
-    if bal < cost then raise exception 'Not enough points.'; end if;
+    if bal < cost then raise exception 'Not enough Train Points.'; end if;
     insert into purchases (player, item_id, user_id) values (p, item, auth.uid());
     if cost > 0 then
       insert into points_ledger (player, delta, reason, ref) values (p, -cost, 'Bought ' || label, 'buy:' || p || ':' || item);
@@ -354,19 +350,19 @@ revoke execute on function public.buy_item(text), public.equip_item(text, text),
 grant execute on function public.buy_item(text), public.equip_item(text, text) to authenticated;
 grant execute on function public.invite_info(text) to anon, authenticated;
 
--- The catalog. Change prices or add items here (or in the Supabase table editor).
+-- The catalog, priced in TP. Change prices or add items here (or in the Supabase table editor).
 insert into public.store_items (id, kind, name, blurb, price, sort) values
-  ('style-wood',        'style', 'Wood Burned',       'Pyrography browns and a scorched edge.',        300, 10),
-  ('style-blueprint',   'style', 'Blueprint',         'Survey-office navy with drafting grid lines.',  250, 20),
-  ('style-certificate', 'style', 'Stock Certificate', 'Banknote green with gold engraving.',           250, 30),
-  ('badge-tilelayer',   'badge', 'Tile Layer',        'For the one who always has a yellow tile.',      50, 10),
-  ('badge-stationmaster','badge','Station Master',    'Tokens down, routes blocked.',                   75, 20),
-  ('badge-baron',       'badge', 'Robber Baron',      'Dumped a company and walked away smiling.',     100, 30),
-  ('badge-tycoon',      'badge', 'Rail Tycoon',       'Old money. Older trains.',                      150, 40),
-  ('frame-steel',       'frame', 'Steel Rail',        'Brushed steel edge for your trading card.',     100, 10),
-  ('frame-brass',       'frame', 'Brass Rivets',      'Locomotive brass, riveted on.',                 150, 20),
-  ('frame-gold',        'frame', 'Gold Leaf',         'Gilded like a first-edition share.',            200, 30)
-on conflict (id) do nothing;
+  ('style-wood',        'style', 'Wood Burned',       'Pyrography browns and a scorched edge.', 1250, 10),
+  ('style-blueprint',   'style', 'Blueprint',         'Survey-office navy with drafting grid lines.', 1000, 20),
+  ('style-certificate', 'style', 'Stock Certificate', 'Banknote green with gold engraving.', 1000, 30),
+  ('badge-tilelayer',   'badge', 'Tile Layer',        'For the one who always has a yellow tile.', 300, 10),
+  ('badge-stationmaster','badge','Station Master',    'Tokens down, routes blocked.', 450, 20),
+  ('badge-baron',       'badge', 'Robber Baron',      'Dumped a company and walked away smiling.', 600, 30),
+  ('badge-tycoon',      'badge', 'Rail Tycoon',       'Old money. Older trains.', 800, 40),
+  ('frame-steel',       'frame', 'Steel Rail',        'Brushed steel edge for your trading card.', 500, 10),
+  ('frame-brass',       'frame', 'Brass Rivets',      'Locomotive brass, riveted on.', 750, 20),
+  ('frame-gold',        'frame', 'Gold Leaf',         'Gilded like a first-edition share.', 1000, 30)
+on conflict (id) do update set price = excluded.price;
 
 -- ---------- photo storage ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
