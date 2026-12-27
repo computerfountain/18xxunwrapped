@@ -831,7 +831,8 @@ function drawTiles(){
  const rows=games.flatMap(g=>g.results.filter(r=>FS.div==="all"?true:(DIVOF[r.player]||[]).includes(FS.div)).map(r=>({...r,title:g.title,date:g.date})));
  const ng=new Set(rows.map(r=>r.title+"|"+r.date)).size,np=new Set(rows.map(r=>r.player)).size,pl=(n,w)=>n+" "+(n===1?w:w+"s");
  if(!rows.length){$("hl").innerHTML=`<div class="tile t4" style="grid-column:1/-1"><small>No games match</small><big>—</big><span>Try a different division, season or title.</span></div>`;return;}
- const best=rows.reduce((a,b)=>b.growth>a.growth?b:a);
+ const ap={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player))return;const o=ap[r.player]=ap[r.player]||{s:0,n:0};o.s+=+r.pct||0;o.n++;});
+ const hp=Object.keys(ap).map(n=>({n,v:ap[n].s/ap[n].n,g:ap[n].n})).sort((a,b)=>b.v-a.v||b.g-a.g)[0];
  const last={},peak={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player))return;last[r.player]=r.after;peak[r.player]=Math.max(peak[r.player]||0,r.after);});
  const all=FS.div==="all"&&FS.season==="all"&&FS.game==="all";
  let lead;
@@ -840,7 +841,7 @@ function drawTiles(){
  $("hl").innerHTML=[
   ["t1","Lifetime Earnings",usd(rows.reduce((s,r)=>s+(+r.worth||0),0)),"Net worth earned across "+pl(ng,"game")],
   ["t2","Games played",ng,pl(np,"player")+" on the platform"],
-  ["t3","Best growth",best.growth.toFixed(1)+"x",esc(best.player)+", "+esc(String(best.title).split(":")[0]),best.player],
+  hp?["t3","Highest avg. % of winner",(hp.v*100).toFixed(1)+"%",esc(hp.n)+", across "+pl(hp.g,"game"),hp.n]:["t3","Highest avg. % of winner","—","No players in view"],
   lead?["t4",all?"Elo leader":"Elo leader in view",esc(lead.n),"Rating "+n0(lead.e)+" · peak "+n0(lead.pk),lead.n]:["t4","Elo leader","—","No rated players in view"]
  ].map(([c,s,b,t,w])=>`<div class="tile ${c}"><div class="th"><small>${s}</small>${w?window.__XU_AV(w,42):""}</div><big>${b}</big><span>${t}</span></div>`).join("");
 }
