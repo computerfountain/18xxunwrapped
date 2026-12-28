@@ -263,7 +263,7 @@ a.hubp.rb{background:#1a0f0c;color:var(--sun)}
 <style>
 footer.site{padding:30px 0 48px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 </style>
-<footer class="site"><div class="wrap">18xx Unwrapped. Stats from the league score tracker; updated <span id="upd"></span>.</div></footer>
+<footer class="site"><div class="wrap">18xx Unwrapped. Updated <span id="upd"></span>.</div></footer>
 
 <style>
 #submit-page{background:var(--bg)}
@@ -1960,7 +1960,55 @@ async function circleAv(c,name,x,y,r,fallbackCol){
  else{c.fillStyle="#14121a";c.textAlign="center";c.textBaseline="middle";c.font=`400 ${Math.round(r*1.05)}px ${AB}`;c.fillText(name[0],x,y+r*.06);}
  c.restore();
 }
+/* card frames on share images: same colors as the frames on the site */
+const FRAMES={platinum:{band:"#dfe6ee",hi:"#ffffff",lo:"#7d8a99"},rose:{band:"#e7a98f",hi:"#ffe0d2",lo:"#8e4b3a"},gold:{band:"#e2b53c",hi:"#fff2b0",lo:"#8a5e17"},
+ holo:{grad:["#ff6ad5","#ffd36a","#7dffb2","#6ad8ff","#b48cff","#ff6ad5"],hi:"rgba(255,255,255,.85)",lo:"rgba(255,255,255,.7)"}};
+function framed(src,fid){
+ const F=FRAMES[fid];if(!F)return src;
+ const W=src.width,H=src.height,bx=44,by=55,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+ if(F.grad){const g=c.createLinearGradient(0,0,W,H);F.grad.forEach((s,i)=>g.addColorStop(i/(F.grad.length-1),s));c.fillStyle=g;}else c.fillStyle=F.band;
+ c.fillRect(0,0,W,H);
+ c.lineWidth=10;c.strokeStyle=F.lo;c.strokeRect(5,5,W-10,H-10);
+ c.save();rrect(c,bx,by,W-2*bx,H-2*by,30);c.clip();c.drawImage(src,bx,by,W-2*bx,H-2*by);c.restore();
+ c.lineWidth=6;c.strokeStyle=F.hi;rrect(c,bx-3,by-3,W-2*bx+6,H-2*by+6,33);c.stroke();
+ return cv;
+}
 async function drawPlayerImg(p){
+ const tc=$("tc"),fid=tc&&tc.dataset.frame,flipped=tc&&tc.getAttribute("aria-pressed")==="true";
+ return framed(flipped?await drawPlayerBack(p):await drawPlayerFront(p),fid);
+}
+/* back of the card: whatever the card shows right now (game by game or by season) */
+async function drawPlayerBack(p){
+ await loadFonts();
+ const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d"),dark="#14121a",soft="#6b6358",rule="#d8d2c4";
+ const col=cssv(window.__XU_PCOL(p.name,colors[P.indexOf(p)%colors.length]));
+ const tb=document.querySelector("#ctab table"),mode=(document.querySelector("#tc .cseg button[aria-pressed=true]")||{}).dataset||{};
+ c.fillStyle="#f4f1ea";c.fillRect(0,0,W,H);c.fillStyle=col;c.fillRect(0,0,W,96);
+ c.textBaseline="middle";c.fillStyle=dark;c.font=`800 34px ${AR}`;c.textAlign="left";c.fillText("18XX UNWRAPPED",56,50);c.textAlign="right";c.fillText("RANK #"+p.rank,W-56,50);
+ c.textAlign="left";fitF(c,p.name,W-112,110,400,AB);c.fillText(p.name,52,200);
+ c.font=`800 30px ${AR}`;c.fillStyle=soft;c.fillText(mode.mode==="seasons"?"BY SEASON":"GAME BY GAME",56,282);
+ const heads=tb?[...tb.querySelectorAll("thead th")].map(x=>x.textContent.trim()):[];
+ const rows=tb?[...tb.querySelectorAll("tbody tr")].map(tr=>[...tr.children].map(td=>{const g=td.querySelector(".cg"),d=td.querySelector(".cd");return g?{t:g.textContent.trim(),s:d?d.textContent.trim():""}:{t:td.textContent.trim()}})):[];
+ const foot=tb?[...tb.querySelectorAll("tfoot td")].map(x=>({t:x.textContent.trim()})):[];
+ const n=Math.max(1,heads.length),first=n>1?.36:1,xs=[56],cw=(W-112)*(1-first)/Math.max(1,n-1);
+ for(let i=1;i<=n;i++)xs.push(56+(W-112)*first+cw*(i-1));
+ const cellX=i=>i===0?56:xs[i]+cw;
+ let y=350;c.font=`800 26px ${AR}`;c.fillStyle=soft;heads.forEach((h,i)=>{c.textAlign=i===0?"left":"right";c.fillText(h.toUpperCase(),cellX(i),y);});
+ y+=28;c.fillStyle=rule;c.fillRect(56,y,W-112,3);
+ const rh=rows.length>6?96:112,avail=1150-y,list=rows.slice(0,Math.max(1,Math.floor(avail/rh)-(foot.length?1:0)));
+ const line=(cells,bold)=>{const cy=y+rh/2;cells.forEach((cl,i)=>{c.textAlign=i===0?"left":"right";c.fillStyle=dark;
+   const max=i===0?(W-112)*first-24:cw-12;
+   if(cl.s){fitF(c,cl.t,max,40,800,AR);c.fillText(cl.t,cellX(i),cy-16);c.font=`700 26px ${AR}`;c.fillStyle=soft;c.fillText(cl.s,cellX(i),cy+22);}
+   else{fitF(c,cl.t,max,bold?42:40,bold?400:800,bold?AB:AR);c.fillText(cl.t,cellX(i),cy);}});
+  y+=rh;c.fillStyle=rule;c.fillRect(56,y,W-112,2);};
+ list.forEach(r=>line(r,false));if(foot.length)line(foot,true);
+ if(!rows.length){c.textAlign="left";c.fillStyle=soft;c.font=`700 34px ${AR}`;c.fillText("No games yet.",56,y+60);}
+ const note=[...document.querySelectorAll("#tc .tc-b>p")].map(x=>x.textContent.trim()).filter(Boolean).pop()||"";
+ c.textAlign="left";c.fillStyle=soft;fitF(c,note,W-112,30,700,AR);c.fillText(note,56,1236);
+ c.textAlign="right";c.font=`700 26px ${AR}`;c.fillStyle=dark;c.fillText("18xxunwrapped.com",W-56,1306);
+ return cv;
+}
+async function drawPlayerFront(p){
  await loadFonts();
  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
  const col=cssv(window.__XU_PCOL(p.name,colors[P.indexOf(p)%colors.length])),dark="#14121a",F=window.__XU_FORM,f=F?F.form(p.name):null;
