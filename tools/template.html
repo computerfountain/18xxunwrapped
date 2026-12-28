@@ -102,7 +102,7 @@ img.av{object-fit:cover;padding:0}
 <h1>18xx<br>Unwrapped</h1>
 <div class="tiles" id="hl"></div>
 <button type="button" class="ftog" id="ftog" aria-expanded="false" aria-controls="hfilt"><span class="fl">Filters</span><span class="fs" id="fsum"></span><span class="ch" aria-hidden="true">▾</span></button>
-<div class="filt" id="hfilt" role="group" aria-label="Filter the page" hidden><label>Division<select id="f-div"></select></label><label>Season<select id="f-season"></select></label><label>Title<select id="f-game"></select></label><button type="button" id="f-reset" hidden>Reset</button></div>
+<div class="filt" id="hfilt" role="group" aria-label="Filter the page" hidden><label>Division<select id="f-div"></select></label><label>Season<select id="f-season"></select></label><label>Title<select id="f-game"></select></label><label>Game<select id="f-gid"></select></label><button type="button" id="f-reset" hidden>Reset</button></div>
 </div></header>
 
 <style>
@@ -881,21 +881,22 @@ const rich=[...P].sort((a,b)=>b.achPts-a.achPts)[0];
 const DIVOF=Object.fromEntries(P.map(p=>[p.name,p.divisions||(p.division?[p.division]:[])]));
 const sKey=g=>(g.season===null||g.season===undefined||g.season==="")?"none":String(g.season);
 const sLbl=k=>k==="none"?"No season":"Season "+k;
-const FS={div:"all",season:"all",game:"all"};
+const FS={div:"all",season:"all",game:"all",gid:"all"};
 /* what the hero filters select, used by every home section */
 const inDiv=n=>FS.div==="all"||(DIVOF[n]||[]).includes(FS.div);
+const inG=g=>(FS.season==="all"||sKey(g)===FS.season)&&(FS.game==="all"||g.title===FS.game)&&(FS.gid==="all"||g.id===FS.gid);
 function VIEW(){
- const games=G.filter(g=>(FS.season==="all"||sKey(g)===FS.season)&&(FS.game==="all"||g.title===FS.game)&&(FS.div==="all"||g.results.some(r=>inDiv(r.player))));
+ const games=G.filter(g=>inG(g)&&(FS.div==="all"||g.results.some(r=>inDiv(r.player))));
  const rows=games.flatMap(g=>g.results.filter(r=>inDiv(r.player)).map(r=>({...r,title:g.title,date:g.date,gid:g.id})));
- const all=FS.div==="all"&&FS.season==="all"&&FS.game==="all";
- return {games,ids:new Set(games.map(g=>g.id)),rows,names:new Set(rows.map(r=>r.player).filter(n=>P.some(p=>p.name===n))),all,timed:FS.season!=="all"||FS.game!=="all"};
+ const all=FS.div==="all"&&FS.season==="all"&&FS.game==="all"&&FS.gid==="all";
+ return {games,ids:new Set(games.map(g=>g.id)),rows,names:new Set(rows.map(r=>r.player).filter(n=>P.some(p=>p.name===n))),all,timed:FS.season!=="all"||FS.game!=="all"||FS.gid!=="all"};
 }
 const REDRAW=[];
-const fLabel=()=>[FS.div!=="all"?FS.div:"",FS.season!=="all"?sLbl(FS.season):"",FS.game!=="all"?String(FS.game).split(":")[0]:""].filter(Boolean).join(" · ");
+const fLabel=()=>[FS.div!=="all"?FS.div:"",FS.season!=="all"?sLbl(FS.season):"",FS.game!=="all"&&FS.gid==="all"?String(FS.game).split(":")[0]:"",FS.gid!=="all"?gLbl(FS.gid):""].filter(Boolean).join(" · ");
 REDRAW.push(()=>{const l=fLabel();document.querySelectorAll("[data-fvn]").forEach(el=>{el.hidden=!l;el.innerHTML=l?`Filtered: <b>${esc(l)}</b> <button type="button" class="fvx">Clear filters</button>`:"";});});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".fvx"))$("f-reset").click();});
 function drawTiles(){
- const games=G.filter(g=>(FS.season==="all"||sKey(g)===FS.season)&&(FS.game==="all"||g.title===FS.game)).sort((a,b)=>a.date.localeCompare(b.date));
+ const games=G.filter(inG).sort((a,b)=>a.date.localeCompare(b.date));
  const rows=games.flatMap(g=>g.results.filter(r=>FS.div==="all"?true:(DIVOF[r.player]||[]).includes(FS.div)).map(r=>({...r,title:g.title,date:g.date,capital:+g.capital||0})));
  const ng=new Set(rows.map(r=>r.title+"|"+r.date)).size,np=new Set(rows.map(r=>r.player)).size,pl=(n,w)=>n+" "+(n===1?w:w+"s");
  if(!rows.length){$("hl").innerHTML=`<div class="tile t4" style="grid-column:1/-1"><small>No games match</small><big>—</big><span>Try a different division, season or title.</span></div>`;return;}
@@ -908,7 +909,7 @@ function drawTiles(){
  const wl=Object.keys(wn).map(n=>({n,...wn[n]})).filter(x=>x.w>0).sort((a,b)=>b.w-a.w||a.g-b.g),wtop=wl.filter(x=>x.w===(wl[0]||{}).w);
  const hp=Object.keys(ap).map(n=>({n,v:ap[n].s/ap[n].n,g:ap[n].n})).sort((a,b)=>b.v-a.v||b.g-a.g)[0];
  const last={},peak={};rows.forEach(r=>{if(!P.some(x=>x.name===r.player))return;last[r.player]=r.after;peak[r.player]=Math.max(peak[r.player]||0,r.after);});
- const all=FS.div==="all"&&FS.season==="all"&&FS.game==="all";
+ const all=FS.div==="all"&&FS.season==="all"&&FS.game==="all"&&FS.gid==="all";
  let lead;
  if(all)lead={n:top.name,e:top.elo,pk:top.peak};
  else{const k=Object.keys(last).sort((a,b)=>last[b]-last[a])[0];lead=k?{n:k,e:last[k],pk:peak[k]}:null;}
@@ -923,6 +924,14 @@ function drawTiles(){
   lead?["t4",all?"Elo leader":"Elo leader in view",n0(lead.e),esc(lead.n)+", peak "+n0(lead.pk),lead.n]:["t4","Elo leader","—","No rated players in view"]
  ].map(([c,s,b,t,w])=>`<div class="tile ${c}"><div class="th"><small>${s}</small>${w?window.__XU_AV(w,42):""}</div><big>${b}</big><span>${t}</span></div>`).join("");
 }
+/* "G-004 · 1830 · Dec 21" */
+function gLbl(id){const g=G.find(x=>x.id===id);return g?`${g.id} · ${String(g.title).split(":")[0]} · ${fd(g.date).replace(/, \d{4}$/,"")}`:id;}
+function fillOne(){
+ const list=G.filter(g=>(FS.season==="all"||sKey(g)===FS.season)&&(FS.game==="all"||g.title===FS.game)&&(FS.div==="all"||g.results.some(r=>inDiv(r.player))))
+  .sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+ if(FS.gid!=="all"&&!list.some(g=>g.id===FS.gid))FS.gid="all";
+ $("f-gid").innerHTML=`<option value="all">All games</option>`+list.map(g=>`<option value="${esc(g.id)}"${g.id===FS.gid?" selected":""}>${esc(gLbl(g.id))}</option>`).join("");
+}
 function fillGames(){
  const cnt={};G.filter(g=>FS.season==="all"||sKey(g)===FS.season).forEach(g=>{cnt[g.title]=(cnt[g.title]||0)+1});
  const ts=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
@@ -934,15 +943,15 @@ function fillGames(){
  $("f-div").innerHTML=`<option value="all">All divisions</option>`+divs.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join("");
  const ss=[...new Set(G.map(sKey))].sort((a,b)=>a==="none"?1:b==="none"?-1:(+a)-(+b));
  $("f-season").innerHTML=`<option value="all">All seasons</option>`+ss.map(k=>`<option value="${esc(k)}">${esc(sLbl(k))}</option>`).join("");
- fillGames();
- const on=()=>{FS.div=$("f-div").value;FS.season=$("f-season").value;FS.game=$("f-game").value;fillGames();FS.game=$("f-game").value;
-  $("f-reset").hidden=FS.div==="all"&&FS.season==="all"&&FS.game==="all";drawTiles();fsum();REDRAW.forEach(f=>f());};
- const fsum=()=>{const n=[FS.div,FS.season,FS.game].filter(v=>v!=="all").length;$("fsum").textContent=n?`· ${n} on`:"";};
+ fillGames();fillOne();
+ const on=()=>{FS.div=$("f-div").value;FS.season=$("f-season").value;FS.game=$("f-game").value;FS.gid=$("f-gid").value;fillGames();FS.game=$("f-game").value;fillOne();FS.gid=$("f-gid").value;
+  $("f-reset").hidden=FS.div==="all"&&FS.season==="all"&&FS.game==="all"&&FS.gid==="all";drawTiles();fsum();REDRAW.forEach(f=>f());};
+ const fsum=()=>{const n=[FS.div,FS.season,FS.game,FS.gid].filter(v=>v!=="all").length;$("fsum").textContent=n?`· ${n} on`:"";};
  const setF=o=>{$("hfilt").hidden=!o;$("ftog").setAttribute("aria-expanded",String(o));try{localStorage.setItem("xu-filters",o?"1":"0")}catch(_){}};
  try{if(localStorage.getItem("xu-filters")==="1")setF(true);}catch(_){}
  $("ftog").addEventListener("click",()=>{const o=$("hfilt").hidden;setF(o);if(o)$("f-div").focus();});
- ["f-div","f-season","f-game"].forEach(id=>$(id).addEventListener("change",on));
- $("f-reset").addEventListener("click",()=>{$("f-div").value="all";$("f-season").value="all";$("f-game").value="all";on();});
+ ["f-div","f-season","f-game","f-gid"].forEach(id=>$(id).addEventListener("change",on));
+ $("f-reset").addEventListener("click",()=>{$("f-div").value="all";$("f-season").value="all";$("f-game").value="all";$("f-gid").value="all";on();});
  drawTiles();
 }
 
