@@ -439,7 +439,7 @@ insert into public.store_items (id, kind, name, blurb, price, sort) values
   ('badge-strange-ways', 'badge', 'Strange Ways', '', 1000, 170),
   ('badge-fancy-clown', 'badge', 'Fancy Clown', '', 1000, 180),
   ('badge-all-caps', 'badge', 'All Caps', '', 1000, 190),
-  ('badge-great-day', 'badge', 'Great Day', '', 1000, 200),
+  ('badge-great-day', 'badge', 'Great Day Today', '', 1000, 200),
   ('badge-rhinestone-cowboy', 'badge', 'Rhinestone Cowboy', '', 1000, 210),
   ('badge-bad-character', 'badge', 'Bad Character', '', 1000, 220),
   ('badge-microphone-mathematics', 'badge', 'Microphone Mathematics', '', 1000, 230),
