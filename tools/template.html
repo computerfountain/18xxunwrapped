@@ -380,6 +380,10 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .ptsbal b{display:block;font:400 64px/1 "Archivo Black",Archivo,sans-serif;color:var(--sun);margin:6px 0 10px}
 .ptsbal>span{font-size:15px;color:var(--mute)}.ptsbal .tpu{font-size:28px;color:var(--mute)}
 .ptsinv h3,.shopk h3,.ptsh h3{margin:0 0 4px;font-size:20px}
+.invbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.invb{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:var(--sun);color:#14121a;font:800 15px Archivo,sans-serif;text-decoration:none}
+.invb:hover{filter:brightness(1.06)}.invb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.invj b{color:var(--ink)}
 .pstore button{font:800 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--sun);color:#14121a;cursor:pointer}
 .pstore button.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .pstore button[disabled]{opacity:.45;cursor:not-allowed}
@@ -1275,7 +1279,12 @@ if(SB&&SB.url&&SB.key){
    if(L.error||B.error||I.error){el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">The store isn't open yet. Check back soon.</p></div>`;return;}
    const items=(window.__XU_STORE||[]).filter(i=>i.active!==false),base=location.origin+location.pathname;
    const bal=(L.data||[]).reduce((s,x)=>s+x.delta,0),own=new Set(st.admin?items.map(i=>i.id):(B.data||[]).map(x=>x.item_id)),wear=(window.__XU_COS||{})[st.player]||{};
-   const inv=(I.data||[]).map(x=>`<li><span><code>${esc(base+"#invite-"+x.code)}</code><small>${x.used_at?`Joined as <b>${esc(DSP(x.used_player||""))}</b> · ${fdt(x.used_at)}`:`Made ${fdt(x.created_at)} · not used yet`}</small></span>${x.used_at?"":`<span><button type="button" class="ghost" data-copy="${esc(base+"#invite-"+x.code)}">Copy</button><button type="button" class="ghost" data-cancel="${esc(x.code)}">Cancel</button></span>`}</li>`).join("");
+   const open1=(I.data||[]).find(x=>!x.used_at),joined=(I.data||[]).filter(x=>x.used_at);
+   if(!open1&&!st.__invTry){st.__invTry=1;const {error}=await st.c.from("invites").insert({});if(!error)return window.__XU_PTS();}
+   const me=DSP(st.player),ilink=open1?base+"#invite-"+open1.code:"";
+   const isub=`${me} invited you to join 18xx Unwrapped`;
+   const ibody=`Hey! I've been keeping score of our 18xx games on 18xx Unwrapped, our league's private stats site. Join me there to claim your player profile, follow your results and earn Train Points.\n\nSign in here: ${ilink}\n\nYou'll need the site passcode, which I'll send you separately.\n\n${me}`;
+   const itext=`${me} invited you to join 18xx Unwrapped, our 18xx league's stats site. Sign in and claim your profile here: ${ilink} (I'll send you the passcode.)`;
    const shop=Object.keys(PT).map(k=>{const list=items.filter(i=>i.kind===k),car=k==="badge"&&list.length>10;
     if(k==="badge")list.sort((a,b)=>a.name.localeCompare(b.name,"en",{numeric:true,sensitivity:"base"}));
     return `<div class="shopk"><div class="shoph"><div><h3>${PT[k]}${car?` <span class="cnt">${list.length}</span>`:""}</h3><p class="acc-note">${PTn[k]}${k==="badge"?" One player at a time: while someone wears a badge, nobody else can buy or wear it.":""}</p></div>${car?`<div class="carnav"><button type="button" class="ghost" data-car="-1" aria-label="Previous badges">←</button><button type="button" class="ghost" data-car="1" aria-label="Next badges">→</button></div>`:""}</div><div class="shopg${car?" car":""}"${car?` tabindex="0" role="region" aria-label="${PT[k]}"`:""}>${list.map(i=>{const has=own.has(i.id),on=wear[k]===i.id;
@@ -1285,16 +1294,16 @@ if(SB&&SB.url&&SB.key){
    const hist=(L.data||[]).slice(0,8).map(x=>{const g=String(x.reason||"").match(/^(G-\d+) · (.+)$/);return `<li><span>${g?`<a class="gm-link" href="#game-${g[1].toLowerCase()}">${esc(g[2])}</a>, ${esc(g[1])}`:esc(x.reason||"Train Points")}<small>${fdt(x.created_at)}</small></span><b class="${x.delta>=0?"up":"dn"}">${x.delta>=0?"+":"−"}${Math.abs(x.delta).toLocaleString("en-US")} TP</b></li>`}).join("");
    el.innerHTML=`<div class="wrap"><h2>Train Points &amp; store</h2><p class="lede">Only you can see this section.</p>
     <div class="ptsg"><div class="ptsbal"><small>Your Train Points</small><b>${bal.toLocaleString("en-US")} <span class="tpu">TP</span></b><span>Everyone starts with 1,000 TP, and every game earns you 10% of your net worth in TP. Spend it on styles, badges and card frames.</span></div>
-    <div class="ptsinv"><h3>Invite a friend</h3><p class="acc-note">Send them a link. They'll still need the site passcode from you.</p><button type="button" id="pts-new">New invite link</button><p class="acc-note" id="pts-msg" aria-live="polite"></p>${inv?`<ul class="invl">${inv}</ul>`:""}</div></div>
+    <div class="ptsinv"><h3>Invite a friend</h3><p class="acc-note">Send them your invite to the sign-in page. They'll still need the site passcode from you.</p>
+    ${ilink?`<div class="invbtns"><a class="invb" href="sms:?&amp;body=${encodeURIComponent(itext)}">Text an invite</a><a class="invb" href="mailto:?subject=${encodeURIComponent(isub)}&amp;body=${encodeURIComponent(ibody)}">Email an invite</a><button type="button" class="ghost" data-copy="${esc(ilink)}">Copy link</button></div>`:`<p class="acc-note">Your invite link isn't ready yet. Reload to try again.</p>`}
+    <p class="acc-note" id="pts-msg" aria-live="polite"></p>${joined.length?`<p class="acc-note invj">Joined through your invites: ${joined.map(x=>`<b>${esc(DSP(x.used_player||""))}</b>`).join(", ")}</p>`:""}</div></div>
     ${st.admin?`<p class="acc-note adm-unl">As admin, everything in the store is unlocked for you. Your TP stays untouched.</p>`:""}<div class="shop">${shop}</div>
     ${hist?`<div class="ptsh"><h3>Train Points history</h3><ul>${hist}</ul></div>`:""}</div>`;
    const car=el.querySelector(".shopg.car");if(car&&window.__XU_CARX)car.scrollLeft=window.__XU_CARX;if(car)car.addEventListener("scroll",()=>{window.__XU_CARX=car.scrollLeft;},{passive:true});
    const msg=$("pts-msg"),again=()=>{window.__XU_PTS();};
    el.onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.dataset.car){const g=b.closest(".shopk").querySelector(".shopg.car");g.scrollBy({left:(+b.dataset.car)*g.clientWidth*.9,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return;}
-    if(b.id==="pts-new"){b.disabled=true;const {error}=await st.c.from("invites").insert({});if(error){b.disabled=false;msg.innerHTML=`<span class="acc-err">${esc(error.message)}</span>`;return;}return again();}
     if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied";}catch(_){b.textContent="Select and copy";}return;}
-    if(b.dataset.cancel){b.disabled=true;const {error}=await st.c.from("invites").delete().eq("code",b.dataset.cancel);if(error){b.disabled=false;msg.innerHTML=`<span class="acc-err">${esc(error.message)}</span>`;return;}return again();}
     if(b.dataset.buy){const it=ITEM(b.dataset.buy);if(!it||!confirmBuy(b,it))return;b.disabled=true;const {error}=await st.c.rpc("buy_item",{item:it.id});
      if(error){b.disabled=false;msg.innerHTML=`<span class="acc-err">${esc(error.message)}</span>`;return;}
      await st.c.rpc("equip_item",{slot:it.kind,item:it.id});await loadCos();return again();}
