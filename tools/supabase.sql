@@ -178,6 +178,39 @@ grant select on public.player_names to anon;
 grant select, insert, update, delete on public.player_names to authenticated;
 revoke execute on function public.player_names_stamp() from public, anon, authenticated;
 
+-- display colors: an approved player picks the color the site uses for them (cards, headers, avatars)
+create table if not exists public.player_colors (
+  player text primary key,
+  color text not null check (color ~ '^#[0-9a-f]{6}$'),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  updated_at timestamptz not null default now()
+);
+create or replace function public.player_colors_stamp() returns trigger
+  language plpgsql security definer set search_path = public
+  as $$ begin
+    new.color := lower(new.color);
+    new.user_id := auth.uid();
+    new.updated_at := now();
+    return new;
+  end $$;
+drop trigger if exists player_colors_stamp on public.player_colors;
+create trigger player_colors_stamp before insert or update on public.player_colors for each row execute function public.player_colors_stamp();
+alter table public.player_colors enable row level security;
+drop policy if exists "colors: readable with the site key" on public.player_colors;
+create policy "colors: readable with the site key" on public.player_colors for select to anon, authenticated using (true);
+drop policy if exists "colors: owner sets" on public.player_colors;
+create policy "colors: owner sets" on public.player_colors for insert to authenticated
+  with check (player = public.my_player());
+drop policy if exists "colors: owner changes" on public.player_colors;
+create policy "colors: owner changes" on public.player_colors for update to authenticated
+  using (player = public.my_player()) with check (player = public.my_player());
+drop policy if exists "colors: owner or admin removes" on public.player_colors;
+create policy "colors: owner or admin removes" on public.player_colors for delete to authenticated
+  using (player = public.my_player() or public.is_admin());
+grant select on public.player_colors to anon;
+grant select, insert, update, delete on public.player_colors to authenticated;
+revoke execute on function public.player_colors_stamp() from public, anon, authenticated;
+
 -- ---------- Train Points, the store and invite links ----------
 -- Train Points (TP): every player starts with 1,000 TP, and every game result earns 10% of that player's net worth, rounded. The rows are written
 -- to points_ledger from the workbook (`build.py tp-sql`) each time a game is logged, keyed by game and player,
