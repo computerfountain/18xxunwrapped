@@ -414,7 +414,7 @@ insert into public.store_items (id, kind, name, blurb, price, sort) values
   ('style-neon',        'style', 'Neon Night',        'Black with hot pink, cyan and lime. Everything glows.', 1250, 40),
   ('style-newsprint',   'style', 'Newsprint',         'Black ink on newspaper gray, with bold serif headlines.', 1250, 50),
   ('style-comic',       'style', 'Comic Sans',        'Comic-book colors, halftone dots and Comic Sans everywhere.', 1250, 60),
-  ('style-papyrus',     'style', 'Papyrus',           'Sun-bleached parchment, brown ink and Papyrus everywhere.', 1250, 70),
+  ('style-msdos',       'style', 'MS-DOS',            'Blue panels on a black screen, terminal type and a blinking cursor. C:\>', 1250, 70),
   ('style-morpheus',    'style', 'Morpheus',          'Falling green code behind every page. Wake up.', 1250, 80),
   ('frame-platinum',    'frame', 'Platinum Leaf',     'Bright platinum with an icy shine.', 1250, 10),
   ('frame-rose',        'frame', 'Rose Gold',         'Warm rose gold, polished to a glow.', 1250, 20),

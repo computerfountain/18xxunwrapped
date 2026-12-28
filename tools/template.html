@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>18xx Unwrapped</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&family=Rye&family=IBM+Plex+Mono:wght@700&family=Cinzel:wght@900&family=Orbitron:wght@900&family=Playfair+Display:wght@900&family=Comic+Neue:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&family=Rye&family=Cinzel:wght@900&family=Orbitron:wght@900&family=Playfair+Display:wght@900&family=Comic+Neue:wght@700&family=Share+Tech+Mono&family=VT323&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#131219;--card:#1d1b26;--line:#2c2938;--ink:#f4f1ea;--mute:#a7a2b5;--coral:#ff6b4a;--sun:#ffd23f;--mint:#3ee0a6;--sky:#5cc8ff;--bronze:#d99a6c;--silver:#cfd3dc;--gold:#ffd23f}
 *{box-sizing:border-box;min-width:0}
@@ -415,7 +415,7 @@ body.gpg[data-sub=account] #acct,body.gpg[data-sub=board] #nboard{background:var
 .sw.style-certificate{background:repeating-radial-gradient(circle at 50% 50%,#1d5a3a 0 2px,#123b26 2px 4px);box-shadow:inset 0 0 0 3px #dcb453}
 .sw.style-neon{background:linear-gradient(135deg,#ff2bd6,#7a1bff 55%,#00f0ff);box-shadow:0 0 14px rgba(255,43,214,.6)}
 .sw.style-comic{background:radial-gradient(circle,rgba(0,0,0,.25) 2px,transparent 2.5px) 0 0/9px 9px,linear-gradient(135deg,#ff3b30 0 50%,#ffe600 50%);box-shadow:inset 0 0 0 3px #000}
-.sw.style-papyrus{background:repeating-linear-gradient(90deg,#d8c08a 0 6px,#c9ac6d 6px 7px),#d8c08a;box-shadow:inset 0 0 0 3px #6b4b22}
+.sw.style-msdos{background:linear-gradient(#aaaaaa 0 9px,transparent 9px),linear-gradient(90deg,transparent 8px,#55ffff 8px 9px,transparent 9px 11px,#55ffff 11px 12px,transparent 12px),#0000aa;box-shadow:inset 0 0 0 3px #000}
 .sw.style-morpheus{background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(0,255,65,.7) 7px 8px),linear-gradient(#000,#03260c);box-shadow:inset 0 0 0 2px #00ff41}
 .sw.style-newsprint{background:repeating-linear-gradient(0deg,#d9d6cf 0 5px,#bdb9b1 5px 6px);box-shadow:inset 0 0 0 3px #222}
 .fr{width:44px;height:56px;display:block}.fr i{display:block;width:100%;height:100%;border:6px solid;border-radius:8px;background:#f4f1ea;box-sizing:border-box}
@@ -490,13 +490,40 @@ html[data-style=comic] :is(.ph,.gh,.gt,.top,.art){filter:saturate(1.5) contrast(
 html[data-style=comic] .gm,html[data-style=comic] .t1,html[data-style=comic] .hero .nw,html[data-style=comic] .hero .filt button,html[data-style=comic] #mmenu .sheet{background:#182654}
 html[data-style=comic] nav{background:#ffe600;border-bottom:3px solid #000}html[data-style=comic] nav a,html[data-style=comic] nav b,html[data-style=comic] nav a.brand{color:#000}
 /* Papyrus: sun-bleached parchment and brown ink (the page is inverted and toned; photos are turned back), Papyrus everywhere */
-html[data-style=papyrus]{filter:invert(.86) sepia(.75) saturate(1.4) hue-rotate(-8deg) contrast(1.02);background:#131219}
-html[data-style=papyrus] img,html[data-style=papyrus] .gbz,html[data-style=papyrus] video{filter:hue-rotate(8deg) saturate(.7) sepia(0) invert(1) contrast(.98)}
-html[data-style=papyrus] body,html[data-style=papyrus] h1,html[data-style=papyrus] h2,html[data-style=papyrus] h3,html[data-style=papyrus] button,html[data-style=papyrus] input,html[data-style=papyrus] select,html[data-style=papyrus] textarea,html[data-style=papyrus] nav b,html[data-style=papyrus] nav a,html[data-style=papyrus] .tile big,html[data-style=papyrus] .flair,html[data-style=papyrus] .bub{font-family:Papyrus,"Papyrus Condensed",fantasy!important}
-html[data-style=papyrus] h1,html[data-style=papyrus] h2,html[data-style=papyrus] h3,html[data-style=papyrus] .tile big{font-weight:700;letter-spacing:.02em}
-html[data-style=papyrus] body{background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.035) 22px 24px),repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.03) 5px 6px),#131219}
-html[data-style=papyrus] .pc,html[data-style=papyrus] .gm,html[data-style=papyrus] .tile,html[data-style=papyrus] .shopk{box-shadow:inset 0 0 30px rgba(255,255,255,.08)}
 /* Morpheus: falling green code behind the page, phosphor-green monospace text */
+/* MS-DOS: black screen, blue panels with double-line borders, gray menu bar, CGA colors, terminal type, square corners, blinking cursor */
+html[data-style=msdos]{--bg:#000000;--card:#0000aa;--line:#55ffff;--ink:#ffffff;--mute:#c0c0c0;--coral:#ff5555;--sun:#ffff55;--mint:#55ff55;--sky:#55ffff;--gold:#ffff55;--silver:#c0c0c0;--bronze:#ff9955}
+html[data-style=msdos] *,html[data-style=msdos] *::before,html[data-style=msdos] *::after{border-radius:0!important}
+html[data-style=msdos] body{background:#000;font-family:"IBM Plex Mono",ui-monospace,monospace}
+html[data-style=msdos] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+html[data-style=msdos] :is(h1,h2,h3,.tile big,.brand,button,.btn,.btnl,.invb,.tag,legend,th){font-family:VT323,"IBM Plex Mono",monospace!important;font-weight:400!important;letter-spacing:.02em}
+html[data-style=msdos] h1{font-size:clamp(60px,11vw,128px)}
+html[data-style=msdos] h2{font-size:clamp(40px,5vw,58px)}
+html[data-style=msdos] h3{font-size:30px}
+html[data-style=msdos] .tile big{font-size:clamp(46px,5vw,64px)}
+html[data-style=msdos] :is(button,.btn,.btnl,.invb,.tag){font-size:22px!important}
+html[data-style=msdos] .tile{border:4px double #000!important;box-shadow:8px 8px 0 #000000aa!important}
+html[data-style=msdos] .hero{background:#0000aa!important;color:#fff}
+html[data-style=msdos] .hero h1{color:#fff;text-shadow:6px 6px 0 #000}
+html[data-style=msdos] .wrap>h2::before{content:"C:\\>";color:var(--mute);margin-right:.25em}
+html[data-style=msdos] .wrap>h2::after{content:"_";margin-left:.08em;animation:dosblink 1.06s steps(1) infinite}
+@keyframes dosblink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){html[data-style=msdos] .wrap>h2::after{animation:none}}
+html[data-style=msdos] :is(.pc,.gm,.shopk,.ptsbal,.ptsinv,.ptsh,.accbox,.nrec,.prow,.hh,.tro,.post,.bbnew){background:#0000aa;border:4px double #55ffff!important;box-shadow:8px 8px 0 #000000aa!important}
+html[data-style=msdos] nav{background:#aaaaaa!important;border-bottom:0!important;box-shadow:none!important}
+html[data-style=msdos] nav :is(a,b,span,.brand){color:#000!important}
+html[data-style=msdos] nav .links a:hover,html[data-style=msdos] nav .links a[aria-current],html[data-style=msdos] body.subm nav .links a[href="#submit"]{background:#000!important;color:#aaaaaa!important}
+html[data-style=msdos] nav .brand::before{content:"≡ ";color:#0000aa}
+html[data-style=msdos] :is(input,select,textarea){background:#000!important;color:#ffff55!important;border:2px solid #c0c0c0!important;font-family:"IBM Plex Mono",monospace!important}
+html[data-style=msdos] :is(button,.btn,.btnl,.invb):not(.ghost):not(.linkb){box-shadow:5px 5px 0 #000!important}
+html[data-style=msdos] table th{color:#ffff55}
+html[data-style=msdos] a{text-decoration-thickness:2px}
+html[data-style=msdos] footer.site{color:#c0c0c0;border-top:4px double #55ffff}
+html[data-style=msdos] ::selection{background:#55ffff;color:#000}
+html[data-style=msdos] :is(.seg,.cseg){background:#000!important;border:2px solid #c0c0c0;padding:2px}
+html[data-style=msdos] :is(.seg,.cseg) :is(button,a){background:none!important;color:#c0c0c0!important;box-shadow:none!important}
+html[data-style=msdos] :is(.seg,.cseg) :is(button,a):is([aria-pressed=true],[aria-current],.on){background:#c0c0c0!important;color:#000!important}
+html[data-style=msdos] .tag{font-size:19px!important}
 html[data-style=morpheus]{--bg:rgba(0,8,2,.55);--card:rgba(0,22,6,.82);--line:#0f5a24;--ink:#c8ffd4;--mute:#5fd17a;--coral:rgba(0,40,10,.7);--sun:#00ff41;--mint:#00c832;--sky:#7dffa0;--gold:#00ff41;--bronze:#00a82c;--silver:#c8ffd4}
 html[data-style=morpheus] body{background:#000}
 html[data-style=morpheus] body,html[data-style=morpheus] h1,html[data-style=morpheus] h2,html[data-style=morpheus] h3,html[data-style=morpheus] button,html[data-style=morpheus] input,html[data-style=morpheus] select,html[data-style=morpheus] textarea,html[data-style=morpheus] nav b,html[data-style=morpheus] nav a,html[data-style=morpheus] .tile big,html[data-style=morpheus] .flair{font-family:"Share Tech Mono","Courier New",monospace!important}
