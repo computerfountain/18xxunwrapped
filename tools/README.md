@@ -83,6 +83,8 @@ records keep the roster name, and links using the roster name still open the pro
 display name from the Account page. The database refuses a name that belongs to another player, using the
 private `roster` table. Add new players' roster names to it when they join (they are not stored in this repo).
 
+They can also pick a display color from a set of swatches (table `player_colors`; only their own row, admin can clear it).
+
 ## BoardGameGeek links and box art
 
 Game Setup columns G ("BoardGameGeek link") and H ("BoardGameGeek box art") feed the "View on BGG" button on
@@ -113,4 +115,4 @@ game, run `python3 tools/build.py tp-sql <xlsx>` and execute the SQL it prints i
 old rows). TP buys styles (only the buyer sees them), badges and card frames (everyone sees them) through the
 `buy_item` and `equip_item` database functions, which check prices, balances and ownership. Prices live in
 `store_items`; a new style also needs CSS (`html[data-style=<name>]` in template.html). Approved players can
-also make invite links (`#invite-<code>`, max 5 unused); they earn no TP.
+also invite friends by text or email (each message carries their `#invite-<code>` link; one unused code is made automatically); invites earn no TP.
