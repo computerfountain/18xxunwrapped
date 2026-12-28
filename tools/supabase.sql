@@ -451,7 +451,7 @@ insert into public.store_items (id, kind, name, blurb, price, sort) values
   ('badge-boom-music', 'badge', 'Boom Music', '', 1000, 290),
   ('badge-astro-black', 'badge', 'Astro Black', '', 1000, 300),
   ('badge-green-power', 'badge', 'Green Power', '', 1000, 310),
-  ('badge-jazz-cats', 'badge', 'Jazz Cats', '', 1000, 320),
+  ('badge-jazz-cats', 'badge', 'Jazz Cat', '', 1000, 320),
   ('badge-24-7', 'badge', '24-7', '', 1000, 330),
   ('badge-the-unseen', 'badge', 'The Unseen', '', 1000, 340),
   ('badge-phony-game', 'badge', 'Phony Game', '', 1000, 350),
