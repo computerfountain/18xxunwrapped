@@ -275,14 +275,18 @@ body.subm #submit-page{display:block;min-height:calc(100vh - 67px);padding-top:2
 body.subm nav .links a[href="#submit"]{background:var(--line)}
 
 .fm{display:grid;gap:18px;max-width:980px}
-.fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,.7fr) minmax(0,.7fr);gap:14px}
+@media(max-width:820px){.frow{grid-template-columns:repeat(2,minmax(0,1fr))}.frow>label:nth-child(2){grid-column:1/-1;order:-1}}
+.fm label>input,.fm label>select,.fm label>textarea{min-width:0}
 .fm label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--mute)}
 .fm input,.fm select,.fm textarea{font:16px Archivo,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px;width:100%}
 .fm input:focus-visible,.fm select:focus-visible,.fm textarea:focus-visible,.fm button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .pl{display:grid;gap:10px}
-.prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr) 90px 46px;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.prow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1.6fr) 96px 46px;gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;position:relative}
+.prow input{text-overflow:ellipsis}
 .prow label{font-size:12px}
-.prow .x{min-height:46px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);font-size:20px;cursor:pointer}
+.prow .x{min-height:46px;width:46px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);font-size:20px;line-height:1;cursor:pointer;padding:0}
+.prow .x:hover{color:var(--ink);border-color:var(--mute)}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn{font:800 16px Archivo,sans-serif;border:0;border-radius:12px;padding:12px 18px;min-height:46px;cursor:pointer}
 .b1{background:var(--sun);color:#1a0f0c}.b2{background:var(--line);color:var(--ink)}
@@ -291,16 +295,15 @@ body.subm nav .links a[href="#submit"]{background:var(--line)}
 #warn{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #warn li{background:#3a2318;border:1px solid #6b3a26;color:#ffd0c2;border-radius:10px;padding:8px 12px;font-size:14px}
 #warn li.ok{background:#16352a;border-color:#22614a;color:#b9f5dc}
-#out{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:200px;white-space:pre}
+#out{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:200px;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical}
 #cmsg{font-weight:700;min-height:22px}
-@media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.prow .nm{grid-column:1/-1}.prow .x{grid-column:2}}
+@media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px}.prow .nm{grid-column:1/-1;padding-right:52px}.prow .co{grid-column:1/-1;order:5}.prow .x{position:absolute;top:10px;right:10px;width:42px;min-height:42px}}
 </style>
 <section id="submit-page" aria-label="Submit results"><div class="wrap">
 <a class="sback" href="#" id="sback">← Back to the stats</a>
 <h2>Submit results</h2>
-<p class="lede">Fill in a finished game, then copy the summary and send it in. It gets added to the score tracker and this site is updated. Nothing is sent from this page.</p>
 <form class="fm" id="sf" autocomplete="off">
-<div class="fr">
+<div class="frow">
 <label>Date<input type="date" id="s-date" required></label>
 <label>Game title<select id="s-title" required></select></label>
 <label>Season<input type="number" id="s-season" min="0" step="1" placeholder="Optional"></label>
@@ -1077,7 +1080,7 @@ let n=0;
 function row(v={}){const i=n++;const el=document.createElement("div");el.className="prow";el.dataset.i=i;
  el.innerHTML=`<label class="nm">Player<input id="p-n${i}" list="names" value="${esc(v.player||"")}" placeholder="Name"></label>
  <label>Final net worth<input id="p-w${i}" type="number" inputmode="numeric" min="0" step="1" value="${esc(v.worth??"")}" placeholder="$"></label>
- <label>Operating co.<input id="p-c${i}" value="${esc(v.company||"")}" placeholder="Optional"></label>
+ <label class="co">Operating co.<input id="p-c${i}" value="${esc(v.company||"")}" placeholder="Optional"></label>
  <label>Forced buys<input id="p-f${i}" type="number" min="0" step="1" value="${esc(v.forced??"")}" placeholder="0"></label>
  <button type="button" class="x" aria-label="Remove player">×</button>`;
  $("rows").appendChild(el);}
@@ -1114,7 +1117,7 @@ function upd(){
  if(g.photo)lines.push("Board photo: attached");
  lines.push("","JSON:",JSON.stringify({date:g.date,title:g.title,season:g.season,complete:g.complete,notes:g.notes,
   results:g.results.map(r=>({player:r.player,worth:r.worth,company:r.company,forced:r.forced}))}));
- $("out").value=lines.join("\n");
+ $("out").value=lines.join("\n");$("out").style.height="auto";$("out").style.height=$("out").scrollHeight+2+"px";
  try{localStorage.setItem("xu-draft",JSON.stringify(g))}catch(_){}
 }
 $("sf").addEventListener("input",upd);$("sf").addEventListener("change",upd);
