@@ -90,7 +90,7 @@ def site_data(path):
     wb = openpyxl.load_workbook(path, data_only=True)
     G, R, L, A = wb["Games"], wb["Results"], wb["Leaderboard"], wb["Achievements"]
     SH0 = wb["Start Here"]
-    # A player can be in several divisions: "Strathern Team; Norwich Ave Team" (separated by ; or ,)
+    # A player can be in several divisions: "Strathern St Team; Norwich Ave Team" (separated by ; or ,)
     divlist = {SH0.cell(r, 1).value: [d.strip() for d in re.split(r"[;,]", str(SH0.cell(r, 2).value or "")) if d.strip()]
                for r in range(11, 31) if SH0.cell(r, 1).value}
     division = {n: " & ".join(ds) for n, ds in divlist.items()}
