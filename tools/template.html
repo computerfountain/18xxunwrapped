@@ -567,15 +567,21 @@ html[data-style=morpheus] #mrain{display:block}
 .gbz:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .gbzh{position:absolute;right:14px;bottom:14px;font:800 14px Archivo,sans-serif;color:#fff;background:rgba(10,9,14,.7);border-radius:99px;padding:8px 14px;opacity:.9;pointer-events:none}
 .gbz:hover .gbzh{opacity:1;background:rgba(10,9,14,.85)}
-.lbx{position:fixed;inset:0;z-index:200;background:rgba(6,5,10,.94);display:flex;flex-direction:column}
+.lbx{position:fixed;inset:0;z-index:200;background:#100e18;display:flex;flex-direction:column}
 .lbx[hidden]{display:none}
-.lbxs{flex:1;overflow:auto;display:grid;place-items:center;padding:56px 16px 16px;overscroll-behavior:contain}
-.lbxs img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;cursor:zoom-in;border-radius:8px;display:block}
-.lbx.full .lbxs{place-items:start}
-.lbx.full .lbxs img{max-width:none;max-height:none;cursor:zoom-out;border-radius:0}
-.lbxc{position:absolute;top:10px;right:12px;z-index:1;width:48px;height:48px;border-radius:99px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}
+.lbxs{flex:1;overflow:hidden;display:grid;place-items:center;padding:56px 16px 16px;overscroll-behavior:contain;position:relative}
+.lbxs img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;cursor:zoom-in;border-radius:8px;display:block;touch-action:none;user-select:none;-webkit-user-drag:none;transform-origin:50% 50%;transition:transform .22s ease;will-change:transform}
+.lbx.zoomed .lbxs img{cursor:grab;border-radius:0}
+.lbx.drag .lbxs img{cursor:grabbing;transition:none}
+.lbxz{position:absolute;top:10px;left:12px;z-index:1;display:flex;gap:8px}
+.lbxz button{width:48px;height:48px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(16,14,24,.78);color:#fff;font:800 20px Archivo,sans-serif;cursor:pointer}
+.lbxz button:hover{background:rgba(60,56,76,.9)}.lbxz button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.lbxq{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:1;font-size:13px;font-weight:700;color:#fff;background:rgba(16,14,24,.78);padding:3px 10px;border-radius:99px;pointer-events:none}
+.lbxq:empty{display:none}
+@media(prefers-reduced-motion:reduce){.lbxs img{transition:none}}
+.lbxc{position:absolute;top:10px;right:12px;z-index:1;width:48px;height:48px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(16,14,24,.78);color:#fff;font-size:20px;cursor:pointer}
 .lbxc:hover{background:rgba(255,255,255,.26)}.lbxc:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.lbxt{margin:0;padding:0 16px 14px;text-align:center;color:#a7a2b5;font-size:14px}
+.lbxt{margin:0;padding:10px 16px 14px;position:relative;z-index:1;background:#100e18;text-align:center;color:#a7a2b5;font-size:14px}
 body.lbx-on{overflow:hidden}
 #gpg{display:none}body.gpg #gpg{display:block}body.gpg #sty,body.gpg #prof{display:none}
 body.gpg:not([data-sub=records]):not([data-sub=account]):not([data-sub=board]) nav .links a[href="#games"],body.gpg[data-sub=records] nav .links a[href="#records"]{background:var(--line)}
@@ -735,7 +741,7 @@ body.prof-in #prof .slide{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 </style>
 <main id="prof" aria-live="polite"></main>
 <main id="gpg" aria-live="polite"></main>
-<div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Board photo" hidden><button type="button" class="lbxc" id="lbxc" aria-label="Close">✕</button><div class="lbxs" id="lbxs"><img id="lbxi" alt=""></div><p class="lbxt" id="lbxt">Click the photo for full size</p></div>
+<div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Board photo" hidden><div class="lbxz"><button type="button" id="lbxo" aria-label="Zoom out">−</button><button type="button" id="lbxp" aria-label="Zoom in">+</button></div><span class="lbxq" id="lbxq" aria-live="polite"></span><button type="button" class="lbxc" id="lbxc" aria-label="Close">✕</button><div class="lbxs" id="lbxs"><img id="lbxi" alt="" draggable="false"></div><p class="lbxt" id="lbxt"></p></div>
 <style>
 #xlv{padding:0;display:none;background:#15171e;color:#d9dce4;min-height:calc(100vh - 60px)}
 body.xl #xlv{display:block}body.xl #sty{display:none}body.xl{background:#15171e}
@@ -1667,7 +1673,7 @@ function grender(g){
  <div><span class="tag">${esc(g.id)}</span><span class="tag">${fd(g.date)}</span>${g.season!==null&&g.season!==undefined&&g.season!==""?`<a class="tag gm-link" href="#season-${slug(String(g.season))}">Season ${esc(g.season)} recap</a>`:""}<span class="tag">${seats} players</span>${g.capital?`<span class="tag">$${n0(g.capital)} starting capital</span>`:""}</div>
  <h1>${esc(short(g.title))}</h1><p class="full"><a class="gm-link" href="#title-${slug(g.title)}">${esc(g.title)} · title page →</a></p>
  <p class="lead">${who(w.player)} won with ${usd(w.worth)}${sec?`, ${usd(w.worth-sec.worth)} ahead of ${who(sec.player)}`:""}.</p><button type="button" class="shr" id="shr-g">Share result</button></div></header>
- ${img?`<section class="ps"><div class="wrap"><button type="button" class="gbz" data-zoom aria-label="Enlarge the board photo"><img class="gboard" src="${img}" alt="End-of-game board for ${esc(g.title)}"><span class="gbzh" aria-hidden="true">⤢ Enlarge</span></button></div></section>`:""}
+ ${img?`<section class="ps"><div class="wrap"><button type="button" class="gbz" data-zoom="${esc(g.id)}" aria-label="Enlarge the board photo"><img class="gboard" src="${img}" alt="End-of-game board for ${esc(g.title)}"><span class="gbzh" aria-hidden="true">⤢ Enlarge</span></button></div></section>`:""}
  <section class="ps"><div class="wrap"><h2>The game in numbers</h2><div class="gtiles">${tiles}</div></div></section>
  ${fresh.length?`<section class="ps"><div class="wrap"><h2>Records set</h2><p class="lede">League records this game broke. <a class="gm-link" href="#records">See the records book</a>.</p><div class="nrecs">${fresh.join("")}</div></div></section>`:""}
  <section class="ps"><div class="wrap"><h2>Final standings</h2><p class="lede">Gap is the distance to the player one place above.</p><div class="scroll"><table class="glog stack gstand"><thead><tr><th>Place</th><th>Player</th><th class="n">Net worth</th><th class="n">Gap</th><th class="n">% of winner</th><th class="n">Growth</th><th class="n">Elo</th><th class="n">Change</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>
@@ -1814,16 +1820,55 @@ function rrender(){
 
 /* ---------- board photo lightbox ---------- */
 {
- const L=$("lbx"),I=$("lbxi"),S=$("lbxs"),T=$("lbxt");let back=null;
- const open=(src,alt,from)=>{back=from;I.src=src;I.alt=alt||"";L.classList.remove("full");T.textContent=matchMedia("(pointer:coarse)").matches?"Tap the photo for full size · pinch to zoom":"Click the photo for full size";L.hidden=false;B.classList.add("lbx-on");$("lbxc").focus();};
- const close=()=>{if(L.hidden)return;L.hidden=true;B.classList.remove("lbx-on");I.removeAttribute("src");if(back)back.focus();};
- document.addEventListener("click",e=>{const z=e.target.closest&&e.target.closest("[data-zoom]");if(!z)return;const im=z.querySelector("img");if(im)open(im.src,im.alt,z);});
- I.addEventListener("click",e=>{e.stopPropagation();const full=!L.classList.contains("full");
-  const rx=e.offsetX/I.clientWidth,ry=e.offsetY/I.clientHeight;L.classList.toggle("full",full);T.textContent=full?"Click again to fit the screen":"Click the photo for full size";
-  if(full)requestAnimationFrame(()=>{S.scrollLeft=rx*I.naturalWidth-S.clientWidth/2;S.scrollTop=ry*I.naturalHeight-S.clientHeight/2;});});
- S.addEventListener("click",e=>{if(e.target===S)close();});
+ const L=$("lbx"),I=$("lbxi"),S=$("lbxs"),T=$("lbxt"),Q=$("lbxq");let back=null;
+ const coarse=()=>matchMedia("(pointer:coarse)").matches,MAX=6,STEP=2.5;
+ /* sharp copies for zooming: separate encrypted files, fetched only when a photo is opened */
+ const ZC={};
+ const sharp=id=>{if(!id||!D.zoom||!D.zoom[id]||!D.zk||!(window.crypto&&crypto.subtle))return Promise.resolve(null);
+  return ZC[id]||(ZC[id]=(async()=>{const r=await fetch(D.zoom[id]);if(!r.ok)throw 0;const buf=new Uint8Array(await r.arrayBuffer());
+   const key=await crypto.subtle.importKey("raw",Uint8Array.from(atob(D.zk),c=>c.charCodeAt(0)),"AES-GCM",false,["decrypt"]);
+   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12));
+   return URL.createObjectURL(new Blob([pt],{type:"image/jpeg"}));})().catch(()=>{delete ZC[id];return null;}));};
+ let z=1,tx=0,ty=0;
+ const hint=()=>{T.textContent=z>1?(coarse()?"Drag to look around · pinch to zoom · tap to zoom out":"Drag to look around · scroll to zoom · click to zoom out")
+  :(coarse()?"Tap the photo to zoom in · pinch to zoom":"Click the photo to zoom in · scroll to zoom");Q.textContent=z>1?Math.round(z*100)+"%":"";};
+ const bound=()=>{const w=I.offsetWidth*z,h=I.offsetHeight*z,mx=Math.max(0,(w-S.clientWidth)/2),my=Math.max(0,(h-(S.clientHeight-72))/2);
+  tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my-28,Math.min(my-28+56,ty));};
+ const apply=()=>{if(z<=1.001){z=1;tx=0;ty=0;}else bound();I.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;L.classList.toggle("zoomed",z>1);hint();};
+ const zoomAt=(nz,cx,cy)=>{nz=Math.max(1,Math.min(MAX,nz));const r=S.getBoundingClientRect(),px=cx-(r.left+r.width/2),py=cy-(r.top+r.height/2+20);
+  tx=px-(px-tx)*nz/z;ty=py-(py-ty)*nz/z;z=nz;apply();};
+ const reset=()=>{z=1;tx=0;ty=0;apply();};
+ const open=(src,alt,from)=>{back=from;I.src=src;I.alt=alt||"";I.style.transform="";z=1;tx=0;ty=0;L.classList.remove("zoomed","drag");hint();L.hidden=false;B.classList.add("lbx-on");$("lbxc").focus();
+  const id=from&&from.dataset.zoom;sharp(id).then(u=>{if(u&&!L.hidden&&back===from)I.src=u;});};
+ const close=()=>{if(L.hidden)return;L.hidden=true;B.classList.remove("lbx-on");I.removeAttribute("src");reset();if(back)back.focus();};
+ document.addEventListener("click",e=>{const zb=e.target.closest&&e.target.closest("[data-zoom]");if(!zb)return;const im=zb.querySelector("img");if(im)open(im.src,im.alt,zb);});
+ /* pointer: tap/click toggles zoom, drag pans, two fingers pinch */
+ const pts=new Map();let st=null,moved=false,pinch=null;
+ I.addEventListener("pointerdown",e=>{I.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+  if(pts.size===1)st={x:e.clientX,y:e.clientY,tx,ty};
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z};moved=true;}L.classList.add("drag");});
+ I.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(pinch.z*d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);return;}
+  if(st&&pts.size===1){const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(z>1&&moved){tx=st.tx+dx;ty=st.ty+dy;apply();}}});
+ const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+  if(pts.size===0){L.classList.remove("drag");if(!moved){if(z>1)reset();else zoomAt(STEP,e.clientX,e.clientY);}st=null;}
+  else if(pts.size===1){const [p]=[...pts.values()];st={x:p.x,y:p.y,tx,ty};}};
+ I.addEventListener("pointerup",up);I.addEventListener("pointercancel",up);
+ I.addEventListener("click",e=>e.stopPropagation());
+ S.addEventListener("wheel",e=>{if(L.hidden)return;e.preventDefault();zoomAt(z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX,e.clientY);},{passive:false});
+ const mid=()=>{const r=S.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2+20];};
+ $("lbxp").addEventListener("click",()=>zoomAt(z*1.6,...mid()));
+ $("lbxo").addEventListener("click",()=>zoomAt(z/1.6,...mid()));
+ S.addEventListener("click",e=>{if(e.target===S&&z===1)close();});
+ addEventListener("resize",()=>{if(!L.hidden)apply();});
  $("lbxc").addEventListener("click",close);
- addEventListener("keydown",e=>{if(!L.hidden&&e.key==="Escape")close();if(!L.hidden&&e.key==="Tab"){e.preventDefault();$("lbxc").focus();}});
+ addEventListener("keydown",e=>{if(L.hidden)return;
+  if(e.key==="Escape"){if(z>1)reset();else close();return;}
+  if(e.key==="+"||e.key==="="){e.preventDefault();zoomAt(z*1.6,...mid());return;}
+  if(e.key==="-"||e.key==="_"){e.preventDefault();zoomAt(z/1.6,...mid());return;}
+  if(e.key==="0"){reset();return;}
+  const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(m&&z>1){e.preventDefault();tx+=m[0];ty+=m[1];apply();return;}
+  if(e.key==="Tab"){e.preventDefault();const f=[$("lbxo"),$("lbxp"),$("lbxc")],i=f.indexOf(document.activeElement);f[(i+(e.shiftKey?f.length-1:1))%f.length].focus();}});
  addEventListener("hashchange",close);
 }
 

@@ -5,6 +5,7 @@ Usage (from the repo root):
   XU_PASS=... python3 tools/build.py photo G-003 path/to/board.jpg   # add/replace a board photo
   XU_PASS=... python3 tools/build.py player-photo Jake face.jpg       # add/replace a player's profile photo
   python3 tools/build.py tp-sql <xlsx>                                # SQL for every result's Train Points
+  XU_PASS=... python3 tools/build.py zoom G-003 photo.jpg              # high-res copy for the zoom view (same crop as the game photo)
   XU_PASS=... python3 tools/build.py thumb G-003 crop.jpg             # optional tighter crop for the game log card
   XU_PASS=... python3 tools/build.py photos                           # list stored photo keys
   XU_PASS=... python3 tools/build.py supabase https://xyz.supabase.co PUBLIC_KEY   # switch on accounts and the board
@@ -78,6 +79,28 @@ def photo_uri(path, w=1100):
     im.thumbnail((w, w))
     b = io.BytesIO(); im.save(b, "JPEG", quality=72)
     return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+
+
+def store_zoom(gid, path, assets):
+    """Save a high-resolution copy of a board photo for the zoom view, as its own encrypted file in z/.
+    The file is encrypted with a random key kept in assets.enc (and handed to the page inside its
+    encrypted data), so it loads only when someone zooms and a passcode change doesn't affect it.
+    Crop the source exactly like the stored game photo so the two line up."""
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    im.thumbnail((2600, 2600))
+    b = io.BytesIO(); im.save(b, "JPEG", quality=82)
+    k = assets.get("config:zoomkey")
+    if not k:
+        k = base64.b64encode(os.urandom(32)).decode(); assets["config:zoomkey"] = k
+    name = assets.get("zoom:" + gid) or os.urandom(8).hex()
+    iv = os.urandom(12)
+    ct = AESGCM(base64.b64decode(k)).encrypt(iv, b.getvalue(), None)
+    os.makedirs(os.path.join(ROOT, "z"), exist_ok=True)
+    with open(os.path.join(ROOT, "z", name + ".bin"), "wb") as f:
+        f.write(iv + ct)
+    assets["zoom:" + gid] = name
+    return name, im.size, len(iv + ct)
 
 
 # ---------------------------------------------------------------- data
@@ -250,6 +273,9 @@ def build_site(xlsx):
     data = site_data(xlsx)
     nums = [int(m.group(1)) for i in all_ids for m in [re.match(r"G-(\d+)$", i)] if m]
     data["nextId"] = f"G-{(max(nums) + 1 if nums else 1):03d}"
+    _a = load_assets(password)
+    data["zoom"] = {g["id"]: "z/" + _a["zoom:" + g["id"]] + ".bin" for g in data["games"] if "zoom:" + g["id"] in _a}
+    data["zk"] = _a.get("config:zoomkey", "") if data["zoom"] else ""
     from ach_history import unlocks  # dated achievement unlocks (cached in tools/ach_history.json, not committed)
     shown = {g["id"] for g in data["games"]}
     data["unlocks"] = [u for u in unlocks(xlsx) if u["player"] not in EXCLUDE and u["game"] in shown]
@@ -288,6 +314,9 @@ if __name__ == "__main__":
         print("stored photo for", a[1], "| now:", sorted(assets))
     elif a[:1] == ["tp-sql"] and len(a) == 2:
         print(tp_sql(a[1]))
+    elif a[:1] == ["zoom"] and len(a) == 3:
+        p = pw(); assets = load_assets(p); name, size, n = store_zoom(a[1], a[2], assets); save_assets(assets, p)
+        print(f"stored zoom copy for {a[1]}: z/{name}.bin, {size[0]}x{size[1]}, {n:,} bytes")
     elif a[:1] == ["thumb"] and len(a) == 3:
         p = pw(); assets = load_assets(p); assets["thumb:" + a[1]] = photo_uri(a[2], 900); save_assets(assets, p)
         print("stored game log thumbnail for", a[1])

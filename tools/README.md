@@ -92,6 +92,17 @@ returns each game's small thumbnail and full image. Use the thumbnail URL in col
 
 Game log cards can use a tighter crop than the game page: `build.py thumb G-00N crop.jpg`.
 
+## Zooming board photos
+
+On a game page, Enlarge opens the photo. Clicking or tapping zooms to 250% at that spot; drag to look around,
+scroll or pinch to zoom up to 600%, and click again (or press Esc) to zoom back out. `+`/`-`, `0` and the
+arrow keys work too.
+
+For a sharp zoom, store a high-resolution copy cropped exactly like the game photo:
+`XU_PASS=... python3 tools/build.py zoom G-00N photo.jpg`. It is saved encrypted in `z/` (up to 2600px) and
+loads only when someone opens that photo; games without one zoom the regular photo.
+
+
 
 ## Train Points and the store
 
